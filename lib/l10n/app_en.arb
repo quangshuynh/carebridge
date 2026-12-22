@@ -117,7 +117,10 @@
   "restoreCancel": "Keep my choices",
   "restoreConfirm": "Restore original",
   "choicesIntro": "Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.",
-  "choicesLoadProblem": "Saved choices could not be read, so the original choices are shown. Changing a choice replaces what was saved.",
+  "choicesLoadProblem": "The saved boards could not be read, so the original choices are shown. If you have a backup, you can import it in settings.",
+  "@choicesLoadProblem": {
+    "description": "Shown when neither the saved boards nor an earlier version could be read."
+  },
   "choicesAdd": "Add a choice",
   "choicesFull": "This page holds at most {count} choices, hidden ones included. Move or delete one to make room.",
   "@choicesFull": {
@@ -1320,5 +1323,14 @@
   "photoNotReady": "The photograph is not ready yet. Try again soon.",
   "photoNotAllowed": "Allow the camera for CareBridge in this device’s settings.",
   "photoFailed": "This photograph could not be used. Try another one.",
-  "photoNotStored": "The photograph could not be kept. Try again."
+  "photoNotStored": "The photograph could not be kept. Try again.",
+  "choicesRecovered": "The saved boards could not be read, so the newest earlier version is used. Others are under “{page}”.",
+  "@choicesRecovered": {
+    "description": "Shown when the saved boards were damaged. The page is \"Earlier versions\".",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -21,6 +21,7 @@ import '../support/fake_board_library_store.dart';
 import '../support/fake_preferences_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/sdk_fonts.dart';
+import '../support/settings_harness.dart';
 
 final _original = ReadyMadeBoards.originalLibrary().active;
 
@@ -504,7 +505,15 @@ void main() {
     await tester.tap(choiceFinder('help'));
     await tester.pump();
     expect(speech.spokenPhrases, ['I need help.']);
-    await openEditor(tester);
+    await holdSettingsButton(tester);
+    expect(
+      statusOf(tester, const Key('settings-load-problem')),
+      startsWith(
+        'The saved boards could not be read, so the original choices '
+        'are shown.',
+      ),
+    );
+    await tapIn(tester, settingsList, const Key('settings-edit-choices'));
     expect(find.byKey(const Key('choices-load-problem')), findsOneWidget);
     expect(store.saveCount, 0);
   });

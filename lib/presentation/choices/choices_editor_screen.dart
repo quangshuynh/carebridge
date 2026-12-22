@@ -5,7 +5,6 @@ import '../../application/care_bridge.dart';
 import '../../domain/board/board.dart';
 import '../../domain/board/board_text.dart';
 import '../../domain/vocabulary/ready_made_boards.dart';
-import '../../services/board_library_store.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
@@ -245,9 +244,9 @@ class _Introduction extends StatelessWidget {
             key: const Key('choices-folder-hidden'),
             style: important,
           ),
-        if (library.condition != LibraryCondition.fine)
+        if (boardLoadProblem(messages, library.condition) case final problem?)
           Text(
-            messages.choicesLoadProblem,
+            problem,
             key: const Key('choices-load-problem'),
             style: important,
           ),

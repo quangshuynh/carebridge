@@ -387,10 +387,10 @@ abstract class AppLocalizations {
   /// **'Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.'**
   String get choicesIntro;
 
-  /// No description provided for @choicesLoadProblem.
+  /// Shown when neither the saved boards nor an earlier version could be read.
   ///
   /// In en, this message translates to:
-  /// **'Saved choices could not be read, so the original choices are shown. Changing a choice replaces what was saved.'**
+  /// **'The saved boards could not be read, so the original choices are shown. If you have a backup, you can import it in settings.'**
   String get choicesLoadProblem;
 
   /// No description provided for @choicesAdd.
@@ -3044,6 +3044,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photograph could not be kept. Try again.'**
   String get photoNotStored;
+
+  /// Shown when the saved boards were damaged. The page is "Earlier versions".
+  ///
+  /// In en, this message translates to:
+  /// **'The saved boards could not be read, so the newest earlier version is used. Others are under “{page}”.'**
+  String choicesRecovered(String page);
 }
 
 class _AppLocalizationsDelegate

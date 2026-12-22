@@ -4,6 +4,7 @@ import '../../application/board_library_controller.dart';
 import '../../domain/board/board_problem.dart';
 import '../../domain/board/board_text.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/board_library_store.dart';
 import '../messages.dart';
 import 'caregiver_widgets.dart';
 import 'touch_guard.dart';
@@ -31,6 +32,18 @@ String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) =>
         _ => messages.editNotAllowed,
       },
     };
+
+/// What became of saved boards that could not be read. Null when they could.
+String? boardLoadProblem(
+  AppLocalizations messages,
+  LibraryCondition condition,
+) => switch (condition) {
+  LibraryCondition.fine => null,
+  LibraryCondition.recovered => messages.choicesRecovered(
+    messages.versionListTitle,
+  ),
+  LibraryCondition.unreadable => messages.choicesLoadProblem,
+};
 
 /// What the latest change to the boards did, with buttons to take it back or
 /// make it again, for [CaregiverScaffold.status]. Null while there is nothing

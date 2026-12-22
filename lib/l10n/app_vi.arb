@@ -48,7 +48,7 @@
   "restoreCancel": "Giữ lựa chọn của tôi",
   "restoreConfirm": "Khôi phục",
   "choicesIntro": "Bấm vào một lựa chọn để đổi chữ, hình, vị trí hoặc ẩn, hiện nó. Thay đổi được lưu ngay.",
-  "choicesLoadProblem": "Không đọc được các lựa chọn đã lưu, nên bảng đang hiện các lựa chọn ban đầu. Khi sửa một lựa chọn, những gì đã lưu sẽ bị thay.",
+  "choicesLoadProblem": "Không đọc được các bảng đã lưu, nên đang hiện các lựa chọn ban đầu. Nếu có bản sao lưu, hãy nhập lại trong phần cài đặt.",
   "choicesAdd": "Thêm lựa chọn",
   "choicesFull": "Trang này chứa tối đa {count} lựa chọn, kể cả lựa chọn đang ẩn. Hãy chuyển hoặc xóa bớt một lựa chọn để có chỗ.",
   "choicesRestoreOriginal": "Khôi phục sáu lựa chọn ban đầu",
@@ -124,7 +124,7 @@
   "previewTry": "Dùng thử bảng",
   "previewTitle": "Đang dùng thử bảng. Những gì chọn ở đây không được lưu lại.",
   "previewClose": "Về cài đặt",
-  "previewPicture": "Hình bảng trên máy này",
+  "previewPicture": "Hình bảng trên thiết bị này",
   "touchTry": "Thử ở đây",
   "touchTryHelp": "Lựa chọn này làm theo cài đặt ở trên. Nó không nói gì và không lưu lại gì.",
   "touchTried": "{count, plural, =0{Chưa chọn lần nào} other{Đã chọn {count} lần}}",
@@ -489,5 +489,6 @@
   "photoNotReady": "Hình chụp chưa xong. Lát nữa hãy thử lại.",
   "photoNotAllowed": "Hãy cho CareBridge dùng camera trong cài đặt của thiết bị.",
   "photoFailed": "Không dùng được hình chụp này. Hãy thử hình khác.",
-  "photoNotStored": "Không giữ được hình chụp. Hãy thử lại."
+  "photoNotStored": "Không giữ được hình chụp. Hãy thử lại.",
+  "choicesRecovered": "Không đọc được các bảng đã lưu, nên đang dùng phiên bản trước đó gần nhất. Những phiên bản khác nằm trong “{page}”."
 }

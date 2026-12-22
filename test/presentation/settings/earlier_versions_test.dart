@@ -81,6 +81,27 @@ void main() {
       text.data,
   ].join(' ');
 
+  testWidgets('settings say when an earlier version had to be used, and where '
+      'the others are, until something is saved', (tester) async {
+    store.condition = LibraryCondition.recovered;
+    await keep(_earlier, at: DateTime(2026, 12, 8));
+    await pumpCareBridge(tester, boardStore: store);
+    await holdSettingsButton(tester);
+    const problem = Key('settings-load-problem');
+    expect(
+      statusOf(tester, problem),
+      'The saved boards could not be read, so the newest earlier version is '
+      'used. Others are under “Earlier versions”.',
+    );
+    await tapIn(tester, settingsList, const Key('settings-versions'));
+    await tapIn(tester, _versions, const Key('versions-row-version-1'));
+    await tapIn(tester, _version, const Key('version-bring-back'));
+    await answer(tester, const Key('version-confirm'));
+    await goBack(tester);
+    expect(find.byKey(settingsList), findsOneWidget);
+    expect(find.byKey(problem, skipOffstage: false), findsNothing);
+  });
+
   testWidgets('lists the newest first under its day, with the time, the '
       'reason, and every board with how many choices it had', (tester) async {
     final semantics = tester.ensureSemantics();

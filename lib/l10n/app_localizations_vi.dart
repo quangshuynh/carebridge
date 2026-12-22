@@ -198,7 +198,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get choicesLoadProblem =>
-      'Không đọc được các lựa chọn đã lưu, nên bảng đang hiện các lựa chọn ban đầu. Khi sửa một lựa chọn, những gì đã lưu sẽ bị thay.';
+      'Không đọc được các bảng đã lưu, nên đang hiện các lựa chọn ban đầu. Nếu có bản sao lưu, hãy nhập lại trong phần cài đặt.';
 
   @override
   String get choicesAdd => 'Thêm lựa chọn';
@@ -474,7 +474,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get previewClose => 'Về cài đặt';
 
   @override
-  String get previewPicture => 'Hình bảng trên máy này';
+  String get previewPicture => 'Hình bảng trên thiết bị này';
 
   @override
   String get touchTry => 'Thử ở đây';
@@ -1848,4 +1848,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get photoNotStored => 'Không giữ được hình chụp. Hãy thử lại.';
+
+  @override
+  String choicesRecovered(String page) {
+    return 'Không đọc được các bảng đã lưu, nên đang dùng phiên bản trước đó gần nhất. Những phiên bản khác nằm trong “$page”.';
+  }
 }

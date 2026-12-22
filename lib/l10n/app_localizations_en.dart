@@ -197,7 +197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choicesLoadProblem =>
-      'Saved choices could not be read, so the original choices are shown. Changing a choice replaces what was saved.';
+      'The saved boards could not be read, so the original choices are shown. If you have a backup, you can import it in settings.';
 
   @override
   String get choicesAdd => 'Add a choice';
@@ -1878,4 +1878,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoNotStored => 'The photograph could not be kept. Try again.';
+
+  @override
+  String choicesRecovered(String page) {
+    return 'The saved boards could not be read, so the newest earlier version is used. Others are under “$page”.';
+  }
 }

@@ -17,6 +17,7 @@ import 'settings/settings_code_screen.dart';
 import 'settings/sound_screen.dart';
 import 'settings/start_over_screen.dart';
 import 'settings/touch_screen.dart';
+import 'widgets/board_edit_status.dart';
 import 'widgets/caregiver_widgets.dart';
 import 'widgets/focus_ring.dart';
 
@@ -39,6 +40,21 @@ class SettingsScreen extends StatelessWidget {
       listKey: const Key('settings-list'),
       action: _MenuLanguageButton(preferences: app.preferences),
       children: [
+        ListenableBuilder(
+          listenable: app.library,
+          builder: (context, _) =>
+              switch (boardLoadProblem(messages, app.library.condition)) {
+                null => const SizedBox.shrink(),
+                final problem => Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: CaregiverStatus(
+                    key: const Key('settings-load-problem'),
+                    message: problem,
+                    isProblem: true,
+                  ),
+                ),
+              },
+        ),
         ListenableBuilder(
           listenable: app.preferences,
           builder: (context, _) => CaregiverSwitch(
