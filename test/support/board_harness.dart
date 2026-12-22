@@ -94,7 +94,10 @@ Future<void> holdSettingsButton(WidgetTester tester) async {
   final gesture = await tester.startGesture(
     tester.getCenter(find.byKey(const Key('settings-button'))),
   );
-  await tester.pump(SettingsHoldButton.holdDuration);
+  await tester.pump(
+    SettingsHoldButton.holdDuration +
+        careBridge(tester).preferences.preferences.touch.hold.duration,
+  );
   await gesture.up();
   await tester.pumpAndSettle();
 }

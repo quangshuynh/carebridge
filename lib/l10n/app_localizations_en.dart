@@ -1079,7 +1079,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get touchHoldHelp =>
-      'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.';
+      'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.';
 
   @override
   String get touchHoldNone => 'Choose at once';

@@ -1070,7 +1070,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get touchHoldHelp =>
-      'Giữ rồi mới chọn có ích khi tay hay quẹt hoặc tựa vào màn hình một chút. Chạm ngắn hơn thời gian giữ thì không chọn gì. Chỉ khi chạm tay mới phải chờ. Trình đọc màn hình, bàn phím hoặc công tắc vẫn chọn ngay.';
+      'Giữ rồi mới chọn có ích khi tay hay quẹt hoặc tựa vào màn hình một chút. Chạm ngắn hơn thời gian giữ thì không chọn gì. Nút cài đặt cần giữ thêm một giây so với khi chọn. Chỉ khi chạm tay mới phải chờ. Trình đọc màn hình, bàn phím hoặc công tắc vẫn chọn ngay.';
 
   @override
   String get touchHoldNone => 'Chọn ngay';

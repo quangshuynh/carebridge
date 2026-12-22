@@ -5,16 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../care_bridge_theme.dart';
 import '../messages.dart';
+import '../preferences_scope.dart';
 import 'focus_ring.dart';
 import 'hold_detector.dart';
 
-/// Opens settings only after a deliberate one-second hold, by a finger or by
-/// a key, so a tap or a resting hand on the board cannot leave it. Screen
-/// readers open it with their own long-press action.
+/// Opens settings only when it is held on purpose, by a finger or by a key,
+/// so a tap or a resting hand on the board cannot leave it. Screen readers
+/// open it with their own long-press action.
 class SettingsHoldButton extends StatefulWidget {
   const SettingsHoldButton({required this.onOpen, super.key});
   final VoidCallback onOpen;
 
+  /// How much longer it is held than a choice.
   static const holdDuration = Duration(seconds: 1);
   static const size = 56.0;
 
@@ -32,6 +34,10 @@ class _SettingsHoldButtonState extends State<SettingsHoldButton> {
 
   Timer? _keyHold;
 
+  Duration get _duration =>
+      PreferencesScope.of(context).touch.hold.duration +
+      SettingsHoldButton.holdDuration;
+
   @override
   void dispose() {
     _keyHold?.cancel();
@@ -41,7 +47,7 @@ class _SettingsHoldButtonState extends State<SettingsHoldButton> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!_keys.contains(event.logicalKey)) return KeyEventResult.ignored;
     if (event is KeyDownEvent) {
-      _keyHold = Timer(SettingsHoldButton.holdDuration, widget.onOpen);
+      _keyHold = Timer(_duration, widget.onOpen);
     } else if (event is KeyUpEvent) {
       _keyHold?.cancel();
     }
@@ -68,7 +74,7 @@ class _SettingsHoldButtonState extends State<SettingsHoldButton> {
             if (!hasFocus) _keyHold?.cancel();
           },
           child: HoldDetector(
-            duration: SettingsHoldButton.holdDuration,
+            duration: _duration,
             onHeld: widget.onOpen,
             builder: (context, progress) => Container(
               key: const Key('settings-button'),

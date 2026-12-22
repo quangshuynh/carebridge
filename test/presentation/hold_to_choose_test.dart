@@ -207,6 +207,27 @@ void main() {
       expect(tester.getSize(progress('help')).height, 0);
     });
 
+    testWidgets('a finger that trembles also chooses on a board that '
+        'scrolls', (tester) async {
+      await pumpBoard(
+        tester,
+        hold: HoldTime.long,
+        size: const Size(320, 360),
+        boards: FakeBoardLibraryStore(ReadyMadeBoards.originalLibrary()),
+      );
+      final finger = await tester.startGesture(
+        tester.getCenter(choiceFinder('food')),
+      );
+      for (var i = 0; i < 9; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        await finger.moveBy(Offset(0, i.isEven ? 30 : -30));
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(boardController(tester).message!.choice.id, 'food');
+      await finger.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a board that scrolls can still be scrolled', (tester) async {
       await pumpBoard(
         tester,

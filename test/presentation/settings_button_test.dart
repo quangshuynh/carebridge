@@ -63,6 +63,29 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('always takes a second longer than a choice does', (
+    tester,
+  ) async {
+    for (final hold in HoldTime.values) {
+      await pumpCareBridge(
+        tester,
+        store: FakePreferencesStore(
+          Preferences(touch: TouchPreferences(hold: hold)),
+        ),
+      );
+      // The touch this communicator makes for every choice.
+      final gesture = await tester.startGesture(tester.getCenter(_button));
+      await tester.pump(hold.duration);
+      await tester.pump(const Duration(milliseconds: 950));
+      expect(_settings, findsNothing, reason: hold.name);
+      await tester.pump(const Duration(milliseconds: 50));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(_settings, findsOneWidget, reason: hold.name);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
     testWidgets('opens by holding ${key.keyLabel.trim()}, not by pressing '
         'it', (tester) async {

@@ -730,7 +730,7 @@
   "lookMotionHelp": "Changes appear at once, without moving. This is also used whenever the device asks for less motion.",
   "touchTitle": "Touch and timing",
   "touchHold": "Hold to choose",
-  "touchHoldHelp": "Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.",
+  "touchHoldHelp": "Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.",
   "touchHoldNone": "Choose at once",
   "touchHoldNoneHelp": "The usual setting. A tap is enough.",
   "touchHoldShort": "Hold for 0.3 seconds",

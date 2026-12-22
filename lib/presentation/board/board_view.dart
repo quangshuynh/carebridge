@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show DeviceGestureSettings;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../../application/board_controller.dart';
 import '../../domain/board/board.dart';
 import '../../domain/board/board_choice.dart';
 import '../../domain/board/board_page.dart';
+import '../../domain/preferences/preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../messages.dart';
 import '../preferences_scope.dart';
@@ -25,14 +27,18 @@ class BoardView extends StatelessWidget {
   /// Sits away from the choices: the button that opens settings.
   final Widget corner;
 
+  /// How far a finger may move on a choice it is held on before the board
+  /// scrolls instead, where it does not all fit. Hands may tremble.
+  static const _holdSlop = 60.0;
+
   void _onEscape() =>
       controller.isSpeaking ? controller.stopSpeech() : controller.goBack();
 
   @override
   Widget build(BuildContext context) {
     final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-    final showsMessage = PreferencesScope.of(context).display.showsMessage;
-    return CallbackShortcuts(
+    final Preferences(:display, :touch) = PreferencesScope.of(context);
+    final board = CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _onEscape},
       // Hears keys before anything on the board has been moved to.
       child: Focus(
@@ -57,7 +63,7 @@ class BoardView extends StatelessWidget {
                     corner: corner,
                     area: constraints.biggest,
                     spacing: isTablet ? 20 : 12,
-                    showsMessage: showsMessage,
+                    showsMessage: display.showsMessage,
                   ),
                 ),
               ),
@@ -65,6 +71,14 @@ class BoardView extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        gestureSettings: touch.hold == HoldTime.none
+            ? null
+            : const DeviceGestureSettings(touchSlop: _holdSlop),
+      ),
+      child: board,
     );
   }
 }

@@ -1824,7 +1824,7 @@ abstract class AppLocalizations {
   /// No description provided for @touchHoldHelp.
   ///
   /// In en, this message translates to:
-  /// **'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.'**
+  /// **'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.'**
   String get touchHoldHelp;
 
   /// No description provided for @touchHoldNone.
