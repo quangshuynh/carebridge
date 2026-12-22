@@ -9,9 +9,9 @@ import 'package:carebridge/presentation/care_bridge_theme.dart';
 import 'package:carebridge/presentation/widgets/caregiver_widgets.dart';
 import 'package:carebridge/presentation/widgets/phrase_preview.dart';
 import 'package:carebridge/services/speech_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
 import '../support/editor_harness.dart';

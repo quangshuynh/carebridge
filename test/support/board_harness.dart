@@ -12,8 +12,8 @@ import 'package:carebridge/services/photo_source.dart';
 import 'package:carebridge/services/preferences_store.dart';
 import 'package:carebridge/services/recent_choices_store.dart';
 import 'package:carebridge/services/voice_recorder.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fake_speech_service.dart';
 import 'fake_tactile_feedback.dart';

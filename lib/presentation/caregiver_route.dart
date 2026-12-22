@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A page for caregiver screens that appears at once, with no transition,
 /// when the device asks to reduce motion.

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'application/care_bridge.dart';
 import 'domain/preferences/preferences.dart';
@@ -81,7 +81,10 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
       return MaterialApp(
         title: 'CareBridge',
         debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         // Null follows the device.
         locale: menuLanguage.language?.locale,

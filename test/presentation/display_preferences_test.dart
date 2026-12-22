@@ -4,10 +4,10 @@ import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/domain/choice_visual_catalog.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/presentation/care_bridge_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
 import '../support/contrast.dart';

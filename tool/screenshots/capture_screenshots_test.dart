@@ -13,9 +13,9 @@ import 'dart:ui' as ui;
 import 'package:carebridge/app.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/services/care_bridge_services.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../test/support/fake_preferences_store.dart';
 import '../../test/support/fake_speech_service.dart';

@@ -1,8 +1,8 @@
 import 'package:carebridge/presentation/choices/choice_detail_screen.dart';
 import 'package:carebridge/presentation/choices/choices_editor_screen.dart';
 import 'package:carebridge/presentation/widgets/communication_choice_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'board_harness.dart';
 

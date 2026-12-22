@@ -11,9 +11,9 @@ import 'package:carebridge/presentation/care_bridge_theme.dart';
 import 'package:carebridge/presentation/choices/choice_detail_screen.dart';
 import 'package:carebridge/presentation/choices/choice_form_screen.dart';
 import 'package:carebridge/presentation/choices/choices_editor_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
 import '../support/editor_harness.dart';

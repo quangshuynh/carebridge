@@ -49,6 +49,8 @@ dependencies:
   image_picker: ^1.2.4
   # Menus and messages in English and Vietnamese.
   intl: ^0.20.3
+  # Flutter's own Material widgets, which no longer come with the SDK.
+  material_ui: ^1.14.0
   # The app-private folder for boards, photographs, and recordings.
   path_provider: ^2.1.7
   # Records a familiar voice with the device's microphone.

@@ -6,3 +6,6 @@ output-dir: lib/l10n
 output-localization-file: app_localizations.dart
 nullable-getter: false
 format: true
+# Flutter before 3.50.4 writes a list of delegates that newer versions report
+# as deprecated. The app does not use that list; see lib/app.dart.
+header: "// ignore_for_file: deprecated_member_use"

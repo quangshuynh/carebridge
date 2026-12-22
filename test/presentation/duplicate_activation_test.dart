@@ -2,8 +2,8 @@
 // Time is a fake clock advanced by hand; nothing sleeps.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
 import '../support/fake_speech_service.dart';

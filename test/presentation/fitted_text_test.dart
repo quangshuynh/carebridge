@@ -3,9 +3,9 @@
 import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/presentation/widgets/choice_words.dart';
 import 'package:carebridge/presentation/widgets/fitted_text.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/sdk_fonts.dart';
 

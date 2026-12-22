@@ -5,9 +5,9 @@ import 'dart:async';
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/board_harness.dart';
 import '../../support/fake_board_library_store.dart';

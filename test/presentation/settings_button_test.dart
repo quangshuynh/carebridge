@@ -1,9 +1,9 @@
 // The button that leaves the board for settings: easy for someone who means
 // to, and not opened by a tap, a resting hand, or a key pressed in passing.
 import 'package:carebridge/domain/preferences/preferences.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
 import '../support/fake_preferences_store.dart';

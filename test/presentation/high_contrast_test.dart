@@ -5,10 +5,10 @@ import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:carebridge/infrastructure/shared_preferences_preferences_store.dart';
 import 'package:carebridge/presentation/care_bridge_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/board_harness.dart';

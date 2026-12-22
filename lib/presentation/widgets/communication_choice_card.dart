@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show AttributedString;
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/board/board_choice.dart';
 import '../../domain/board/board_language.dart';
