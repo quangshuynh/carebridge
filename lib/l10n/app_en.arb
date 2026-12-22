@@ -272,5 +272,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "editUndo": "Undo",
+  "editRedo": "Redo",
+  "editUndone": "Undone. The last change was taken back.",
+  "editRedone": "The change was made again.",
+  "editRestored": "The earlier version is back. You can still undo this.",
+  "editStartedOver": "The board is back to the original choices. You can still undo this.",
+  "previewHear": "Hear it",
+  "@previewHear": {
+    "description": "A button that says a phrase aloud so the caregiver can check it."
+  },
+  "previewStop": "Stop",
+  "previewNoVoice": "This device has no voice for {language}. You can add one in the device’s settings.",
+  "@previewNoVoice": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "previewFailed": "This device could not say it. Try again.",
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "The name of a language inside a sentence."
+  },
+  "languageVietnamese": "Vietnamese"
 }

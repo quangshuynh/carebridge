@@ -679,6 +679,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photographs in this backup: {photos}. Recordings: {recordings}.'**
   String importMedia(int photos, int recordings);
+
+  /// No description provided for @editUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get editUndo;
+
+  /// No description provided for @editRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get editRedo;
+
+  /// No description provided for @editUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone. The last change was taken back.'**
+  String get editUndone;
+
+  /// No description provided for @editRedone.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was made again.'**
+  String get editRedone;
+
+  /// No description provided for @editRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'The earlier version is back. You can still undo this.'**
+  String get editRestored;
+
+  /// No description provided for @editStartedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The board is back to the original choices. You can still undo this.'**
+  String get editStartedOver;
+
+  /// A button that says a phrase aloud so the caregiver can check it.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear it'**
+  String get previewHear;
+
+  /// No description provided for @previewStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get previewStop;
+
+  /// No description provided for @previewNoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no voice for {language}. You can add one in the device’s settings.'**
+  String previewNoVoice(String language);
+
+  /// No description provided for @previewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This device could not say it. Try again.'**
+  String get previewFailed;
+
+  /// The name of a language inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese'**
+  String get languageVietnamese;
 }
 
 class _AppLocalizationsDelegate

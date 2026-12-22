@@ -193,7 +193,7 @@ void main() {
     await tapIn(tester, formList, const Key('choice-save'));
 
     expect(find.byType(ChoiceDetailScreen), findsOneWidget);
-    expect(find.text('Says: Water, please.'), findsOneWidget);
+    await reveal(tester, detailList, find.text('Says: Water, please.'));
     await backToBoard(tester, detailList, const Key('choice-back-to-board'));
 
     expect(find.text('Drink'), findsOneWidget);
@@ -281,7 +281,12 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('choice-move-later')));
     await tester.pumpAndSettle();
     expect(
-      tester.getSemantics(find.byKey(const Key('choice-move-earlier'))),
+      tester.getSemantics(
+        find.descendant(
+          of: find.byKey(const Key('choice-move-earlier')),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        ),
+      ),
       isSemantics(label: 'Move earlier', isButton: true, isEnabled: false),
     );
     tester.semantics.tap(find.semantics.byLabel('Move later'));

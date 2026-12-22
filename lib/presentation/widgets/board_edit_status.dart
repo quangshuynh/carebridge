@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+
+import '../../application/board_library_controller.dart';
+import '../../domain/board/board_problem.dart';
+import '../../domain/board/board_text.dart';
+import '../../l10n/app_localizations.dart';
+import '../messages.dart';
+import 'caregiver_widgets.dart';
+
+/// The outcome of a change to the boards in plain words. Null when there is
+/// nothing to say.
+String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) =>
+    switch (result?.outcome) {
+      null || BoardEditOutcome.ignored => null,
+      BoardEditOutcome.saved => switch (result!.kind) {
+        BoardEditKind.change => messages.editSaved,
+        BoardEditKind.undo => messages.editUndone,
+        BoardEditKind.redo => messages.editRedone,
+        BoardEditKind.restore => messages.editRestored,
+        BoardEditKind.startOver => messages.editStartedOver,
+      },
+      BoardEditOutcome.saveFailed => messages.editSaveFailed,
+      BoardEditOutcome.rejected => switch (result!.problem) {
+        BoardProblem.noneVisible => messages.editNoneVisible,
+        BoardProblem.tooMany => messages.editTooMany(
+          BoardLimits.maxChoicesInPlace,
+        ),
+        BoardProblem.unknownChoice => messages.editUnknownChoice,
+        _ => messages.editNotAllowed,
+      },
+    };
+
+/// What the latest change to the boards did, with buttons to take it back or
+/// make it again, for [CaregiverScaffold.status]. Null while there is nothing
+/// to say. [saved] replaces the words for a saved change, to say more than
+/// that it was saved. [key] is given to the message.
+Widget? boardEditStatus(
+  BuildContext context,
+  BoardLibraryController library, {
+  required Key key,
+  String? saved,
+}) {
+  final messages = context.messages;
+  final result = library.lastResult;
+  if (result == null) return null;
+  final message =
+      saved != null && result.isSaved && result.kind == BoardEditKind.change
+      ? saved
+      : boardEditMessage(messages, result);
+  if (message == null) return null;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      CaregiverStatus(key: key, message: message, isProblem: !result.isSaved),
+      if (library.canUndo || library.canRedo) ...[
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            if (library.canUndo)
+              CaregiverSmallButton(
+                key: const Key('edit-undo'),
+                icon: Icons.undo_rounded,
+                label: messages.editUndo,
+                onPressed: library.undo,
+              ),
+            if (library.canRedo)
+              CaregiverSmallButton(
+                key: const Key('edit-redo'),
+                icon: Icons.redo_rounded,
+                label: messages.editRedo,
+                onPressed: library.redo,
+              ),
+          ],
+        ),
+      ],
+    ],
+  );
+}

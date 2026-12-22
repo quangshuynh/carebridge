@@ -380,4 +380,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String importMedia(int photos, int recordings) {
     return 'Hình chụp trong bản sao lưu này: $photos. Bản ghi âm: $recordings.';
   }
+
+  @override
+  String get editUndo => 'Hoàn tác';
+
+  @override
+  String get editRedo => 'Làm lại';
+
+  @override
+  String get editUndone => 'Đã hoàn tác thay đổi vừa rồi.';
+
+  @override
+  String get editRedone => 'Đã làm lại thay đổi đó.';
+
+  @override
+  String get editRestored => 'Đã trở về phiên bản trước. Vẫn có thể hoàn tác.';
+
+  @override
+  String get editStartedOver =>
+      'Bảng đã trở về các lựa chọn ban đầu. Vẫn có thể hoàn tác.';
+
+  @override
+  String get previewHear => 'Nghe thử';
+
+  @override
+  String get previewStop => 'Dừng';
+
+  @override
+  String previewNoVoice(String language) {
+    return 'Thiết bị này chưa có giọng đọc $language. Có thể thêm giọng đọc trong phần cài đặt của thiết bị.';
+  }
+
+  @override
+  String get previewFailed => 'Thiết bị không đọc được. Hãy thử lại.';
+
+  @override
+  String get languageEnglish => 'tiếng Anh';
+
+  @override
+  String get languageVietnamese => 'tiếng Việt';
 }

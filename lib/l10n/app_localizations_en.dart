@@ -381,4 +381,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String importMedia(int photos, int recordings) {
     return 'Photographs in this backup: $photos. Recordings: $recordings.';
   }
+
+  @override
+  String get editUndo => 'Undo';
+
+  @override
+  String get editRedo => 'Redo';
+
+  @override
+  String get editUndone => 'Undone. The last change was taken back.';
+
+  @override
+  String get editRedone => 'The change was made again.';
+
+  @override
+  String get editRestored =>
+      'The earlier version is back. You can still undo this.';
+
+  @override
+  String get editStartedOver =>
+      'The board is back to the original choices. You can still undo this.';
+
+  @override
+  String get previewHear => 'Hear it';
+
+  @override
+  String get previewStop => 'Stop';
+
+  @override
+  String previewNoVoice(String language) {
+    return 'This device has no voice for $language. You can add one in the device’s settings.';
+  }
+
+  @override
+  String get previewFailed => 'This device could not say it. Try again.';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageVietnamese => 'Vietnamese';
 }

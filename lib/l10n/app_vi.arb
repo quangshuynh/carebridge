@@ -95,5 +95,17 @@
   "importBoardsAfter": "Các bảng sau khi nhập: {boards}.",
   "importBoardsNow": "Chúng thay các bảng đang có ở đây: {boards}.",
   "importBoard": "{name} ({count, plural, other{{count} lựa chọn}})",
-  "importMedia": "Hình chụp trong bản sao lưu này: {photos}. Bản ghi âm: {recordings}."
+  "importMedia": "Hình chụp trong bản sao lưu này: {photos}. Bản ghi âm: {recordings}.",
+  "editUndo": "Hoàn tác",
+  "editRedo": "Làm lại",
+  "editUndone": "Đã hoàn tác thay đổi vừa rồi.",
+  "editRedone": "Đã làm lại thay đổi đó.",
+  "editRestored": "Đã trở về phiên bản trước. Vẫn có thể hoàn tác.",
+  "editStartedOver": "Bảng đã trở về các lựa chọn ban đầu. Vẫn có thể hoàn tác.",
+  "previewHear": "Nghe thử",
+  "previewStop": "Dừng",
+  "previewNoVoice": "Thiết bị này chưa có giọng đọc {language}. Có thể thêm giọng đọc trong phần cài đặt của thiết bị.",
+  "previewFailed": "Thiết bị không đọc được. Hãy thử lại.",
+  "languageEnglish": "tiếng Anh",
+  "languageVietnamese": "tiếng Việt"
 }

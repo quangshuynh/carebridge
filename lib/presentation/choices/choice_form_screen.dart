@@ -13,8 +13,8 @@ import '../../domain/vocabulary/ready_made_choices.dart';
 import '../care_bridge_theme.dart';
 import '../messages.dart';
 import '../widgets/communication_choice_card.dart';
-import 'caregiver_widgets.dart';
-import 'choices_editor_screen.dart';
+import '../widgets/board_edit_status.dart';
+import '../widgets/caregiver_widgets.dart';
 
 /// The words typed for one language.
 class _WordsFields {

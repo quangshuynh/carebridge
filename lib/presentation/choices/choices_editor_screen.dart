@@ -5,43 +5,18 @@ import '../../application/care_bridge.dart';
 import '../../domain/board/board.dart';
 import '../../domain/board/board_choice.dart';
 import '../../domain/board/board_language.dart';
-import '../../domain/board/board_problem.dart';
 import '../../domain/board/board_text.dart';
 import '../../domain/vocabulary/ready_made_boards.dart';
-import '../../l10n/app_localizations.dart';
 import '../../services/board_library_store.dart';
 import '../care_bridge_theme.dart';
 import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/choice_picture.dart';
 import '../widgets/choice_words.dart';
-import 'caregiver_widgets.dart';
+import '../widgets/board_edit_status.dart';
+import '../widgets/caregiver_widgets.dart';
 import 'choice_detail_screen.dart';
 import 'choice_form_screen.dart';
-
-/// What the caregiver is told after a change. Null when nothing is said.
-String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) {
-  switch (result?.outcome) {
-    case null || BoardEditOutcome.ignored:
-      return null;
-    case BoardEditOutcome.saved:
-      return messages.editSaved;
-    case BoardEditOutcome.saveFailed:
-      return messages.editSaveFailed;
-    case BoardEditOutcome.rejected:
-      return switch (result!.problem) {
-        BoardProblem.noneVisible => messages.editNoneVisible,
-        BoardProblem.tooMany => messages.editTooMany(
-          BoardLimits.maxChoicesInPlace,
-        ),
-        BoardProblem.unknownChoice => messages.editUnknownChoice,
-        _ => messages.editNotAllowed,
-      };
-  }
-}
-
-bool _isProblem(BoardEditResult? result) =>
-    result != null && result.outcome != BoardEditOutcome.saved;
 
 /// Every choice on a board, shown or hidden, in board order. Each opens
 /// its own page; nothing here moves or changes on a single tap.
@@ -118,17 +93,14 @@ class ChoicesEditorScreen extends StatelessWidget {
       // Buttons stay enabled while a change saves, so keyboard and switch
       // focus is never lost; a request made meanwhile is ignored.
       final ready = _library.isLoaded;
-      final message = boardEditMessage(messages, _library.lastResult);
       return CaregiverScaffold(
         title: messages.choicesTitle,
         listKey: const Key('choices-editor-list'),
-        status: message == null
-            ? null
-            : CaregiverStatus(
-                key: const Key('choices-status'),
-                message: message,
-                isProblem: _isProblem(_library.lastResult),
-              ),
+        status: boardEditStatus(
+          context,
+          _library,
+          key: const Key('choices-status'),
+        ),
         children: [
           CaregiverButton(
             key: const Key('choices-back-to-board'),

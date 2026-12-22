@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/preferences/preferences.dart';
 import '../care_bridge_theme.dart';
 import '../caregiver_route.dart';
+import '../messages.dart';
+import 'focus_ring.dart';
 
 /// Heading-sized text for caregiver screens, larger on tablets.
 TextStyle caregiverTitleStyle(BuildContext context) {
@@ -15,6 +18,10 @@ TextStyle caregiverTitleStyle(BuildContext context) {
 
 TextStyle caregiverBodyStyle(BuildContext context) =>
     TextStyle(color: CareBridgePalette.of(context).ink, fontSize: 18);
+
+/// The border around caregiver controls.
+BorderSide caregiverBorder(CareBridgePalette palette) =>
+    BorderSide(color: palette.outline, width: palette.isHighContrast ? 3 : 2);
 
 /// A full-width button at least 72 points tall. [filled] marks the main
 /// action of a screen.
@@ -39,38 +46,394 @@ class CaregiverButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
     );
     const padding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
-    if (filled) {
-      return FilledButton.icon(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(72),
-          padding: padding,
-          backgroundColor: palette.selectedSurface,
-          foregroundColor: palette.onSelectedSurface,
-          textStyle: textStyle,
-          shape: shape,
+    return FocusRing(
+      child: filled
+          ? FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(72),
+                padding: padding,
+                backgroundColor: palette.selectedSurface,
+                foregroundColor: palette.onSelectedSurface,
+                textStyle: textStyle,
+                shape: shape,
+              ),
+              onPressed: onPressed,
+              icon: Icon(icon, size: 32),
+              label: Text(label),
+            )
+          : OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(72),
+                alignment: AlignmentDirectional.centerStart,
+                padding: padding,
+                backgroundColor: palette.surface,
+                foregroundColor: palette.ink,
+                textStyle: textStyle,
+                side: caregiverBorder(palette),
+                shape: shape,
+              ),
+              onPressed: onPressed,
+              icon: Icon(icon, size: 36),
+              label: Text(label),
+            ),
+    );
+  }
+}
+
+/// A button as wide as its words, 56 points tall, for a lesser action beside
+/// what it is about.
+class CaregiverSmallButton extends StatelessWidget {
+  const CaregiverSmallButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    return FocusRing(
+      radius: 16,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(56, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          backgroundColor: palette.surface,
+          foregroundColor: palette.ink,
+          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          side: caregiverBorder(palette),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
         onPressed: onPressed,
-        icon: Icon(icon, size: 32),
+        icon: Icon(icon, size: 28),
         label: Text(label),
-      );
-    }
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(72),
-        alignment: AlignmentDirectional.centerStart,
-        padding: padding,
-        backgroundColor: palette.surface,
-        foregroundColor: palette.ink,
-        textStyle: textStyle,
-        side: BorderSide(
-          color: palette.outline,
-          width: palette.isHighContrast ? 3 : 2,
-        ),
-        shape: shape,
       ),
-      onPressed: onPressed,
-      icon: Icon(icon, size: 36),
-      label: Text(label),
+    );
+  }
+}
+
+/// Opens another caregiver page. [value] says how what is on it is set now.
+class CaregiverLink extends StatelessWidget {
+  const CaregiverLink({
+    required this.icon,
+    required this.title,
+    required this.onPressed,
+    this.value,
+    super.key,
+  });
+  final IconData icon;
+  final String title;
+  final String? value;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    return FocusRing(
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(72),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          backgroundColor: palette.surface,
+          foregroundColor: palette.ink,
+          side: caregiverBorder(palette),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Row(
+          children: [
+            Icon(icon, size: 36),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: caregiverTitleStyle(context)),
+                  if (value case final value?)
+                    Text(value, style: caregiverBodyStyle(context)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right_rounded, size: 32),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Settings that belong together, under a heading.
+class CaregiverSection extends StatelessWidget {
+  const CaregiverSection({
+    required this.title,
+    required this.children,
+    this.help,
+    super.key,
+  });
+  final String title;
+
+  /// What they do, in plain words.
+  final String? help;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(
+        container: true,
+        header: true,
+        child: Text(title, style: caregiverTitleStyle(context)),
+      ),
+      if (help case final help?) ...[
+        const SizedBox(height: 8),
+        Text(help, style: caregiverBodyStyle(context)),
+      ],
+      const SizedBox(height: 16),
+      for (final (index, child) in children.indexed) ...[
+        if (index > 0) const SizedBox(height: 12),
+        child,
+      ],
+    ],
+  );
+}
+
+/// Something that is on or off. Its keys are `<name>-switch` and
+/// `<name>-state`.
+class CaregiverSwitch extends StatelessWidget {
+  const CaregiverSwitch({
+    required this.name,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.help,
+    super.key,
+  });
+  final String name;
+  final IconData icon;
+  final String title;
+  final bool value;
+
+  /// Null when it cannot be changed now.
+  final ValueChanged<bool>? onChanged;
+  final String? help;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    return FocusRing(
+      child: Material(
+        color: palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: palette.isHighContrast
+                ? palette.outline
+                : palette.idleBorder,
+            width: palette.idleBorderWidth,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
+          key: Key('$name-switch'),
+          value: value,
+          onChanged: onChanged,
+          minTileHeight: 88,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 8,
+          ),
+          secondary: Icon(icon, color: palette.ink, size: 40),
+          title: Text(title, style: caregiverTitleStyle(context)),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // A word as well as the switch position, so the state never
+              // depends on color. Screen readers already announce it.
+              ExcludeSemantics(
+                child: Text(
+                  value ? context.messages.stateOn : context.messages.stateOff,
+                  key: Key('$name-state'),
+                  style: TextStyle(
+                    color: palette.ink,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (help case final help?)
+                Text(help, style: caregiverBodyStyle(context)),
+            ],
+          ),
+          thumbIcon: WidgetStateProperty.resolveWith(
+            (states) => Icon(
+              states.contains(WidgetState.selected)
+                  ? Icons.check_rounded
+                  : Icons.close_rounded,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the values in [CaregiverOptions].
+@immutable
+class CaregiverOption<T> {
+  const CaregiverOption(this.value, this.label, {this.help, this.id});
+  final T value;
+  final String label;
+  final String? help;
+
+  /// Names the option in its key. A [SavedOption] is named by its own id.
+  final String? id;
+}
+
+/// One of a few values, all in view. The current one is marked by its fill
+/// and a filled circle; nothing changes size when another is picked. An
+/// option's key is `<name>-<id>`.
+class CaregiverOptions<T> extends StatelessWidget {
+  const CaregiverOptions({
+    required this.name,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+    super.key,
+  });
+  final String name;
+  final List<CaregiverOption<T>> options;
+  final T selected;
+
+  /// Null when it cannot be changed now.
+  final ValueChanged<T>? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final isList = options.any((option) => option.help != null);
+    final buttons = [
+      for (final option in options)
+        _OptionButton(
+          key: Key('$name-${_idOf(option)}'),
+          option: option,
+          isSelected: option.value == selected,
+          isWide: isList,
+          onSelect: switch (onSelect) {
+            null => null,
+            final select => () => select(option.value),
+          },
+        ),
+    ];
+    return isList
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, button) in buttons.indexed) ...[
+                if (index > 0) const SizedBox(height: 8),
+                button,
+              ],
+            ],
+          )
+        : Wrap(spacing: 8, runSpacing: 8, children: buttons);
+  }
+
+  String _idOf(CaregiverOption<T> option) =>
+      option.id ??
+      switch (option.value) {
+        final SavedOption saved => saved.id,
+        final value => '$value',
+      };
+}
+
+class _OptionButton extends StatelessWidget {
+  const _OptionButton({
+    required this.option,
+    required this.isSelected,
+    required this.isWide,
+    required this.onSelect,
+    super.key,
+  });
+  final CaregiverOption<Object?> option;
+  final bool isSelected;
+  final bool isWide;
+  final VoidCallback? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    final ink = isSelected ? palette.onSelectedSurface : palette.ink;
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          option.label,
+          style: TextStyle(
+            color: ink,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (option.help case final help?)
+          Text(help, style: caregiverBodyStyle(context).copyWith(color: ink)),
+      ],
+    );
+    return Semantics(
+      button: true,
+      enabled: onSelect != null,
+      selected: isSelected,
+      inMutuallyExclusiveGroup: true,
+      label: [option.label, ?option.help].join('. '),
+      onTap: onSelect,
+      excludeSemantics: true,
+      child: FocusRing(
+        radius: 16,
+        child: Material(
+          color: isSelected ? palette.selectedSurface : palette.surface,
+          animationDuration: Duration.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: caregiverBorder(palette),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onSelect,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  mainAxisSize: isWide ? MainAxisSize.max : MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isSelected
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: ink,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(child: words),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

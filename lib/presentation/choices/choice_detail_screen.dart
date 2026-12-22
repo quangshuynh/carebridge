@@ -5,7 +5,8 @@ import '../../application/care_bridge.dart';
 import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/communication_choice_card.dart';
-import 'caregiver_widgets.dart';
+import '../widgets/board_edit_status.dart';
+import '../widgets/caregiver_widgets.dart';
 import 'choice_form_screen.dart';
 import 'choices_editor_screen.dart';
 
@@ -88,21 +89,16 @@ class ChoiceDetailScreen extends StatelessWidget {
         neighbors.length,
         shown ? messages.choiceShown : messages.choiceHidden,
       );
-      final result = _library.lastResult;
-      // A saved change is described by where the choice now is.
-      final message = result?.outcome == BoardEditOutcome.saved
-          ? messages.editSavedAs(position)
-          : boardEditMessage(messages, result);
       return CaregiverScaffold(
         title: labelsText(choice, board.languages),
         listKey: const Key('choice-detail-list'),
-        status: message == null
-            ? null
-            : CaregiverStatus(
-                key: const Key('choice-status'),
-                message: message,
-                isProblem: result?.outcome != BoardEditOutcome.saved,
-              ),
+        status: boardEditStatus(
+          context,
+          _library,
+          key: const Key('choice-status'),
+          // A saved change is described by where the choice now is.
+          saved: messages.editSavedAs(position),
+        ),
         children: [
           Center(
             child: SizedBox.square(
