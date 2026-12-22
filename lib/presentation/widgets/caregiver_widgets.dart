@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/preferences/preferences.dart';
@@ -717,7 +716,7 @@ class CaregiverScaffold extends StatelessWidget {
                   child: ListView(
                     key: listKey,
                     padding: EdgeInsets.all(isTablet ? 24 : 16),
-                    scrollCacheExtent: const ScrollCacheExtent.viewport(1000),
+                    scrollCacheExtent: const .viewport(1000),
                     children: children,
                   ),
                 ),
