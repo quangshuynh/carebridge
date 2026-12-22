@@ -220,6 +220,7 @@ class _CardFace extends StatelessWidget {
       color: colors.picture,
       // A small card has no space to leave around it.
       widthShare: isSmall ? 0.95 : pictureSize.widthShare,
+      whenMissing: showsWords ? null : wordsAlone,
     );
     return Padding(
       padding: EdgeInsets.all(padding),

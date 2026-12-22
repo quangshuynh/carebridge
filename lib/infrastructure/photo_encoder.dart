@@ -5,14 +5,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
-/// The longest side of a kept photograph in pixels: sharp on a tablet's
-/// largest card, yet small enough for many of them to fit in one backup.
-const maxPhotoSide = 768;
+import '../domain/board/board_text.dart';
 
 /// Turns a picture from a camera or photo library into one that is safe and
-/// small enough to keep: upright, no longer than [maxPhotoSide], and a new
-/// JPEG made from its pixels alone, so nothing is left about where, when, or
-/// with what it was taken.
+/// small enough to keep: upright, no longer than [BoardLimits.maxPhotoSide],
+/// and a new JPEG made from its pixels alone, so nothing is left about where,
+/// when, or with what it was taken.
 ///
 /// Throws when [original] is not a picture this device can read.
 Future<Uint8List> encodePhoto(Uint8List original) async {
@@ -23,7 +21,7 @@ Future<Uint8List> encodePhoto(Uint8List original) async {
   final codec = await ui.instantiateImageCodecWithSize(
     await ui.ImmutableBuffer.fromUint8List(original),
     getTargetSize: (width, height) {
-      final size = _fit(width, height, 2 * maxPhotoSide);
+      final size = _fit(width, height, 2 * BoardLimits.maxPhotoSide);
       return ui.TargetImageSize(width: size.width, height: size.height);
     },
   );
@@ -65,7 +63,7 @@ Uint8List _encode(({Uint8List rgba, int width, int height}) pixels) {
     rgb[to++] = rgba[from + 1] + white;
     rgb[to++] = rgba[from + 2] + white;
   }
-  final kept = _fit(width, height, maxPhotoSide);
+  final kept = _fit(width, height, BoardLimits.maxPhotoSide);
   final photo = img.copyResize(
     img.Image.fromBytes(width: width, height: height, bytes: rgb.buffer),
     width: kept.width,

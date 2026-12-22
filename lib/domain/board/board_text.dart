@@ -22,6 +22,10 @@ abstract final class BoardLimits {
   static const maxPhraseLength = 150;
   static const maxBoardNameLength = 40;
   static const maxIdLength = 40;
+
+  /// The longest side of a photograph in pixels: sharp on a tablet's largest
+  /// card, yet small enough for many of them to fit in one backup.
+  static const maxPhotoSide = 768;
 }
 
 /// Text rules shared by the caregiver's forms, saved boards, and backups.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/board/board_choice.dart';
+import '../../domain/board/board_text.dart';
 import '../../domain/board/media_ref.dart';
 import '../../domain/choice_visual_catalog.dart';
 import '../../services/media_store.dart';
@@ -40,9 +42,27 @@ class StoredPhoto extends ImageProvider<StoredPhoto> {
   ) => MultiFrameImageStreamCompleter(codec: _read(decode), scale: 1);
 
   Future<ui.Codec> _read(ImageDecoderCallback decode) async {
-    final bytes = await store?.read(photo);
-    if (bytes == null) throw StateError('${photo.name} is not on the device');
-    return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+    try {
+      final bytes = await store?.read(photo);
+      if (bytes == null) throw StateError('${photo.name} is not on the device');
+      return await decode(
+        await ui.ImmutableBuffer.fromUint8List(bytes),
+        getTargetSize: _sizeInMemory,
+      );
+    } on Object {
+      // Once it is put back it can be shown, so failing is not remembered.
+      // The cache may only learn of this photograph after this.
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(this));
+      rethrow;
+    }
+  }
+
+  /// A backup may hold a photograph far larger than those the app makes.
+  static ui.TargetImageSize _sizeInMemory(int width, int height) {
+    const longest = BoardLimits.maxPhotoSide;
+    return width >= height
+        ? ui.TargetImageSize(width: math.min(width, longest))
+        : ui.TargetImageSize(height: math.min(height, longest));
   }
 
   @override
@@ -60,6 +80,7 @@ class ChoicePictureView extends StatelessWidget {
     this.picture, {
     required this.color,
     this.widthShare = 1,
+    this.whenMissing,
     super.key,
   });
   final ChoicePicture picture;
@@ -70,6 +91,10 @@ class ChoicePictureView extends StatelessWidget {
   /// The most of the width a drawn picture takes. A photograph, which shows
   /// less the smaller it is, takes more: usually all of its space.
   final double widthShare;
+
+  /// Shown for a photograph that is no longer on the device. Null shows a
+  /// sign, for where the choice's words are beside it.
+  final Widget? whenMissing;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -106,14 +131,15 @@ class ChoicePictureView extends StatelessWidget {
               fit: showsWhole ? BoxFit.contain : BoxFit.cover,
               gaplessPlayback: true,
               excludeFromSemantics: true,
-              // The words still say what the choice is.
               errorBuilder: (context, _, _) => Center(
-                child: Icon(
-                  Icons.image_not_supported_outlined,
-                  key: const Key('photo-missing'),
-                  color: color,
-                  size: size * 0.6,
-                ),
+                child:
+                    whenMissing ??
+                    Icon(
+                      Icons.image_not_supported_outlined,
+                      key: const Key('photo-missing'),
+                      color: color,
+                      size: size * 0.6,
+                    ),
               ),
             ),
           ),
