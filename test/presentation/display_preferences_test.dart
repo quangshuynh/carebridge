@@ -1,9 +1,14 @@
 // How the caregiver's display preferences change cards and the message.
 import 'package:carebridge/domain/board/board_choice.dart';
+import 'package:carebridge/domain/board/board_language.dart';
+import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/media_ref.dart';
+import 'package:carebridge/domain/board/vietnamese_self.dart';
 import 'package:carebridge/domain/choice_visual_catalog.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:carebridge/presentation/care_bridge_theme.dart';
+import 'package:carebridge/presentation/widgets/fitted_text.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,6 +193,82 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('no mark covers a letter of words shown without a picture', (
+    tester,
+  ) async {
+    Rect? markOn(String id, String mark) {
+      final found = find.descendant(
+        of: choiceFinder(id),
+        matching: find.byKey(Key(mark)),
+      );
+      if (found.evaluate().isEmpty) return null;
+      // The check is an icon on a round mark that is larger than it.
+      return tester.widget(found) is Icon
+          ? tester.getRect(
+              find.ancestor(of: found, matching: find.byType(Container)).first,
+            )
+          : tester.getRect(found);
+    }
+
+    final board = ReadyMadeBoards.build(
+      ReadyMadeBoard.everyday,
+      name: 'Home',
+      languages: const BoardLanguages(
+        shown: [BoardLanguage.vietnamese, BoardLanguage.english],
+        spoken: [BoardLanguage.vietnamese],
+      ),
+      self: VietnameseSelf.con,
+    );
+    for (final size in const [
+      Size(320, 568),
+      Size(360, 740),
+      Size(390, 844),
+      Size(844, 390),
+      Size(820, 1180),
+    ]) {
+      await _pumpBoard(
+        tester,
+        const DisplayPreferences(cardContent: CardContent.words),
+        size: size,
+        boards: FakeBoardLibraryStore(
+          BoardLibrary(boards: [board], activeId: board.id),
+        ),
+      );
+      Map<String, Rect> words() => {
+        for (final choice in [...board.choices, ...board.quickAnswers])
+          if (choiceFinder(choice.id).evaluate().isNotEmpty)
+            choice.id: tester.getRect(
+              find.descendant(
+                of: choiceFinder(choice.id),
+                matching: find.byType(FittedLines),
+              ),
+            ),
+      };
+      final before = words();
+      var marks = 0;
+      for (final MapEntry(key: id, value: rect) in before.entries) {
+        final choice = board.byId(id)!;
+        if (!choice.opensFolder) {
+          boardController(tester).activate(choice);
+          await tester.pump();
+          expect(words(), before, reason: 'choosing moves no words');
+        }
+        for (final mark in ['folder-mark', 'selected-check']) {
+          final covered = markOn(id, mark);
+          if (covered == null) continue;
+          marks++;
+          expect(
+            covered.overlaps(rect.deflate(0.01)),
+            isFalse,
+            reason: '$size: $mark on $id at $covered, words at $rect',
+          );
+        }
+      }
+      expect(marks, greaterThanOrEqualTo(before.length));
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('larger words and larger or smaller pictures take effect', (

@@ -76,6 +76,7 @@ class CommunicationChoiceCard extends StatelessWidget {
                 52.0,
               );
               final markInset = markSize < 34 ? 5.0 : 8.0;
+              final markExtent = markInset + markSize;
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -85,6 +86,9 @@ class CommunicationChoiceCard extends StatelessWidget {
                     colors: colors,
                     size: size,
                     isWide: isWide,
+                    marks: isWide
+                        ? EdgeInsets.only(left: markExtent)
+                        : EdgeInsets.only(top: markExtent),
                   ),
                   // The light border of a dark board would run into a light
                   // card without a line between them.
@@ -157,12 +161,16 @@ class _CardFace extends StatelessWidget {
     required this.colors,
     required this.size,
     required this.isWide,
+    required this.marks,
   });
   final BoardChoice choice;
   final List<(BoardLanguage, String)> labels;
   final CardColors colors;
   final Size size;
   final bool isWide;
+
+  /// The side of the card on which its marks are.
+  final EdgeInsets marks;
 
   @override
   Widget build(BuildContext context) {
@@ -198,6 +206,15 @@ class _CardFace extends StatelessWidget {
         height: 1.1,
       ),
     );
+    // Without a picture the words have the card to themselves, and a mark
+    // would cover some of their letters.
+    final wordsAlone = CustomSingleChildLayout(
+      delegate: _BesideMarks(
+        left: math.max(0, marks.left + 2 - padding),
+        top: math.max(0, marks.top + 2 - padding),
+      ),
+      child: words,
+    );
     final picture = ChoicePictureView(
       choice.picture,
       color: colors.picture,
@@ -207,7 +224,7 @@ class _CardFace extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.all(padding),
       child: switch ((showsPicture, showsWords)) {
-        (false, _) => Center(child: words),
+        (false, _) => wordsAlone,
         (true, false) => Center(child: picture),
         (true, true) when isWide => Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -242,6 +259,28 @@ class _CardFace extends StatelessWidget {
     WordSize.large => 0.52,
     WordSize.largest => 0.6,
   };
+}
+
+/// Centers a card's words, though never where its marks are. The words stay
+/// where they are when a mark appears.
+class _BesideMarks extends SingleChildLayoutDelegate {
+  const _BesideMarks({required this.left, required this.top});
+  final double left;
+  final double top;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen().deflate(EdgeInsets.only(left: left, top: top));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(
+    math.max(left, (size.width - childSize.width) / 2),
+    math.max(top, (size.height - childSize.height) / 2),
+  );
+
+  @override
+  bool shouldRelayout(_BesideMarks oldDelegate) =>
+      left != oldDelegate.left || top != oldDelegate.top;
 }
 
 /// A sign in a card's corner, told apart by its shape and place as well as
