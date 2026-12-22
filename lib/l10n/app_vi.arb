@@ -107,5 +107,6 @@
   "previewNoVoice": "Thiết bị này chưa có giọng đọc {language}. Có thể thêm giọng đọc trong phần cài đặt của thiết bị.",
   "previewFailed": "Thiết bị không đọc được. Hãy thử lại.",
   "languageEnglish": "tiếng Anh",
-  "languageVietnamese": "tiếng Việt"
+  "languageVietnamese": "tiếng Việt",
+  "boardOpensMore": "Mở thêm lựa chọn."
 }

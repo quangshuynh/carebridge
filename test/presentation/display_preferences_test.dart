@@ -1,0 +1,309 @@
+// How the caregiver's display preferences change cards and the message.
+import 'package:carebridge/domain/board/board_choice.dart';
+import 'package:carebridge/domain/board/media_ref.dart';
+import 'package:carebridge/domain/choice_visual_catalog.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/presentation/care_bridge_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/board_harness.dart';
+import '../support/contrast.dart';
+import '../support/fake_board_library_store.dart';
+import '../support/fake_media_store.dart';
+import '../support/fake_preferences_store.dart';
+import '../support/sample_boards.dart';
+import '../support/sdk_fonts.dart';
+
+Future<void> _pumpBoard(
+  WidgetTester tester,
+  DisplayPreferences display, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  FakeBoardLibraryStore? boards,
+  FakeMediaStore? media,
+}) => pumpCareBridge(
+  tester,
+  size: size,
+  textScale: textScale,
+  store: FakePreferencesStore(Preferences(display: display)),
+  boardStore: boards,
+  media: media,
+);
+
+Material _cardMaterial(WidgetTester tester, String id) =>
+    tester.widget<Material>(
+      find
+          .ancestor(of: choiceFinder(id), matching: find.byType(Material))
+          .first,
+    );
+
+RenderParagraph _paragraphOn(WidgetTester tester, String id) =>
+    tester.renderObject<RenderParagraph>(
+      find
+          .descendant(of: choiceFinder(id), matching: find.byType(RichText))
+          .last,
+    );
+
+double _labelSizeOn(WidgetTester tester, String id) =>
+    _paragraphOn(tester, id).text.style!.fontSize!;
+
+Finder _iconOn(String id) =>
+    find.descendant(of: choiceFinder(id), matching: find.byType(Icon));
+
+void main() {
+  setUpAll(loadSdkFonts);
+
+  group('contrast ratios', () {
+    for (final (name, palette) in [
+      ('dark', CareBridgePalette.dark),
+      ('dark high contrast', CareBridgePalette.darkHighContrast),
+    ]) {
+      test('$name text, pictures, and focus stand out on every card and '
+          'surface', () {
+        final cards = [
+          palette.plainCard,
+          for (final option in ChoiceVisualCatalog.colors)
+            palette.colorfulCard.on(option.color),
+        ];
+        for (final card in cards) {
+          for (final color in [card.ink, card.picture]) {
+            expect(
+              contrastBetween(color, card.background),
+              greaterThanOrEqualTo(7),
+            );
+          }
+          expect(
+            contrastBetween(card.onPicture, card.picture),
+            greaterThanOrEqualTo(7),
+          );
+          expect(
+            contrastBetween(card.focus, card.background),
+            greaterThanOrEqualTo(3),
+          );
+        }
+        for (final surface in [palette.background, palette.surface]) {
+          expect(contrastBetween(palette.ink, surface), greaterThan(7));
+          expect(contrastBetween(palette.outline, surface), greaterThan(7));
+          expect(contrastBetween(palette.focus, surface), greaterThan(3));
+        }
+        expect(
+          contrastBetween(palette.onSelectedSurface, palette.selectedSurface),
+          greaterThan(7),
+        );
+      });
+    }
+  });
+
+  testWidgets('a dark background keeps the colors of the choices and turns '
+      'the device\'s own symbols light', (tester) async {
+    await _pumpBoard(tester, const DisplayPreferences(darkBackground: true));
+    final palette = paletteOnBoard(tester);
+    expect(palette, CareBridgePalette.dark);
+    expect(
+      Theme.of(tester.element(choiceFinder('food'))).scaffoldBackgroundColor,
+      palette.background,
+    );
+    expect(_cardMaterial(tester, 'help').color, const Color(0xFFFFC8C2));
+    expect(
+      _paragraphOn(tester, 'help').text.style!.color,
+      palette.colorfulCard.ink,
+    );
+    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+    );
+    expect(region.value, SystemUiOverlayStyle.light);
+
+    await tester.tap(choiceFinder('help'));
+    await tester.pump();
+    final shape =
+        _cardMaterial(tester, 'help').shape! as RoundedRectangleBorder;
+    expect(shape.side.color, palette.outline);
+    expect(shape.side.width, 6);
+    expect(find.byKey(const Key('selected-check')), findsOneWidget);
+  });
+
+  testWidgets('without card colors every card is plain', (tester) async {
+    for (final (display, palette) in [
+      (const DisplayPreferences(cardColors: false), CareBridgePalette.standard),
+      (
+        const DisplayPreferences(cardColors: false, darkBackground: true),
+        CareBridgePalette.dark,
+      ),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await _pumpBoard(tester, display);
+      for (final id in ['food', 'help', 'finished']) {
+        expect(
+          _cardMaterial(tester, id).color,
+          palette.plainCard.background,
+          reason: id,
+        );
+        expect(
+          _paragraphOn(tester, id).text.style!.color,
+          palette.plainCard.ink,
+        );
+      }
+    }
+  });
+
+  testWidgets('pictures alone show no words on the cards, which screen '
+      'readers still read, and never leave a card blank', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpBoard(
+      tester,
+      const DisplayPreferences(cardContent: CardContent.pictures),
+      boards: FakeBoardLibraryStore(
+        libraryOf([
+          englishChoice('food', label: 'Food'),
+          englishChoice('plain', label: 'No drawing', picture: NoPicture()),
+        ]),
+      ),
+    );
+    expect(find.text('Food'), findsNothing);
+    expect(_iconOn('food'), findsOneWidget);
+    expect(find.bySemanticsLabel('Food'), findsOneWidget);
+    expect(find.text('No drawing'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('words alone show no pictures, and the message still shows '
+      'both', (tester) async {
+    await _pumpBoard(
+      tester,
+      const DisplayPreferences(cardContent: CardContent.words),
+    );
+    expect(find.text('Food'), findsOneWidget);
+    expect(_iconOn('food'), findsNothing);
+    await tester.tap(choiceFinder('food'));
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('confirmation-visual')),
+        matching: find.byType(Icon),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('larger words and larger or smaller pictures take effect', (
+    tester,
+  ) async {
+    final labels = <double>[];
+    for (final wordSize in WordSize.values) {
+      await tester.pumpWidget(const SizedBox());
+      await _pumpBoard(tester, DisplayPreferences(wordSize: wordSize));
+      labels.add(_labelSizeOn(tester, 'food'));
+    }
+    expect(labels, orderedEquals(labels.toList()..sort()));
+    expect(labels.toSet(), hasLength(3));
+
+    final pictures = <double>[];
+    for (final pictureSize in PictureSize.values) {
+      await tester.pumpWidget(const SizedBox());
+      await _pumpBoard(tester, DisplayPreferences(pictureSize: pictureSize));
+      pictures.add(tester.getSize(_iconOn('food')).width);
+    }
+    expect(pictures, orderedEquals(pictures.toList()..sort()));
+    expect(pictures.toSet(), hasLength(3));
+  });
+
+  testWidgets('a photograph follows the size of pictures', (tester) async {
+    final widths = <double>[];
+    for (final pictureSize in PictureSize.values) {
+      await tester.pumpWidget(const SizedBox());
+      await _pumpBoard(
+        tester,
+        DisplayPreferences(pictureSize: pictureSize),
+        boards: FakeBoardLibraryStore(
+          libraryOf([
+            englishChoice(
+              'mug',
+              label: 'My mug',
+              picture: PhotoPicture(samplePhoto),
+            ),
+            englishChoice('food', label: 'Food'),
+          ]),
+        ),
+        media: FakeMediaStore([(MediaKind.photo, samplePhotoBytes)]),
+      );
+      widths.add(
+        tester
+            .getSize(
+              find.descendant(
+                of: choiceFinder('mug'),
+                matching: find.byType(ClipRRect),
+              ),
+            )
+            .width,
+      );
+    }
+    expect(widths[0], lessThan(widths[1]));
+    expect(widths[1], widths[2], reason: 'already as wide as its card allows');
+  });
+
+  testWidgets('reduced motion reaches every screen', (tester) async {
+    await _pumpBoard(tester, const DisplayPreferences(reducesMotion: true));
+    final board = tester.element(choiceFinder('food'));
+    expect(MediaQuery.disableAnimationsOf(board), isTrue);
+    expect(Theme.of(board).splashFactory, NoSplash.splashFactory);
+
+    await tester.tap(choiceFinder('food'));
+    await tester.pump();
+    expect(
+      tester
+          .widget<AnimatedContainer>(
+            find.byKey(const Key('confirmation-banner')),
+          )
+          .duration,
+      Duration.zero,
+    );
+  });
+
+  testWidgets('the device asking for less motion is enough', (tester) async {
+    await pumpCareBridge(tester, disableAnimations: true);
+    final board = tester.element(choiceFinder('food'));
+    expect(MediaQuery.disableAnimationsOf(board), isTrue);
+    expect(Theme.of(board).splashFactory, NoSplash.splashFactory);
+  });
+
+  for (final size in [
+    const Size(320, 568),
+    const Size(390, 844),
+    const Size(844, 390),
+    const Size(1024, 768),
+  ]) {
+    for (final display in [
+      const DisplayPreferences(
+        wordSize: WordSize.largest,
+        pictureSize: PictureSize.large,
+      ),
+      const DisplayPreferences(
+        wordSize: WordSize.largest,
+        cardContent: CardContent.words,
+      ),
+      const DisplayPreferences(cardContent: CardContent.pictures),
+    ]) {
+      testWidgets('${display.cardContent.id} with ${display.wordSize.id} words '
+          'and 2x text keep every word whole at $size', (tester) async {
+        await _pumpBoard(tester, display, size: size, textScale: 2);
+        await tester.tap(choiceFinder('finished'));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        for (final id in ['food', 'drink', 'help', 'finished']) {
+          final paragraphs = tester.renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: choiceFinder(id),
+              matching: find.byType(RichText),
+            ),
+          );
+          for (final paragraph in paragraphs) {
+            expect(paragraph.didExceedMaxLines, isFalse, reason: id);
+          }
+        }
+      });
+    }
+  }
+}

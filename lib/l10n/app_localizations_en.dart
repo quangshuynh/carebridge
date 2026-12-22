@@ -421,4 +421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Vietnamese';
+
+  @override
+  String get boardOpensMore => 'Opens more choices.';
 }

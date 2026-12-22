@@ -419,4 +419,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'tiếng Việt';
+
+  @override
+  String get boardOpensMore => 'Mở thêm lựa chọn.';
 }

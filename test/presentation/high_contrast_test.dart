@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/board_harness.dart';
+import '../support/contrast.dart';
 import '../support/fake_preferences_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/sdk_fonts.dart';
@@ -54,15 +55,6 @@ Future<void> _setHighContrastInSettings(WidgetTester tester) async {
   await returnToBoard(tester);
 }
 
-/// WCAG 2.x contrast ratio between two opaque colors.
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final lighter = la > lb ? la : lb;
-  final darker = la > lb ? lb : la;
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
 void main() {
   setUpAll(loadSdkFonts);
 
@@ -75,24 +67,36 @@ void main() {
         'and on the confirmation', () {
       const palette = CareBridgePalette.highContrast;
       for (final background in choiceColors) {
-        expect(_contrast(palette.ink, background), greaterThanOrEqualTo(7));
-        expect(_contrast(palette.outline, background), greaterThanOrEqualTo(7));
+        expect(
+          contrastBetween(palette.ink, background),
+          greaterThanOrEqualTo(7),
+        );
+        expect(
+          contrastBetween(palette.outline, background),
+          greaterThanOrEqualTo(7),
+        );
       }
       expect(
-        _contrast(palette.onSelectedSurface, palette.selectedSurface),
+        contrastBetween(palette.onSelectedSurface, palette.selectedSurface),
         greaterThanOrEqualTo(7),
       );
-      expect(_contrast(palette.ink, palette.surface), greaterThanOrEqualTo(7));
+      expect(
+        contrastBetween(palette.ink, palette.surface),
+        greaterThanOrEqualTo(7),
+      );
     });
 
     test('high contrast borders and focus meet the 3:1 non-text minimum', () {
       const palette = CareBridgePalette.highContrast;
       for (final background in [...choiceColors, palette.background]) {
         expect(
-          _contrast(palette.idleBorder, background),
+          contrastBetween(palette.idleBorder, background),
           greaterThanOrEqualTo(3),
         );
-        expect(_contrast(palette.focus, background), greaterThanOrEqualTo(3));
+        expect(
+          contrastBetween(palette.focus, background),
+          greaterThanOrEqualTo(3),
+        );
       }
       expect(
         palette.selectedBorderWidth,
@@ -104,10 +108,13 @@ void main() {
     test('the standard palette keeps its documented ratios', () {
       const palette = CareBridgePalette.standard;
       for (final background in choiceColors) {
-        expect(_contrast(palette.ink, background), greaterThanOrEqualTo(10));
+        expect(
+          contrastBetween(palette.ink, background),
+          greaterThanOrEqualTo(10),
+        );
       }
       expect(
-        _contrast(palette.onSelectedSurface, palette.selectedSurface),
+        contrastBetween(palette.onSelectedSurface, palette.selectedSurface),
         greaterThanOrEqualTo(7),
       );
     });

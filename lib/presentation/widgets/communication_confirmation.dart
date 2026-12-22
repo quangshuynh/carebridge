@@ -6,6 +6,7 @@ import '../../application/board_controller.dart';
 import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import '../messages.dart';
+import '../preferences_scope.dart';
 import 'choice_picture.dart';
 import 'choice_words.dart';
 
@@ -39,6 +40,7 @@ class CommunicationConfirmation extends StatelessWidget {
         : wordsIn(message.choice, message.shownIn, phraseOf);
     final isHorizontal = direction == Axis.horizontal;
     final palette = CareBridgePalette.of(context);
+    final wordScale = PreferencesScope.of(context).display.wordSize.scale;
     return Semantics(
       container: true,
       liveRegion: !isIdle,
@@ -73,9 +75,11 @@ class CommunicationConfirmation extends StatelessWidget {
                 : math.min(constraints.maxWidth * 0.6, 120.0);
             // The phrase grows with the space given to it, so tablets show
             // it as prominently as the choice labels.
-            final phraseSize = isHorizontal
-                ? (constraints.maxHeight * 0.4).clamp(22.0, 40.0)
-                : (constraints.maxWidth * 0.14).clamp(22.0, 34.0);
+            final phraseSize =
+                wordScale *
+                (isHorizontal
+                    ? (constraints.maxHeight * 0.4).clamp(22.0, 40.0)
+                    : (constraints.maxWidth * 0.14).clamp(22.0, 34.0));
             final text = BilingualText(
               phrases,
               key: const Key('confirmation-phrase'),

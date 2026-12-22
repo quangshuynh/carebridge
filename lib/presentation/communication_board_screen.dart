@@ -6,6 +6,7 @@ import '../application/care_bridge.dart';
 import '../domain/board/board_choice.dart';
 import '../domain/board/board_language.dart';
 import 'board_grid_layout.dart';
+import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
 import 'settings_screen.dart';
 import 'widgets/communication_choice_card.dart';
@@ -41,7 +42,10 @@ class CommunicationBoardScreen extends StatelessWidget {
     final gutter = isTablet ? 24.0 : 16.0;
     final spacing = isTablet ? 20.0 : 12.0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      // The clock and battery of the device, on CareBridge's own background.
+      value: CareBridgePalette.of(context).isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: SafeArea(
           child: Center(

@@ -751,6 +751,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vietnamese'**
   String get languageVietnamese;
+
+  /// Read by a screen reader after the label of a folder. In the board's language.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens more choices.'**
+  String get boardOpensMore;
 }
 
 class _AppLocalizationsDelegate

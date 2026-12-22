@@ -297,5 +297,9 @@
   "@languageEnglish": {
     "description": "The name of a language inside a sentence."
   },
-  "languageVietnamese": "Vietnamese"
+  "languageVietnamese": "Vietnamese",
+  "boardOpensMore": "Opens more choices.",
+  "@boardOpensMore": {
+    "description": "Read by a screen reader after the label of a folder. In the board's language."
+  }
 }

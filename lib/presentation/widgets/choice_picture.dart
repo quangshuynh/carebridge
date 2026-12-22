@@ -68,13 +68,14 @@ class ChoicePictureView extends StatelessWidget {
   final Color color;
 
   /// The most of the width a drawn picture takes. A photograph, which shows
-  /// less the smaller it is, takes more.
+  /// less the smaller it is, takes more: usually all of its space.
   final double widthShare;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, area) {
       final size = math.min(area.maxHeight, area.maxWidth * widthShare);
+      final photoShare = math.min(1.0, widthShare * 1.65);
       return switch (picture) {
         IconPicture(:final iconId) => Icon(
           ChoiceVisualCatalog.iconById(iconId)?.icon,
@@ -96,8 +97,8 @@ class ChoicePictureView extends StatelessWidget {
           ),
         ),
         PhotoPicture(:final photo, :final showsWhole) => SizedBox(
-          width: area.maxWidth * math.min(1, widthShare * 1.6),
-          height: area.maxHeight,
+          width: area.maxWidth * photoShare,
+          height: area.maxHeight * photoShare,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(size * 0.14),
             child: Image(
@@ -140,6 +141,7 @@ class ChoiceSwatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
+    final colors = CardColors.of(context, choice);
     final isPhoto = choice.picture is PhotoPicture;
     return Container(
       width: size,
@@ -147,7 +149,7 @@ class ChoiceSwatch extends StatelessWidget {
       padding: EdgeInsets.all(isPhoto ? 0 : size * 0.17),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: choice.colorOption.color,
+        color: colors.background,
         borderRadius: BorderRadius.circular(size * 0.22),
       ),
       foregroundDecoration: BoxDecoration(
@@ -162,7 +164,7 @@ class ChoiceSwatch extends StatelessWidget {
             ),
       ),
       child: Center(
-        child: ChoicePictureView(choice.picture, color: palette.outline),
+        child: ChoicePictureView(choice.picture, color: colors.picture),
       ),
     );
   }

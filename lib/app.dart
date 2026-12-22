@@ -7,6 +7,7 @@ import 'domain/preferences/preferences.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/care_bridge_theme.dart';
 import 'presentation/communication_board_screen.dart';
+import 'presentation/preferences_scope.dart';
 import 'presentation/widgets/choice_picture.dart';
 import 'services/care_bridge_services.dart';
 
@@ -68,7 +69,15 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _app.preferences,
     builder: (context, _) {
-      final Preferences(:display, :menuLanguage) = _app.preferences.preferences;
+      final preferences = _app.preferences.preferences;
+      final Preferences(:display, :menuLanguage) = preferences;
+      final reducesMotion =
+          display.reducesMotion || MediaQuery.disableAnimationsOf(context);
+      ThemeData theme({required bool highContrast}) => buildCareBridgeTheme(
+        highContrast: highContrast,
+        dark: display.darkBackground,
+        reducesMotion: reducesMotion,
+      );
       return MaterialApp(
         title: 'CareBridge',
         debugShowCheckedModeBanner: false,
@@ -76,14 +85,20 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
         supportedLocales: AppLocalizations.supportedLocales,
         // Null follows the device.
         locale: menuLanguage.language?.locale,
-        theme: buildCareBridgeTheme(highContrast: display.highContrast),
+        theme: theme(highContrast: display.highContrast),
         // Used whenever the device itself asks for more contrast (iOS
         // Increase Contrast), whatever the CareBridge setting.
-        highContrastTheme: buildCareBridgeTheme(highContrast: true),
+        highContrastTheme: theme(highContrast: true),
         // Contrast changes take effect at once, never as a fade.
         themeAnimationDuration: Duration.zero,
-        builder: (context, child) =>
-            MediaScope(store: widget.services.media, child: child!),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: reducesMotion),
+          child: PreferencesScope(
+            preferences: preferences,
+            child: MediaScope(store: widget.services.media, child: child!),
+          ),
+        ),
         home: CommunicationBoardScreen(app: _app),
       );
     },
