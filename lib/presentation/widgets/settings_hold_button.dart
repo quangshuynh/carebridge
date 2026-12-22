@@ -1,13 +1,17 @@
-import 'package:flutter/gestures.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../care_bridge_theme.dart';
 import '../messages.dart';
+import 'focus_ring.dart';
+import 'hold_detector.dart';
 
-/// Opens settings only after a deliberate one-second hold, so a tap or a
-/// resting hand on the board cannot leave it. Screen readers open it with
-/// their own long-press action.
-class SettingsHoldButton extends StatelessWidget {
+/// Opens settings only after a deliberate one-second hold, by a finger or by
+/// a key, so a tap or a resting hand on the board cannot leave it. Screen
+/// readers open it with their own long-press action.
+class SettingsHoldButton extends StatefulWidget {
   const SettingsHoldButton({required this.onOpen, super.key});
   final VoidCallback onOpen;
 
@@ -15,41 +19,97 @@ class SettingsHoldButton extends StatelessWidget {
   static const size = 56.0;
 
   @override
+  State<SettingsHoldButton> createState() => _SettingsHoldButtonState();
+}
+
+class _SettingsHoldButtonState extends State<SettingsHoldButton> {
+  static final _keys = {
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+    LogicalKeyboardKey.select,
+  };
+
+  Timer? _keyHold;
+
+  @override
+  void dispose() {
+    _keyHold?.cancel();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (!_keys.contains(event.logicalKey)) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) {
+      _keyHold = Timer(SettingsHoldButton.holdDuration, widget.onOpen);
+    } else if (event is KeyUpEvent) {
+      _keyHold?.cancel();
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    const size = SettingsHoldButton.size;
     final palette = CareBridgePalette.of(context);
+    final showsProgress = !MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       label: context.messages.settingsTitle,
-      onLongPress: onOpen,
+      onLongPress: widget.onOpen,
       onLongPressHint: context.messages.settingsOpenHint,
       excludeSemantics: true,
-      child: RawGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        gestures: {
-          LongPressGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-                () => LongPressGestureRecognizer(duration: holdDuration),
-                (recognizer) => recognizer.onLongPress = onOpen,
+      child: FocusRing(
+        radius: size / 2,
+        child: Focus(
+          includeSemantics: false,
+          onKeyEvent: _onKey,
+          onFocusChange: (hasFocus) {
+            if (!hasFocus) _keyHold?.cancel();
+          },
+          child: HoldDetector(
+            duration: SettingsHoldButton.holdDuration,
+            onHeld: widget.onOpen,
+            builder: (context, progress) => Container(
+              key: const Key('settings-button'),
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: palette.surface,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: palette.isHighContrast
+                      ? palette.outline
+                      : palette.idleBorder,
+                  width: palette.idleBorderWidth,
+                ),
               ),
-        },
-        child: Container(
-          key: const Key('settings-button'),
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: palette.surface,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: palette.isHighContrast
-                  ? palette.outline
-                  : palette.idleBorder,
-              width: palette.idleBorderWidth,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    Icons.settings_rounded,
+                    color: palette.outline,
+                    size: size * 0.55,
+                  ),
+                  // Shows someone who only touched it that it is to be held.
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: progress,
+                      builder: (context, _) => CircularProgressIndicator(
+                        value: showsProgress
+                            ? progress.value
+                            : progress.value.ceilToDouble(),
+                        strokeWidth: 5,
+                        strokeAlign: BorderSide.strokeAlignInside,
+                        color: palette.outline,
+                        backgroundColor: Colors.transparent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          child: Icon(
-            Icons.settings_rounded,
-            color: palette.outline,
-            size: size * 0.55,
           ),
         ),
       ),
