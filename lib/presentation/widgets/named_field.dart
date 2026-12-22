@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/board/board_language.dart';
-import '../../care_bridge_theme.dart';
-import '../../widgets/caregiver_widgets.dart';
+import '../../domain/board/board_language.dart';
+import '../care_bridge_theme.dart';
+import 'caregiver_widgets.dart';
 
 /// How many characters are typed in a field, and how many fit.
 typedef FieldLength = ({int typed, int most});
@@ -149,7 +149,7 @@ class FieldProblem extends StatelessWidget {
   }
 }
 
-/// How the form's text fields look.
+/// How text fields look.
 InputDecoration formFieldDecoration(
   BuildContext context, {
   bool hasProblem = false,

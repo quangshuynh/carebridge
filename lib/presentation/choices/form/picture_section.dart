@@ -6,8 +6,8 @@ import '../../../services/photo_source.dart';
 import '../../care_bridge_theme.dart';
 import '../../messages.dart';
 import '../../widgets/caregiver_widgets.dart';
+import '../../widgets/named_field.dart';
 import 'drawn_pictures.dart';
-import 'named_field.dart';
 import 'photo_picker.dart';
 import 'picture_draft.dart';
 

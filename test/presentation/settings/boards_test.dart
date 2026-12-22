@@ -357,13 +357,24 @@ void main() {
       expect(store.saved, before);
     });
 
-    testWidgets('refuses a blank name and says why', (tester) async {
+    testWidgets('refuses a blank name and says why until another is typed, '
+        'while the buttons stay in place', (tester) async {
+      final reason = find.text('Enter a name for the board.');
+      final status = find.byKey(const Key('board-form-status'));
+      final save = find.byKey(const Key('board-save'));
       await openForm(tester);
       await tester.enterText(find.byKey(_nameField), '   ');
       await tapIn(tester, _form, const Key('board-save'));
-      expect(find.text('Enter a name for the board.'), findsOneWidget);
-      expect(find.byKey(const Key('board-form-status')), findsOneWidget);
+      expect(reason, findsOneWidget);
+      expect(status, findsOneWidget);
       expect(store.saveCount, 0);
+
+      final place = tester.getRect(save);
+      await tester.enterText(find.byKey(_nameField), 'Day center');
+      await tester.pumpAndSettle();
+      expect(reason, findsNothing);
+      expect(status, findsNothing);
+      expect(tester.getRect(save), place);
     });
 
     testWidgets('takes no more letters than a name can have', (tester) async {

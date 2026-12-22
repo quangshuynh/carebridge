@@ -12,6 +12,7 @@ import '../care_bridge_theme.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/named_field.dart';
 import 'board_summary.dart';
 
 /// Adds a board from a starting point, or renames one. Nothing is saved
@@ -170,38 +171,40 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
             ),
             const SizedBox(height: 32),
           ],
-          TextField(
-            key: const Key('board-name-field'),
-            controller: _name,
-            onChanged: (_) => setState(() {}),
-            style: TextStyle(
-              color: CareBridgePalette.of(context).ink,
-              fontSize: 22,
+          NamedField(
+            name: messages.boardName,
+            length: (
+              typed: BoardText.length(_name.text),
+              most: BoardLimits.maxBoardNameLength,
             ),
-            maxLength: BoardLimits.maxBoardNameLength,
-            inputFormatters: [_noLineBreaks],
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: messages.boardName,
-              labelStyle: body,
-              errorText: switch (_problem) {
-                null => null,
-                BoardProblem.blankName => messages.boardNameBlank,
-                BoardProblem.nameTooLong => messages.formTooLong(
-                  BoardLimits.maxBoardNameLength,
-                ),
-                _ => messages.formInvalidText,
-              },
-              errorMaxLines: 4,
-              // Leaves the line to what is wrong.
-              counterText: _problem == null ? null : '',
-              errorStyle: body.copyWith(fontWeight: FontWeight.w700),
-              border: const OutlineInputBorder(),
+            help: messages.boardNameHelp,
+            problem: switch (_problem) {
+              null => null,
+              BoardProblem.blankName => messages.boardNameBlank,
+              BoardProblem.nameTooLong => messages.formTooLong(
+                BoardLimits.maxBoardNameLength,
+              ),
+              _ => messages.formInvalidText,
+            },
+            usualProblem: messages.boardNameBlank,
+            field: TextField(
+              key: const Key('board-name-field'),
+              controller: _name,
+              onChanged: (_) => setState(() => _problem = null),
+              style: TextStyle(
+                color: CareBridgePalette.of(context).ink,
+                fontSize: 22,
+              ),
+              maxLength: BoardLimits.maxBoardNameLength,
+              inputFormatters: [_noLineBreaks],
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              decoration: formFieldDecoration(
+                context,
+                hasProblem: _problem != null,
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(messages.boardNameHelp, style: body),
           if (isAdding) ...[
             const SizedBox(height: 16),
             Text(messages.boardNewNote, style: body),

@@ -10,8 +10,8 @@ import '../../../services/speech_service.dart';
 import '../../care_bridge_theme.dart';
 import '../../messages.dart';
 import '../../widgets/caregiver_widgets.dart';
+import '../../widgets/named_field.dart';
 import '../../widgets/phrase_preview.dart';
-import 'named_field.dart';
 import 'words_draft.dart';
 
 /// The words of one language: typing them and hearing them. [recording] is
