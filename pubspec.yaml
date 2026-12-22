@@ -36,6 +36,7 @@ dependencies:
   flutter_tts: ^4.2.5
   # On-device storage for display preferences such as high contrast.
   shared_preferences: ^2.5.6
+  crypto: 3.0.8
 
 dev_dependencies:
   flutter_test:
