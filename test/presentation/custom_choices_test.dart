@@ -278,7 +278,7 @@ void main() {
     await start(tester);
     await openEditor(tester);
     await openChoice(tester, 'food');
-    await tester.ensureVisible(find.byKey(const Key('choice-move-later')));
+    await tester.ensureVisible(find.byKey(const Key('choice-move-earlier')));
     await tester.pumpAndSettle();
     expect(
       tester.getSemantics(

@@ -182,7 +182,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: 'The 1 added choice and changes',
       zero: 'Changes',
     );
-    return 'Food, Drink, Drive, Help, Rest, and Finished come back with their original words, pictures, and order. $_temp0 you made are removed. Export a backup first to keep them.';
+    return 'Food, Drink, Drive, Help, Rest, and Finished come back with their original words, pictures, and order. $_temp0 you made are removed, also in folders, quick answers, and favorites. You can undo this.';
   }
 
   @override
@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String choicesFull(int count) {
-    return 'The board holds at most $count choices. Hide a choice or restore the original six to make room.';
+    return 'This page holds at most $count choices, hidden ones included. Move or delete one to make room.';
   }
 
   @override
@@ -1327,4 +1327,357 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceSample => 'Hello. This is how this voice sounds.';
+
+  @override
+  String choicesQuickFull(int count) {
+    return 'There are $count quick answers, the most there can be. Move or delete one to make room.';
+  }
+
+  @override
+  String choicesBoardFull(int count) {
+    return 'This board holds at most $count choices in all. Delete one to make room.';
+  }
+
+  @override
+  String get choicesAddReady => 'Add a ready-made choice';
+
+  @override
+  String choicesBoard(String name) {
+    return 'Board: $name';
+  }
+
+  @override
+  String get choicesNotInUse => 'This board is not in use now.';
+
+  @override
+  String get choicesBoardMissing => 'This board is no longer here.';
+
+  @override
+  String choicesInFolder(String name) {
+    return 'These choices open from “$name” on the board.';
+  }
+
+  @override
+  String get choicesEmpty => 'There are no choices here yet.';
+
+  @override
+  String choicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choices',
+      one: '1 choice',
+      zero: 'None yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String choicesQuickHelp(int count) {
+    return 'Up to $count choices, such as yes, no, stop, and help, that stay in the same place on every page.';
+  }
+
+  @override
+  String choiceRowSilent(String label, String state, int position, int count) {
+    return '$label. $state. Position $position of $count.';
+  }
+
+  @override
+  String choiceHiddenInside(String name) {
+    return 'Not on the board because “$name” is hidden';
+  }
+
+  @override
+  String choicePlaceIn(String place, int position, int count, String state) {
+    return '$place, position $position of $count. $state.';
+  }
+
+  @override
+  String get choiceInside => 'Choices inside';
+
+  @override
+  String get choiceMovePlace => 'Move to another place';
+
+  @override
+  String get choiceFavorite => 'Favorite';
+
+  @override
+  String get choiceDelete => 'Delete';
+
+  @override
+  String choiceDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String choiceDeleteInside(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count choices inside are deleted too.',
+      one: 'The 1 choice inside is deleted too.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get choiceDeleteBody =>
+      'To keep it for later, hide it from the board instead. You can undo this.';
+
+  @override
+  String get choiceDeleteCancel => 'Keep it';
+
+  @override
+  String choiceDeleted(String name) {
+    return '“$name” was deleted.';
+  }
+
+  @override
+  String get choiceOnlyShown =>
+      'This is the only choice shown on the first page, so it has to stay there.';
+
+  @override
+  String folderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Folder with $count choices',
+      one: 'Folder with 1 choice',
+      zero: 'Empty folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderMissing => 'This folder is no longer on the board.';
+
+  @override
+  String get folderOpens => 'Opens more choices';
+
+  @override
+  String get folderHelp => 'Choosing it opens a page with more choices.';
+
+  @override
+  String get folderNotEmpty =>
+      'To turn this off, first move or delete the choices inside.';
+
+  @override
+  String get folderSpeaks => 'Also says its phrase';
+
+  @override
+  String folderSpeaksHelp(String phrase) {
+    return 'When it opens, CareBridge also says: $phrase';
+  }
+
+  @override
+  String get folderSilent => 'Says nothing when it opens.';
+
+  @override
+  String get favoritesTitle => 'Favorites';
+
+  @override
+  String get favoritesIntro =>
+      'The favorites page shows these choices together, in this order. Where they are on the board does not change.';
+
+  @override
+  String get favoritePageOff =>
+      'The favorites page is off. It can be turned on under Board layout in settings.';
+
+  @override
+  String get favoritesEmpty =>
+      'There are no favorites yet. To add one, open a choice and turn on “Favorite”.';
+
+  @override
+  String get favoriteHelp =>
+      'Also shown on the favorites page, unless it opens more choices.';
+
+  @override
+  String favoriteFull(int count) {
+    return 'There are $count favorites, the most there can be.';
+  }
+
+  @override
+  String get favoriteEarlier => 'Earlier';
+
+  @override
+  String get favoriteLater => 'Later';
+
+  @override
+  String favoriteMoveEarlier(String name) {
+    return 'Move “$name” earlier';
+  }
+
+  @override
+  String favoriteMoveLater(String name) {
+    return 'Move “$name” later';
+  }
+
+  @override
+  String favoriteMoved(String name, int position, int count) {
+    return '“$name” is now number $position of $count.';
+  }
+
+  @override
+  String get placeHome => 'First page';
+
+  @override
+  String get placeQuickAnswers => 'Quick answers';
+
+  @override
+  String get placeOnFirst => 'On the first page';
+
+  @override
+  String get placeInQuick => 'In the quick answers';
+
+  @override
+  String placeInFolder(String name) {
+    return 'In “$name”';
+  }
+
+  @override
+  String placeIntro(String name) {
+    return 'Choose where “$name” goes. It is added at the end there, and you can undo it.';
+  }
+
+  @override
+  String get placeHint => 'move it here';
+
+  @override
+  String placeMoved(String where) {
+    return 'Moved. $where.';
+  }
+
+  @override
+  String get placeHere => 'It is here now';
+
+  @override
+  String placeFull(int count) {
+    return 'Full: it holds at most $count choices.';
+  }
+
+  @override
+  String get placeInsideItself => 'A folder cannot go inside itself.';
+
+  @override
+  String placeTooDeep(int count) {
+    return 'There can be at most $count folders inside each other.';
+  }
+
+  @override
+  String get placeNoFolders => 'A quick answer cannot open more choices.';
+
+  @override
+  String get readyTitle => 'Ready-made choices';
+
+  @override
+  String readyIntro(String place) {
+    return 'Adding to: $place. Mark every choice you want, then add them all at once.';
+  }
+
+  @override
+  String get readyTopics => 'Topics';
+
+  @override
+  String get readyBackToTopics => 'Back to topics';
+
+  @override
+  String get readyMarked => 'Marked';
+
+  @override
+  String get readyNotMarked => 'Not marked';
+
+  @override
+  String get readyMark => 'mark it';
+
+  @override
+  String get readyUnmark => 'take the mark off';
+
+  @override
+  String get readyAlreadyHere => 'Already on this board';
+
+  @override
+  String readyRoom(int count) {
+    return 'There is room for $count.';
+  }
+
+  @override
+  String readyTooMany(int extra, int room) {
+    String _temp0 = intl.Intl.pluralLogic(
+      room,
+      locale: localeName,
+      other: '$room fit',
+      one: '1 fits',
+    );
+    return '$extra too many. Only $_temp0.';
+  }
+
+  @override
+  String readyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count choices',
+      one: 'Add 1 choice',
+      zero: 'Add choices',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readyAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choices were added at the end.',
+      one: '1 choice was added at the end.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyLeaveTitle => 'Leave without adding?';
+
+  @override
+  String readyLeaveBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choices are marked but not added yet.',
+      one: '1 choice is marked but not added yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyLeaveCancel => 'Stay here';
+
+  @override
+  String get readyLeaveConfirm => 'Leave';
+
+  @override
+  String get readyAnswers => 'Answers and requests';
+
+  @override
+  String get readyNeeds => 'Everyday needs';
+
+  @override
+  String get readyFood => 'Food';
+
+  @override
+  String get readyDrinks => 'Drinks';
+
+  @override
+  String get readyActivities => 'Things to do';
+
+  @override
+  String get readyComfort => 'Comfort';
+
+  @override
+  String get readyFeelings => 'Feelings';
+
+  @override
+  String get readyPreferences => 'Likes and wishes';
+
+  @override
+  String get readyPeople => 'People';
 }

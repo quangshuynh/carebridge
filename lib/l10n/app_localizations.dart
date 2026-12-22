@@ -366,7 +366,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreBody.
   ///
   /// In en, this message translates to:
-  /// **'Food, Drink, Drive, Help, Rest, and Finished come back with their original words, pictures, and order. {added, plural, =0{Changes} =1{The 1 added choice and changes} other{The {added} added choices and changes}} you made are removed. Export a backup first to keep them.'**
+  /// **'Food, Drink, Drive, Help, Rest, and Finished come back with their original words, pictures, and order. {added, plural, =0{Changes} =1{The 1 added choice and changes} other{The {added} added choices and changes}} you made are removed, also in folders, quick answers, and favorites. You can undo this.'**
   String restoreBody(int added);
 
   /// No description provided for @restoreCancel.
@@ -399,10 +399,10 @@ abstract class AppLocalizations {
   /// **'Add a choice'**
   String get choicesAdd;
 
-  /// No description provided for @choicesFull.
+  /// Under the buttons that add a choice to the first page or a folder, when they are off.
   ///
   /// In en, this message translates to:
-  /// **'The board holds at most {count} choices. Hide a choice or restore the original six to make room.'**
+  /// **'This page holds at most {count} choices, hidden ones included. Move or delete one to make room.'**
   String choicesFull(int count);
 
   /// No description provided for @choicesRestoreOriginal.
@@ -2222,6 +2222,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hello. This is how this voice sounds.'**
   String get voiceSample;
+
+  /// No description provided for @choicesQuickFull.
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} quick answers, the most there can be. Move or delete one to make room.'**
+  String choicesQuickFull(int count);
+
+  /// No description provided for @choicesBoardFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This board holds at most {count} choices in all. Delete one to make room.'**
+  String choicesBoardFull(int count);
+
+  /// No description provided for @choicesAddReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a ready-made choice'**
+  String get choicesAddReady;
+
+  /// Which board the page is about, shown when there is more than one.
+  ///
+  /// In en, this message translates to:
+  /// **'Board: {name}'**
+  String choicesBoard(String name);
+
+  /// No description provided for @choicesNotInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is not in use now.'**
+  String get choicesNotInUse;
+
+  /// No description provided for @choicesBoardMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is no longer here.'**
+  String get choicesBoardMissing;
+
+  /// On the page of the choices in a folder. {name} is what its button shows.
+  ///
+  /// In en, this message translates to:
+  /// **'These choices open from “{name}” on the board.'**
+  String choicesInFolder(String name);
+
+  /// No description provided for @choicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no choices here yet.'**
+  String get choicesEmpty;
+
+  /// The value of a link to a list of choices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None yet} =1{1 choice} other{{count} choices}}'**
+  String choicesCount(int count);
+
+  /// No description provided for @choicesQuickHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} choices, such as yes, no, stop, and help, that stay in the same place on every page.'**
+  String choicesQuickHelp(int count);
+
+  /// Read by screen readers for a folder that opens without saying anything.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}. {state}. Position {position} of {count}.'**
+  String choiceRowSilent(String label, String state, int position, int count);
+
+  /// A choice in a folder that is hidden. No full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the board because “{name}” is hidden'**
+  String choiceHiddenInside(String name);
+
+  /// {place} is placeOnFirst, placeInQuick, or placeInFolder; {state} is choiceShown or choiceHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}, position {position} of {count}. {state}.'**
+  String choicePlaceIn(String place, int position, int count, String state);
+
+  /// A link to the choices in a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices inside'**
+  String get choiceInside;
+
+  /// No description provided for @choiceMovePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another place'**
+  String get choiceMovePlace;
+
+  /// No description provided for @choiceFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get choiceFavorite;
+
+  /// No description provided for @choiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get choiceDelete;
+
+  /// No description provided for @choiceDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String choiceDeleteTitle(String name);
+
+  /// No description provided for @choiceDeleteInside.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The 1 choice inside is deleted too.} other{The {count} choices inside are deleted too.}}'**
+  String choiceDeleteInside(int count);
+
+  /// No description provided for @choiceDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep it for later, hide it from the board instead. You can undo this.'**
+  String get choiceDeleteBody;
+
+  /// No description provided for @choiceDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get choiceDeleteCancel;
+
+  /// No description provided for @choiceDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was deleted.'**
+  String choiceDeleted(String name);
+
+  /// Why the last choice shown on the first page cannot be moved or deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the only choice shown on the first page, so it has to stay there.'**
+  String get choiceOnlyShown;
+
+  /// No description provided for @folderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Empty folder} =1{Folder with 1 choice} other{Folder with {count} choices}}'**
+  String folderCount(int count);
+
+  /// No description provided for @folderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is no longer on the board.'**
+  String get folderMissing;
+
+  /// A switch that makes a choice a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens more choices'**
+  String get folderOpens;
+
+  /// No description provided for @folderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing it opens a page with more choices.'**
+  String get folderHelp;
+
+  /// No description provided for @folderNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'To turn this off, first move or delete the choices inside.'**
+  String get folderNotEmpty;
+
+  /// A switch below folderOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Also says its phrase'**
+  String get folderSpeaks;
+
+  /// No description provided for @folderSpeaksHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When it opens, CareBridge also says: {phrase}'**
+  String folderSpeaksHelp(String phrase);
+
+  /// In place of "Says: ..." for a folder that says nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Says nothing when it opens.'**
+  String get folderSilent;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoritesTitle;
+
+  /// No description provided for @favoritesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The favorites page shows these choices together, in this order. Where they are on the board does not change.'**
+  String get favoritesIntro;
+
+  /// No description provided for @favoritePageOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The favorites page is off. It can be turned on under Board layout in settings.'**
+  String get favoritePageOff;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no favorites yet. To add one, open a choice and turn on “Favorite”.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoriteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Also shown on the favorites page, unless it opens more choices.'**
+  String get favoriteHelp;
+
+  /// No description provided for @favoriteFull.
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} favorites, the most there can be.'**
+  String favoriteFull(int count);
+
+  /// A small button beside one favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get favoriteEarlier;
+
+  /// No description provided for @favoriteLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get favoriteLater;
+
+  /// favoriteEarlier for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{name}” earlier'**
+  String favoriteMoveEarlier(String name);
+
+  /// No description provided for @favoriteMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{name}” later'**
+  String favoriteMoveLater(String name);
+
+  /// No description provided for @favoriteMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is now number {position} of {count}.'**
+  String favoriteMoved(String name, int position, int count);
+
+  /// No description provided for @placeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get placeHome;
+
+  /// No description provided for @placeQuickAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick answers'**
+  String get placeQuickAnswers;
+
+  /// Where a choice is. No full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'On the first page'**
+  String get placeOnFirst;
+
+  /// No description provided for @placeInQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'In the quick answers'**
+  String get placeInQuick;
+
+  /// No description provided for @placeInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'In “{name}”'**
+  String placeInFolder(String name);
+
+  /// No description provided for @placeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where “{name}” goes. It is added at the end there, and you can undo it.'**
+  String placeIntro(String name);
+
+  /// After "double tap to", for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'move it here'**
+  String get placeHint;
+
+  /// After a choice was moved. {where} is placeOnFirst, placeInQuick, or placeInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved. {where}.'**
+  String placeMoved(String where);
+
+  /// No description provided for @placeHere.
+  ///
+  /// In en, this message translates to:
+  /// **'It is here now'**
+  String get placeHere;
+
+  /// No description provided for @placeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full: it holds at most {count} choices.'**
+  String placeFull(int count);
+
+  /// No description provided for @placeInsideItself.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder cannot go inside itself.'**
+  String get placeInsideItself;
+
+  /// No description provided for @placeTooDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'There can be at most {count} folders inside each other.'**
+  String placeTooDeep(int count);
+
+  /// No description provided for @placeNoFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick answer cannot open more choices.'**
+  String get placeNoFolders;
+
+  /// No description provided for @readyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made choices'**
+  String get readyTitle;
+
+  /// {place} is placeHome, placeQuickAnswers, or a folder's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding to: {place}. Mark every choice you want, then add them all at once.'**
+  String readyIntro(String place);
+
+  /// No description provided for @readyTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get readyTopics;
+
+  /// No description provided for @readyBackToTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to topics'**
+  String get readyBackToTopics;
+
+  /// No description provided for @readyMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get readyMarked;
+
+  /// No description provided for @readyNotMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get readyNotMarked;
+
+  /// After "double tap to", for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'mark it'**
+  String get readyMark;
+
+  /// No description provided for @readyUnmark.
+  ///
+  /// In en, this message translates to:
+  /// **'take the mark off'**
+  String get readyUnmark;
+
+  /// No description provided for @readyAlreadyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on this board'**
+  String get readyAlreadyHere;
+
+  /// How many choices can still be added. Shown on one line above readyAdd, so keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'There is room for {count}.'**
+  String readyRoom(int count);
+
+  /// In place of readyRoom when {extra} more are marked than fit. Keep it as short.
+  ///
+  /// In en, this message translates to:
+  /// **'{extra} too many. Only {room, plural, =1{1 fits} other{{room} fit}}.'**
+  String readyTooMany(int extra, int room);
+
+  /// No description provided for @readyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Add choices} =1{Add 1 choice} other{Add {count} choices}}'**
+  String readyAdd(int count);
+
+  /// No description provided for @readyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 choice was added at the end.} other{{count} choices were added at the end.}}'**
+  String readyAdded(int count);
+
+  /// No description provided for @readyLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without adding?'**
+  String get readyLeaveTitle;
+
+  /// No description provided for @readyLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 choice is marked but not added yet.} other{{count} choices are marked but not added yet.}}'**
+  String readyLeaveBody(int count);
+
+  /// No description provided for @readyLeaveCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay here'**
+  String get readyLeaveCancel;
+
+  /// No description provided for @readyLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get readyLeaveConfirm;
+
+  /// The names of the topics of ready-made choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers and requests'**
+  String get readyAnswers;
+
+  /// No description provided for @readyNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday needs'**
+  String get readyNeeds;
+
+  /// No description provided for @readyFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get readyFood;
+
+  /// No description provided for @readyDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get readyDrinks;
+
+  /// No description provided for @readyActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Things to do'**
+  String get readyActivities;
+
+  /// No description provided for @readyComfort.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort'**
+  String get readyComfort;
+
+  /// No description provided for @readyFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Feelings'**
+  String get readyFeelings;
+
+  /// No description provided for @readyPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes and wishes'**
+  String get readyPreferences;
+
+  /// No description provided for @readyPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get readyPeople;
 }
 
 class _AppLocalizationsDelegate

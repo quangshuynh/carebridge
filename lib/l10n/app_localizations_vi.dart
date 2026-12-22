@@ -183,7 +183,7 @@ class AppLocalizationsVi extends AppLocalizations {
       other: '$added lựa chọn đã thêm và các thay đổi',
       zero: 'Các thay đổi',
     );
-    return 'Sáu lựa chọn ban đầu trở lại với chữ, hình và thứ tự như lúc đầu. $_temp0 sẽ bị xóa. Hãy xuất bản sao lưu trước nếu muốn giữ lại.';
+    return 'Sáu lựa chọn ban đầu trở lại với chữ, hình và thứ tự như lúc đầu. $_temp0 sẽ bị xóa, kể cả trong nhóm, câu trả lời nhanh và yêu thích. Có thể hoàn tác.';
   }
 
   @override
@@ -205,7 +205,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String choicesFull(int count) {
-    return 'Bảng chứa tối đa $count lựa chọn. Hãy ẩn bớt hoặc khôi phục sáu lựa chọn ban đầu để có chỗ.';
+    return 'Trang này chứa tối đa $count lựa chọn, kể cả lựa chọn đang ẩn. Hãy chuyển hoặc xóa bớt một lựa chọn để có chỗ.';
   }
 
   @override
@@ -1314,4 +1314,345 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get voiceSample => 'Xin chào. Giọng đọc này nghe như vầy.';
+
+  @override
+  String choicesQuickFull(int count) {
+    return 'Đã có $count câu trả lời nhanh, không thêm được nữa. Hãy chuyển hoặc xóa bớt một câu để có chỗ.';
+  }
+
+  @override
+  String choicesBoardFull(int count) {
+    return 'Cả bảng chứa tối đa $count lựa chọn. Hãy xóa bớt một lựa chọn để có chỗ.';
+  }
+
+  @override
+  String get choicesAddReady => 'Thêm lựa chọn có sẵn';
+
+  @override
+  String choicesBoard(String name) {
+    return 'Bảng: $name';
+  }
+
+  @override
+  String get choicesNotInUse => 'Bảng này hiện không được dùng.';
+
+  @override
+  String get choicesBoardMissing => 'Bảng này không còn nữa.';
+
+  @override
+  String choicesInFolder(String name) {
+    return 'Các lựa chọn này mở ra khi chọn “$name” trên bảng.';
+  }
+
+  @override
+  String get choicesEmpty => 'Ở đây chưa có lựa chọn nào.';
+
+  @override
+  String choicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lựa chọn',
+      zero: 'Chưa có',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String choicesQuickHelp(int count) {
+    return 'Tối đa $count lựa chọn, như có, không, ngưng lại và giúp, luôn ở cùng một chỗ trên mọi trang.';
+  }
+
+  @override
+  String choiceRowSilent(String label, String state, int position, int count) {
+    return '$label. $state. Vị trí $position trong $count.';
+  }
+
+  @override
+  String choiceHiddenInside(String name) {
+    return 'Không hiện trên bảng vì “$name” đang ẩn';
+  }
+
+  @override
+  String choicePlaceIn(String place, int position, int count, String state) {
+    return '$place, vị trí $position trong $count. $state.';
+  }
+
+  @override
+  String get choiceInside => 'Lựa chọn bên trong';
+
+  @override
+  String get choiceMovePlace => 'Chuyển sang chỗ khác';
+
+  @override
+  String get choiceFavorite => 'Yêu thích';
+
+  @override
+  String get choiceDelete => 'Xóa';
+
+  @override
+  String choiceDeleteTitle(String name) {
+    return 'Xóa “$name”?';
+  }
+
+  @override
+  String choiceDeleteInside(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lựa chọn bên trong cũng bị xóa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get choiceDeleteBody =>
+      'Nếu muốn giữ để dùng sau, hãy ẩn nó khỏi bảng thay vì xóa. Có thể hoàn tác.';
+
+  @override
+  String get choiceDeleteCancel => 'Giữ lại';
+
+  @override
+  String choiceDeleted(String name) {
+    return 'Đã xóa “$name”.';
+  }
+
+  @override
+  String get choiceOnlyShown =>
+      'Đây là lựa chọn duy nhất đang hiện ở trang đầu, nên phải ở lại đó.';
+
+  @override
+  String folderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nhóm có $count lựa chọn',
+      zero: 'Nhóm trống',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderMissing => 'Nhóm này không còn trên bảng.';
+
+  @override
+  String get folderOpens => 'Mở thêm lựa chọn';
+
+  @override
+  String get folderHelp => 'Khi chọn, nó mở ra một trang có thêm lựa chọn.';
+
+  @override
+  String get folderNotEmpty =>
+      'Muốn tắt, trước hết hãy chuyển hoặc xóa các lựa chọn bên trong.';
+
+  @override
+  String get folderSpeaks => 'Cũng nói câu của nó';
+
+  @override
+  String folderSpeaksHelp(String phrase) {
+    return 'Khi mở ra, CareBridge cũng nói: $phrase';
+  }
+
+  @override
+  String get folderSilent => 'Không nói gì khi mở ra.';
+
+  @override
+  String get favoritesTitle => 'Yêu thích';
+
+  @override
+  String get favoritesIntro =>
+      'Trang yêu thích hiện các lựa chọn này chung với nhau, theo thứ tự này. Chỗ của chúng trên bảng không đổi.';
+
+  @override
+  String get favoritePageOff =>
+      'Trang yêu thích đang tắt. Có thể bật ở phần Cách xếp bảng trong cài đặt.';
+
+  @override
+  String get favoritesEmpty =>
+      'Chưa có lựa chọn yêu thích nào. Muốn thêm, hãy mở một lựa chọn rồi bật “Yêu thích”.';
+
+  @override
+  String get favoriteHelp =>
+      'Cũng hiện ở trang yêu thích, trừ khi nó mở thêm lựa chọn.';
+
+  @override
+  String favoriteFull(int count) {
+    return 'Đã có $count lựa chọn yêu thích, không thêm được nữa.';
+  }
+
+  @override
+  String get favoriteEarlier => 'Lên trước';
+
+  @override
+  String get favoriteLater => 'Ra sau';
+
+  @override
+  String favoriteMoveEarlier(String name) {
+    return 'Chuyển “$name” lên trước';
+  }
+
+  @override
+  String favoriteMoveLater(String name) {
+    return 'Chuyển “$name” ra sau';
+  }
+
+  @override
+  String favoriteMoved(String name, int position, int count) {
+    return '“$name” giờ ở vị trí $position trong $count.';
+  }
+
+  @override
+  String get placeHome => 'Trang đầu';
+
+  @override
+  String get placeQuickAnswers => 'Câu trả lời nhanh';
+
+  @override
+  String get placeOnFirst => 'Ở trang đầu';
+
+  @override
+  String get placeInQuick => 'Trong câu trả lời nhanh';
+
+  @override
+  String placeInFolder(String name) {
+    return 'Trong “$name”';
+  }
+
+  @override
+  String placeIntro(String name) {
+    return 'Chọn chỗ cho “$name”. Nó sẽ nằm ở cuối chỗ đó, và có thể hoàn tác.';
+  }
+
+  @override
+  String get placeHint => 'chuyển đến đây';
+
+  @override
+  String placeMoved(String where) {
+    return 'Đã chuyển. $where.';
+  }
+
+  @override
+  String get placeHere => 'Đang ở đây';
+
+  @override
+  String placeFull(int count) {
+    return 'Đã đầy: chứa tối đa $count lựa chọn.';
+  }
+
+  @override
+  String get placeInsideItself => 'Nhóm không thể nằm trong chính nó.';
+
+  @override
+  String placeTooDeep(int count) {
+    return 'Chỉ có thể có tối đa $count nhóm lồng trong nhau.';
+  }
+
+  @override
+  String get placeNoFolders => 'Câu trả lời nhanh không thể mở thêm lựa chọn.';
+
+  @override
+  String get readyTitle => 'Lựa chọn có sẵn';
+
+  @override
+  String readyIntro(String place) {
+    return 'Thêm vào: $place. Đánh dấu các lựa chọn muốn thêm, rồi thêm tất cả cùng lúc.';
+  }
+
+  @override
+  String get readyTopics => 'Chủ đề';
+
+  @override
+  String get readyBackToTopics => 'Về các chủ đề';
+
+  @override
+  String get readyMarked => 'Đã đánh dấu';
+
+  @override
+  String get readyNotMarked => 'Chưa đánh dấu';
+
+  @override
+  String get readyMark => 'đánh dấu';
+
+  @override
+  String get readyUnmark => 'bỏ đánh dấu';
+
+  @override
+  String get readyAlreadyHere => 'Đã có trên bảng';
+
+  @override
+  String readyRoom(int count) {
+    return 'Còn chỗ cho $count.';
+  }
+
+  @override
+  String readyTooMany(int extra, int room) {
+    return 'Dư $extra. Chỉ còn $room chỗ.';
+  }
+
+  @override
+  String readyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thêm $count lựa chọn',
+      zero: 'Thêm lựa chọn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readyAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thêm $count lựa chọn vào cuối.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyLeaveTitle => 'Rời đi mà không thêm?';
+
+  @override
+  String readyLeaveBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lựa chọn đã đánh dấu nhưng chưa được thêm.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyLeaveCancel => 'Ở lại';
+
+  @override
+  String get readyLeaveConfirm => 'Rời đi';
+
+  @override
+  String get readyAnswers => 'Trả lời và yêu cầu';
+
+  @override
+  String get readyNeeds => 'Nhu cầu hằng ngày';
+
+  @override
+  String get readyFood => 'Đồ ăn';
+
+  @override
+  String get readyDrinks => 'Đồ uống';
+
+  @override
+  String get readyActivities => 'Vui chơi';
+
+  @override
+  String get readyComfort => 'Dễ chịu';
+
+  @override
+  String get readyFeelings => 'Cảm xúc';
+
+  @override
+  String get readyPreferences => 'Ý thích';
+
+  @override
+  String get readyPeople => 'Người thân';
 }

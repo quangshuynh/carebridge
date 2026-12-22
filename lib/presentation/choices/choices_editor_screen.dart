@@ -3,60 +3,49 @@ import 'package:material_ui/material_ui.dart';
 import '../../application/board_library_controller.dart';
 import '../../application/care_bridge.dart';
 import '../../domain/board/board.dart';
-import '../../domain/board/board_choice.dart';
-import '../../domain/board/board_language.dart';
 import '../../domain/board/board_text.dart';
 import '../../domain/vocabulary/ready_made_boards.dart';
 import '../../services/board_library_store.dart';
-import '../care_bridge_theme.dart';
-import '../caregiver_route.dart';
 import '../messages.dart';
-import '../widgets/choice_picture.dart';
-import '../widgets/choice_words.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
 import 'choice_detail_screen.dart';
 import 'choice_form_screen.dart';
+import 'choice_row.dart';
+import 'choice_text.dart';
+import 'edit_news.dart';
+import 'favorites_screen.dart';
+import 'missing_page.dart';
+import 'ready_made_choices_screen.dart';
 
-/// Every choice on a board, shown or hidden, in board order. Each opens
-/// its own page; nothing here moves or changes on a single tap.
-class ChoicesEditorScreen extends StatelessWidget {
+/// Every choice in one place of a board, shown or hidden, in board order: on
+/// the first page, in the quick answers, or inside a folder. Each opens its
+/// own page; nothing here moves or changes on a single tap.
+class ChoicesEditorScreen extends StatefulWidget {
   const ChoicesEditorScreen({
     required this.app,
     required this.boardId,
+    this.place = BoardPlace.home,
     super.key,
   });
   final CareBridge app;
   final String boardId;
+  final BoardPlace place;
 
-  BoardLibraryController get _library => app.library;
+  @override
+  State<ChoicesEditorScreen> createState() => _ChoicesEditorScreenState();
+}
 
-  Future<void> _open(BuildContext context, String id) async {
-    _library.clearResult();
-    await Navigator.of(context).push(
-      caregiverRoute<void>(
-        context,
-        (context) =>
-            ChoiceDetailScreen(app: app, boardId: boardId, choiceId: id),
-      ),
-    );
-  }
+class _ChoicesEditorScreenState extends State<ChoicesEditorScreen>
+    with EditNews {
+  CareBridge get _app => widget.app;
+  String get _boardId => widget.boardId;
+  BoardPlace get _place => widget.place;
 
-  Future<void> _add(BuildContext context) async {
-    _library.clearResult();
-    await Navigator.of(context).push(
-      caregiverRoute<void>(
-        context,
-        (context) => ChoiceFormScreen(
-          app: app,
-          boardId: boardId,
-          place: BoardPlace.home,
-        ),
-      ),
-    );
-  }
+  @override
+  BoardLibraryController get library => _app.library;
 
-  Future<void> _restore(BuildContext context, Board board) async {
+  Future<void> _restore(Board board) async {
     final messages = context.messages;
     final added = board.everyChoice
         .where((choice) => !ReadyMadeBoards.originalIds.contains(choice.id))
@@ -72,8 +61,8 @@ class ChoicesEditorScreen extends StatelessWidget {
       confirmKey: const Key('restore-original-confirm'),
     );
     if (!confirmed) return;
-    await _library.edit(
-      boardId,
+    await library.edit(
+      _boardId,
       (board) => board.copyWith(
         choices: ReadyMadeBoards.originalChoices(board.vietnameseSelf),
         quickAnswers: const [],
@@ -84,22 +73,38 @@ class ChoicesEditorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _library,
+    listenable: library,
     builder: (context, _) {
       final messages = context.messages;
-      final board = _library.library.byId(boardId) ?? _library.active;
-      final choices = board.choices;
-      final isFull = choices.length >= BoardLimits.maxChoicesInPlace;
+      final board = library.library.byId(_boardId);
+      final choices = board?.choicesIn(_place);
+      if (board == null || choices == null) {
+        return MissingPage(
+          library: library,
+          name: 'choices',
+          title: messages.choicesTitle,
+          message: board == null
+              ? messages.choicesBoardMissing
+              : messages.folderMissing,
+        );
+      }
       // Buttons stay enabled while a change saves, so keyboard and switch
       // focus is never lost; a request made meanwhile is ignored.
-      final ready = _library.isLoaded;
+      final ready = library.isLoaded;
+      final isInUse = _boardId == library.library.activeId;
+      final isHome = _place == BoardPlace.home;
       return CaregiverScaffold(
-        title: messages.choicesTitle,
+        title: isHome
+            ? messages.choicesTitle
+            : ChoiceText(messages, board).title(_place),
         listKey: const Key('choices-editor-list'),
         status: boardEditStatus(
           context,
-          _library,
+          library,
           key: const Key('choices-status'),
+          saved:
+              news ??
+              (isInUse ? null : messages.editSavedAs(messages.choicesNotInUse)),
         ),
         children: [
           CaregiverButton(
@@ -110,176 +115,241 @@ class ChoicesEditorScreen extends StatelessWidget {
             onPressed: () => goBackToBoard(context),
           ),
           const SizedBox(height: 16),
-          Text(messages.choicesIntro, style: caregiverBodyStyle(context)),
-          if (_library.condition != LibraryCondition.fine) ...[
-            const SizedBox(height: 12),
-            Text(
-              messages.choicesLoadProblem,
-              key: const Key('choices-load-problem'),
-              style: caregiverBodyStyle(context)
-                  .copyWith(fontWeight: FontWeight.w700),
-            ),
-          ],
+          _Introduction(library: library, board: board, place: _place),
           const SizedBox(height: 16),
-          for (var i = 0; i < choices.length; i++) ...[
-            _ChoiceRow(
-              choice: choices[i],
-              languages: board.languages,
-              position: i + 1,
+          if (choices.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                messages.choicesEmpty,
+                key: const Key('choices-empty'),
+                style: caregiverBodyStyle(context)
+                    .copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          for (final (index, choice) in choices.indexed) ...[
+            ChoiceRow(
+              key: Key('choices-row-${choice.id}'),
+              board: board,
+              choice: choice,
+              position: index + 1,
               count: choices.length,
-              onOpen: ready ? () => _open(context, choices[i].id) : null,
+              onOpen: ready
+                  ? () => open(
+                      (context) => ChoiceDetailScreen(
+                        app: _app,
+                        boardId: _boardId,
+                        choiceId: choice.id,
+                      ),
+                    )
+                  : null,
             ),
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 12),
-          CaregiverButton(
-            key: const Key('choices-add'),
-            icon: Icons.add_rounded,
-            label: messages.choicesAdd,
-            onPressed: ready && !isFull ? () => _add(context) : null,
+          _AddButtons(
+            board: board,
+            place: _place,
+            onAdd: ready
+                ? () => open(
+                    (context) => ChoiceFormScreen(
+                      app: _app,
+                      boardId: _boardId,
+                      place: _place,
+                    ),
+                  )
+                : null,
+            onAddReady: ready
+                ? () => open(
+                    (context) => ReadyMadeChoicesScreen(
+                      app: _app,
+                      boardId: _boardId,
+                      place: _place,
+                    ),
+                  )
+                : null,
           ),
-          if (isFull) ...[
-            const SizedBox(height: 8),
-            Text(
-              messages.choicesFull(BoardLimits.maxChoicesInPlace),
-              key: const Key('choices-full'),
-              style: caregiverBodyStyle(context),
+          if (isHome) ...[
+            const SizedBox(height: 32),
+            _OtherPlaces(
+              board: board,
+              onOpenQuickAnswers: ready
+                  ? () => open(
+                      (context) => ChoicesEditorScreen(
+                        app: _app,
+                        boardId: _boardId,
+                        place: BoardPlace.quickAnswers,
+                      ),
+                    )
+                  : null,
+              onOpenFavorites: ready
+                  ? () => open(
+                      (context) =>
+                          FavoritesScreen(app: _app, boardId: _boardId),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 32),
+            CaregiverButton(
+              key: const Key('choices-restore-original'),
+              icon: Icons.settings_backup_restore_rounded,
+              label: messages.choicesRestoreOriginal,
+              onPressed: ready ? () => _restore(board) : null,
             ),
           ],
-          const SizedBox(height: 32),
-          CaregiverButton(
-            key: const Key('choices-restore-original'),
-            icon: Icons.settings_backup_restore_rounded,
-            label: messages.choicesRestoreOriginal,
-            onPressed: ready ? () => _restore(context, board) : null,
-          ),
         ],
       );
     },
   );
 }
 
-/// One choice as a large button: its picture, words, and whether it is
-/// shown, read by screen readers as one sentence.
-class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({
-    required this.choice,
-    required this.languages,
-    required this.position,
-    required this.count,
-    required this.onOpen,
+/// Which board and place the page is about, and what to know about them.
+class _Introduction extends StatelessWidget {
+  const _Introduction({
+    required this.library,
+    required this.board,
+    required this.place,
   });
-  final BoardChoice choice;
-  final BoardLanguages languages;
-  final int position;
-  final int count;
-  final VoidCallback? onOpen;
+  final BoardLibraryController library;
+  final Board board;
+  final BoardPlace place;
 
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
-    final palette = CareBridgePalette.of(context);
-    final shown = choice.isVisible;
-    final label = labelsText(choice, languages);
-    final phrase = phrasesText(choice, languages);
-    return Semantics(
-      button: true,
-      enabled: onOpen != null,
-      label: messages.choiceRow(
-        label,
-        _asSentence(phrase),
-        shown ? messages.choiceShown : messages.choiceHidden,
-        position,
-        count,
-      ),
-      onTapHint: messages.choiceRowHint,
-      onTap: onOpen,
-      excludeSemantics: true,
-      child: Material(
-        color: palette.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: palette.isHighContrast
-                ? palette.outline
-                : palette.idleBorder,
-            width: palette.idleBorderWidth,
+    final text = ChoiceText(messages, board);
+    final body = caregiverBodyStyle(context);
+    final important = body.copyWith(fontWeight: FontWeight.w700);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        if (library.library.boards.length > 1)
+          Text(
+            [
+              messages.choicesBoard(board.name),
+              if (board.id != library.library.activeId)
+                messages.choicesNotInUse,
+            ].join('\n'),
+            key: const Key('choices-board'),
+            style: important,
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: Key('choices-row-${choice.id}'),
-          onTap: onOpen,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 96),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  ChoiceSwatch(choice: choice, size: 72),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: caregiverTitleStyle(context)),
-                        Text(
-                          phrase,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: caregiverBodyStyle(context),
-                        ),
-                        if (!shown)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.visibility_off_rounded,
-                                  color: palette.ink,
-                                  size: 24,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    messages.choiceHiddenBadge,
-                                    key: Key('choices-hidden-${choice.id}'),
-                                    style: caregiverBodyStyle(context)
-                                        .copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: palette.ink,
-                    size: 36,
-                  ),
-                ],
-              ),
-            ),
+        Text(switch (place.folderId) {
+          final id? => messages.choicesInFolder(text.name(board.byId(id)!)),
+          null when place == BoardPlace.home => messages.choicesIntro,
+          null => messages.choicesQuickHelp(BoardLimits.maxQuickAnswers),
+        }, style: body),
+        if (text.hiddenAround(place) case final hidden?)
+          Text(
+            asSentence(hidden),
+            key: const Key('choices-folder-hidden'),
+            style: important,
           ),
-        ),
-      ),
+        if (library.condition != LibraryCondition.fine)
+          Text(
+            messages.choicesLoadProblem,
+            key: const Key('choices-load-problem'),
+            style: important,
+          ),
+      ],
     );
   }
 }
 
-/// What a card shows, in every language it is shown in.
-String labelsText(BoardChoice choice, BoardLanguages languages) =>
-    [for (final (_, label) in wordsIn(choice, languages.shown, labelOf)) label]
-        .join(' · ');
+/// The two ways to add a choice, or why there is no room for one.
+class _AddButtons extends StatelessWidget {
+  const _AddButtons({
+    required this.board,
+    required this.place,
+    required this.onAdd,
+    required this.onAddReady,
+  });
+  final Board board;
+  final BoardPlace place;
+  final VoidCallback? onAdd;
+  final VoidCallback? onAddReady;
 
-/// What a choice says, in every language it is said in.
-String phrasesText(BoardChoice choice, BoardLanguages languages) => [
-  for (final (_, phrase) in wordsIn(choice, languages.spoken, phraseOf)) phrase,
-].join(' ');
+  @override
+  Widget build(BuildContext context) {
+    final messages = context.messages;
+    final isFull = board.roomIn(place) == 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        CaregiverButton(
+          key: const Key('choices-add'),
+          icon: Icons.add_rounded,
+          label: messages.choicesAdd,
+          onPressed: isFull ? null : onAdd,
+        ),
+        CaregiverButton(
+          key: const Key('choices-add-ready'),
+          icon: Icons.playlist_add_check_rounded,
+          label: messages.choicesAddReady,
+          onPressed: isFull ? null : onAddReady,
+        ),
+        if (isFull)
+          Text(
+            board.everyChoice.length >= BoardLimits.maxChoicesOnBoard
+                ? messages.choicesBoardFull(BoardLimits.maxChoicesOnBoard)
+                : place == BoardPlace.quickAnswers
+                ? messages.choicesQuickFull(BoardLimits.maxQuickAnswers)
+                : messages.choicesFull(BoardLimits.maxChoicesInPlace),
+            key: const Key('choices-full'),
+            style: caregiverBodyStyle(context),
+          ),
+      ],
+    );
+  }
+}
 
-/// [text] ending in a full stop unless it already ends a sentence, so it
-/// is read with a natural pause.
-String _asSentence(String text) =>
-    RegExp(r'[.!?。！？]$').hasMatch(text) ? text : '$text.';
+/// What else a board has besides its first page and the folders on it.
+class _OtherPlaces extends StatelessWidget {
+  const _OtherPlaces({
+    required this.board,
+    required this.onOpenQuickAnswers,
+    required this.onOpenFavorites,
+  });
+  final Board board;
+  final VoidCallback? onOpenQuickAnswers;
+  final VoidCallback? onOpenFavorites;
+
+  @override
+  Widget build(BuildContext context) {
+    final messages = context.messages;
+    final text = ChoiceText(messages, board);
+    final body = caregiverBodyStyle(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CaregiverLink(
+          key: const Key('choices-quick-answers'),
+          icon: Icons.push_pin_rounded,
+          title: messages.placeQuickAnswers,
+          value: board.quickAnswers.isEmpty
+              ? messages.choicesCount(0)
+              : board.quickAnswers.map(text.name).join(', '),
+          onPressed: onOpenQuickAnswers,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          messages.choicesQuickHelp(BoardLimits.maxQuickAnswers),
+          style: body,
+        ),
+        const SizedBox(height: 24),
+        CaregiverLink(
+          key: const Key('choices-favorites'),
+          icon: Icons.star_rounded,
+          title: messages.favoritesTitle,
+          value: messages.choicesCount(board.favoriteIds.length),
+          onPressed: onOpenFavorites,
+        ),
+        if (!board.options.showsFavorites) ...[
+          const SizedBox(height: 8),
+          Text(messages.favoritePageOff, style: body),
+        ],
+      ],
+    );
+  }
+}
