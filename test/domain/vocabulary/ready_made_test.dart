@@ -252,6 +252,22 @@ void main() {
     });
   });
 
+  test('recording a familiar voice keeps the suggested words in the other '
+      'language; other words drop them', () {
+    final food = ReadyMadeBoards.originalLibrary().active.byId('food')!;
+    final english = food.words[BoardLanguage.english]!;
+    Iterable<BoardLanguage> languagesAfter(ChoiceWords words) =>
+        ReadyMadeChoices.reworded(food, {BoardLanguage.english: words}).keys;
+    expect(
+      languagesAfter(english.withRecording(sampleRecording)),
+      unorderedEquals(BoardLanguage.values),
+    );
+    expect(
+      languagesAfter(ChoiceWords(label: english.label, phrase: 'I am full.')),
+      [BoardLanguage.english],
+    );
+  });
+
   group('ready-made boards', () {
     test('the original board is exactly the six it always was', () {
       final board = ReadyMadeBoards.originalLibrary().active;

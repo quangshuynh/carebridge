@@ -776,8 +776,11 @@ abstract final class ReadyMadeChoices {
     BoardChoice choice,
     Map<BoardLanguage, ChoiceWords> edited,
   ) {
+    // A familiar voice saying the same words does not reword them.
     final isReworded = edited.entries.any(
-      (entry) => choice.words[entry.key] != entry.value,
+      (entry) =>
+          choice.words[entry.key] !=
+          entry.value.withRecording(choice.words[entry.key]?.recording),
     );
     return {
       for (final MapEntry(key: language, value: words) in choice.words.entries)
