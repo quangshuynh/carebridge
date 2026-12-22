@@ -304,6 +304,16 @@ void main() {
       size: const Size(1366, 1024),
       padding: tablet,
     ),
+    (
+      name: 'desktop window',
+      size: const Size(1440, 900),
+      padding: FakeViewPadding.zero,
+    ),
+    (
+      name: 'full desktop screen',
+      size: const Size(1920, 1080),
+      padding: FakeViewPadding.zero,
+    ),
   ]) {
     for (final textScale in [1.0, 2.0, 3.0]) {
       testWidgets('${viewport.name} at ${textScale}x text shows every choice '

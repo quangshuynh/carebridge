@@ -43,6 +43,22 @@ const _viewports = [
     padding: _tablet,
   ),
   (name: 'half a tablet', size: Size(507, 1024), padding: _tablet),
+  // Tablets show apps in windows like these on a large screen.
+  (
+    name: 'a desktop window',
+    size: Size(1440, 900),
+    padding: FakeViewPadding.zero,
+  ),
+  (
+    name: 'a full desktop screen',
+    size: Size(1920, 1080),
+    padding: FakeViewPadding.zero,
+  ),
+  (
+    name: 'a low, wide desktop window',
+    size: Size(1280, 480),
+    padding: FakeViewPadding.zero,
+  ),
 ];
 
 const _bothLanguages = BoardLanguages(
