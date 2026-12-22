@@ -661,8 +661,10 @@ void main() {
       await tester.tap(find.byKey(const Key('settings-edit-choices')));
       await tester.pump();
       await tester.pump();
-      expect(find.byType(ChoicesEditorScreen), findsOneWidget);
-      expect(tester.hasRunningAnimations, isFalse);
+      final page = find.byType(ChoicesEditorScreen);
+      final animation = ModalRoute.of(tester.element(page))!.animation!;
+      expect(animation.isCompleted, isTrue);
+      expect(tester.getRect(page), Offset.zero & tester.view.physicalSize);
     });
 
     for (final (name, size, scale) in [

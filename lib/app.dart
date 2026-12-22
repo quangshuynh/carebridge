@@ -10,6 +10,7 @@ import 'presentation/communication_board_screen.dart';
 import 'presentation/preferences_scope.dart';
 import 'presentation/widgets/choice_picture.dart';
 import 'presentation/widgets/touch_gate.dart';
+import 'presentation/widgets/touch_guard.dart';
 import 'services/care_bridge_services.dart';
 
 class CareBridgeApp extends StatefulWidget {
@@ -38,6 +39,8 @@ class _CareBridgeAppState extends State<CareBridgeApp>
 
   /// Runs while the system's launch screen is still up.
   Timer? _launch;
+
+  final _pages = PageChanges();
 
   @override
   void initState() {
@@ -102,6 +105,7 @@ class _CareBridgeAppState extends State<CareBridgeApp>
       return MaterialApp(
         title: 'CareBridge',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [_pages],
         localizationsDelegates: const [
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
@@ -123,7 +127,10 @@ class _CareBridgeAppState extends State<CareBridgeApp>
             child: MediaScope(
               store: widget.services.media,
               // Behind the launch screen are choices nobody can see.
-              child: TouchGate(isClosed: () => _launch != null, child: child),
+              child: TouchGate(
+                isClosed: () => _launch != null,
+                child: TouchGuard(pages: _pages, child: child!),
+              ),
             ),
           ),
         ),

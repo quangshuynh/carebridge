@@ -143,5 +143,6 @@ Colors are orange, blue, green, red, purple, gray, yellow, pink, teal, and white
 - Every control is at least 56 points tall. The main buttons are at least 72 points tall, and picture and color options at least 72 points square.
 - Rows are announced as one sentence: the label, the phrase, whether the choice is shown, and its position.
 - Reordering uses ordinary buttons, so it works with TalkBack, VoiceOver, keyboards, and switch access. The buttons stay in place, so repeated presses never land on a different control, and focus is not lost while a change saves.
+- A page or a question takes touches only 0.6 seconds after it came up, so the second tap of a double tap never answers a question or changes something nobody has seen yet. Screen readers, keyboards, and switches do not wait.
 - Results appear in a bar fixed at the bottom of each page and are announced by screen readers. It never covers or moves the controls.
 - Pages honor text size up to twice the default, high contrast, a dark background, and reduced motion.

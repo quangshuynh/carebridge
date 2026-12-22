@@ -4,6 +4,7 @@ import '../../application/care_bridge.dart';
 import '../caregiver_route.dart';
 import '../messages.dart';
 import '../settings_screen.dart';
+import '../widgets/touch_guard.dart';
 import 'code_pad.dart';
 import 'forgotten_code_screen.dart';
 
@@ -47,8 +48,9 @@ class _SettingsEntranceState extends State<SettingsEntrance> {
     key: ValueKey(_isOpen),
     scopesRoute: true,
     explicitChildNodes: true,
+    // It comes up right under the finger that entered the last digit.
     child: _isOpen
-        ? SettingsScreen(app: widget.app)
+        ? TouchGuard(child: SettingsScreen(app: widget.app))
         : CodePadPage(
             prompt: context.messages.codeEnter,
             leaveIcon: Icons.arrow_back_rounded,

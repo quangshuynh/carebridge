@@ -66,7 +66,7 @@ Failures in speech, haptics, and storage are caught here, so they cannot undo or
 
 When the caregiver changes a board, `showBoard` keeps the message only while its choice is still exactly what was communicated, and closes pages that no longer exist.
 
-A touch counts from the moment the finger comes down, not when it is lifted. `TouchGate` lets none through that begins while the page is still new, so nobody chooses what they could not have seen yet.
+A touch counts from the moment the finger comes down, not when it is lifted. `TouchGate` lets none through that begins while the page is still new, so nobody chooses what they could not have seen yet. `TouchGuard`, which is around every page in `lib/app.dart`, does the same for 0.6 seconds after any page or question comes up or closes.
 
 ### BoardLibraryController
 
