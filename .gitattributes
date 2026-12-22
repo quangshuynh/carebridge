@@ -1,0 +1,2 @@
+# Backups that people already have are read byte for byte.
+test/fixtures/backups/* -text

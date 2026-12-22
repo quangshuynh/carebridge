@@ -394,6 +394,8 @@ void main() {
       {'name': 'An', 'locale': 'vi_VN'},
       {'name': 'Online', 'locale': 'vi-VN', 'network_required': '1'},
       'not a voice',
+      {'name': '', 'locale': 'vi-VN'},
+      {'name': 'x' * 201, 'locale': 'vi-VN'},
     ];
     expect(await service.voicesFor(vietnamese), const [
       DeviceVoice(name: 'Linh', localeTag: 'vi-VN'),

@@ -399,6 +399,16 @@ void main() {
       }
     });
 
+    test('works on bytes that are part of something larger', () {
+      final larger = [1, 2, 3, ...BackupFormat.encode(fullBackup)];
+      expectSame(
+        BackupFormat.decode(
+          Uint8List.sublistView(Uint8List.fromList(larger), 3),
+        ),
+        fullBackup,
+      );
+    });
+
     test('works away from the main isolate', () async {
       final backup = fullBackup;
       final bytes = await Isolate.run(() => BackupFormat.encode(backup));
@@ -938,6 +948,15 @@ void main() {
       'a photo that unpacks to more than there is': zipWithPhoto(
         photoWith(size: 0x7FFFFFFF),
       ),
+      'something hidden behind a photo': zipWithPhoto(
+        ZipEntry(
+          photo.name,
+          [...photo.content, 9],
+          crc: photo.crc,
+          packedSize: photo.size,
+          size: photo.size,
+        ),
+      ),
       'a date': zipWithPhoto(photoWith(date: 0x5C676A00)),
       'an extra field': zipWithPhoto(photoWith(extra: [1, 0, 1, 0, 9])),
       'a comment': zip([json, recording, photo], comment: 'hello'),
@@ -996,10 +1015,10 @@ void main() {
     });
   });
 
-  group('a damaged file is only ever refused', () {
+  group('damage is never worse than a refusal:', () {
     final small = BackupFormat.encode(smallBackup);
 
-    test('wherever it is cut off', () {
+    test('a file cut off anywhere', () {
       for (var length = 0; length < small.length; length++) {
         expect(
           () => BackupFormat.decode(Uint8List.sublistView(small, 0, length)),
@@ -1012,7 +1031,7 @@ void main() {
       }
     });
 
-    test('whichever byte is changed', () {
+    test('a file with any byte changed', () {
       // Up to and including the name of its first file, it might be any ZIP.
       const nameEnd = 30 + 'backup.json'.length;
       for (final (place, bytes) in withOneByteChanged(small)) {
@@ -1026,7 +1045,7 @@ void main() {
       }
     });
 
-    test('whichever byte of an earlier file is changed', () {
+    test('an earlier file with any byte changed', () {
       // Another letter in a word is still a word, so some of these are read.
       withOneByteChanged(
         File('test/fixtures/backups/version-2.json').readAsBytesSync(),
@@ -1036,7 +1055,7 @@ void main() {
     // The checksums are right in these two, so that nothing but the reading of
     // settings and boards stands between the damage and the app. What is still
     // read can be exported again.
-    test('whichever byte of its backup.json is changed', () {
+    test('a backup.json with any byte changed', () {
       for (final (_, bytes) in withOneByteChanged(
         utf8.encode(jsonOf(smallBackup)),
       )) {
@@ -1047,7 +1066,7 @@ void main() {
       }
     });
 
-    test('whichever value of its backup.json is another kind of value', () {
+    test('a backup.json with another kind of value anywhere', () {
       final root = jsonDecode(jsonOf(fullBackup));
       void replaceIn(dynamic parent) {
         for (final place in switch (parent) {
@@ -1078,7 +1097,7 @@ void main() {
       replaceIn(root);
     });
 
-    test('when it is nothing but noise', () {
+    test('a file that is only noise', () {
       final random = Random(1);
       for (var i = 0; i < 2000; i++) {
         final noise = [

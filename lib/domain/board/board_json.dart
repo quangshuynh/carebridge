@@ -222,7 +222,7 @@ abstract final class BoardJson {
     BoardProblem.invalidOptions,
     (code) =>
         (code is String ? BoardLanguage.byCode(code) : null) ??
-        (throw FormatException('unknown language "$code"')),
+        (throw const FormatException('a language is not known')),
   );
 
   static List<T> _list<T>(

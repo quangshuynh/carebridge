@@ -164,7 +164,7 @@ class FlutterTtsVoice {
           when '${voice['network_required']}' != '1' &&
               !'${voice['features']}'.contains('notInstalled'))
         DeviceVoice(name: name, localeTag: tag),
-  ];
+  ].where((voice) => voice.isValid);
 
   static Future<Object?> _attempt(Future<Object?> Function() action) async {
     try {

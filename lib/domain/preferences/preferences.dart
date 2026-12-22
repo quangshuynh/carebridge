@@ -126,6 +126,14 @@ class DeviceVoice {
   /// nothing about a regional accent.
   final String localeTag;
 
+  static const maxTextLength = 200;
+
+  /// Whether the voice can be told apart and saved.
+  bool get isValid =>
+      name.isNotEmpty &&
+      name.length <= maxTextLength &&
+      localeTag.length <= maxTextLength;
+
   @override
   bool operator ==(Object other) =>
       other is DeviceVoice &&

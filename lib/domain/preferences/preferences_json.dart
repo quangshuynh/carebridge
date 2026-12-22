@@ -130,8 +130,6 @@ class _Fields {
   final Map<String, Object?> _json;
   final _asked = <String>{};
 
-  static const _maxVoiceLength = 200;
-
   _Fields object(String field) {
     _asked.add(field);
     return _Fields(_json[field], '$name "$field"', isStrict: isStrict);
@@ -156,13 +154,12 @@ class _Fields {
     if (!_json.containsKey(field)) return null;
     final value = _json[field];
     if (value is Map<String, Object?> && value.length == 2) {
-      final (name, locale) = (value['name'], value['locale']);
-      if (name is String &&
-          locale is String &&
-          name.isNotEmpty &&
-          name.length <= _maxVoiceLength &&
-          locale.length <= _maxVoiceLength) {
-        return DeviceVoice(name: name, localeTag: locale);
+      if (value case {
+        'name': final String name,
+        'locale': final String localeTag,
+      }) {
+        final voice = DeviceVoice(name: name, localeTag: localeTag);
+        if (voice.isValid) return voice;
       }
     }
     return _wrong(field, null);
