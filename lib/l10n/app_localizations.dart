@@ -1802,6 +1802,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes appear at once, without moving. This is also used whenever the device asks for less motion.'**
   String get lookMotionHelp;
+
+  /// No description provided for @touchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and timing'**
+  String get touchTitle;
+
+  /// No description provided for @touchHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to choose'**
+  String get touchHold;
+
+  /// No description provided for @touchHoldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.'**
+  String get touchHoldHelp;
+
+  /// No description provided for @touchHoldNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at once'**
+  String get touchHoldNone;
+
+  /// No description provided for @touchHoldNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The usual setting. A tap is enough.'**
+  String get touchHoldNoneHelp;
+
+  /// No description provided for @touchHoldShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 0.3 seconds'**
+  String get touchHoldShort;
+
+  /// No description provided for @touchHoldMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 0.6 seconds'**
+  String get touchHoldMedium;
+
+  /// No description provided for @touchHoldLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 1 second'**
+  String get touchHoldLong;
+
+  /// No description provided for @touchHoldLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 2 seconds'**
+  String get touchHoldLongest;
+
+  /// No description provided for @touchRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'The same choice again'**
+  String get touchRepeat;
+
+  /// No description provided for @touchRepeatHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A choice made twice by accident can count only once. Another choice always works at once. Nothing is shown or said about a tap that does not count.'**
+  String get touchRepeatHelp;
+
+  /// No description provided for @touchRepeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tap counts'**
+  String get touchRepeatNone;
+
+  /// No description provided for @touchRepeatStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts after 0.6 seconds'**
+  String get touchRepeatStandard;
+
+  /// No description provided for @touchRepeatStandardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The usual setting. An accidental double tap counts once.'**
+  String get touchRepeatStandardHelp;
+
+  /// No description provided for @touchRepeatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts after 1 second'**
+  String get touchRepeatOne;
+
+  /// No description provided for @touchRepeatTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts after 2 seconds'**
+  String get touchRepeatTwo;
+
+  /// No description provided for @touchRepeatFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts after 5 seconds'**
+  String get touchRepeatFive;
+
+  /// No description provided for @soundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound and vibration'**
+  String get soundTitle;
+
+  /// No description provided for @soundSpeaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Say phrases aloud'**
+  String get soundSpeaks;
+
+  /// No description provided for @soundSpeaksHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The board shows what was chosen either way.'**
+  String get soundSpeaksHelp;
+
+  /// No description provided for @soundVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get soundVolume;
+
+  /// No description provided for @soundVolumeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Full is as loud as the device is set. When the device’s own volume is all the way down, nothing is heard.'**
+  String get soundVolumeHelp;
+
+  /// Shown on iPhone and iPad, where phrases are meant to be heard whatever the silent switch says. {speaks} is the name of the switch above.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrases are heard even when this device is set to silent. To keep the board quiet, turn off “{speaks}”.'**
+  String soundSilentApple(String speaks);
+
+  /// No description provided for @soundVolumeQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get soundVolumeQuiet;
+
+  /// No description provided for @soundVolumeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get soundVolumeMedium;
+
+  /// No description provided for @soundVolumeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get soundVolumeFull;
+
+  /// No description provided for @soundPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking speed'**
+  String get soundPace;
+
+  /// No description provided for @soundPaceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A recording is always played at the speed it was recorded.'**
+  String get soundPaceHelp;
+
+  /// No description provided for @soundPaceSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower'**
+  String get soundPaceSlower;
+
+  /// No description provided for @soundPaceStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get soundPaceStandard;
+
+  /// No description provided for @soundPaceFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get soundPaceFaster;
+
+  /// No description provided for @soundTry.
+  ///
+  /// In en, this message translates to:
+  /// **'How it sounds'**
+  String get soundTry;
+
+  /// No description provided for @soundTryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Says the first choice on the board: “{phrase}”'**
+  String soundTryHelp(String phrase);
+
+  /// No description provided for @soundVibrates.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get soundVibrates;
+
+  /// No description provided for @soundVibratesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One light buzz when something is chosen, if the device can vibrate and its own settings allow it.'**
+  String get soundVibratesHelp;
 }
 
 class _AppLocalizationsDelegate

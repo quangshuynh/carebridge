@@ -134,7 +134,7 @@ class BoardController extends ChangeNotifier {
     if (isSaid) _isSpeaking = true;
     notifyListeners();
     if (sound.vibrates) unawaited(_acknowledge());
-    if (isSaid) await _say(_phrasesOf(choice), sound);
+    if (isSaid) await _say(phrasesOf(choice), sound);
     return true;
   }
 
@@ -153,7 +153,7 @@ class BoardController extends ChangeNotifier {
     _sessionEvents.add(
       CommunicationEvent(
         choiceId: choice.id,
-        phrase: _phrasesOf(choice).first.text,
+        phrase: phrasesOf(choice).first.text,
         occurredAt: at,
       ),
     );
@@ -171,7 +171,8 @@ class BoardController extends ChangeNotifier {
     if (_board.options.showsRecent) unawaited(_saveRecent());
   }
 
-  List<SpokenPhrase> _phrasesOf(BoardChoice choice) => [
+  /// What choosing [choice] says, in the languages the board speaks.
+  List<SpokenPhrase> phrasesOf(BoardChoice choice) => [
     for (final language in choice.languagesFor(_board.languages.spoken))
       SpokenPhrase(
         choice.words[language]!.phrase,

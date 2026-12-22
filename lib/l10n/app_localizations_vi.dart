@@ -1058,4 +1058,118 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get lookMotionHelp =>
       'Mọi thay đổi hiện ra ngay, không chuyển động. Cũng dùng khi thiết bị yêu cầu bớt chuyển động.';
+
+  @override
+  String get touchTitle => 'Bấm và giữ';
+
+  @override
+  String get touchHold => 'Giữ để chọn';
+
+  @override
+  String get touchHoldHelp =>
+      'Giữ rồi mới chọn có ích khi tay hay quẹt hoặc tựa vào màn hình một chút. Chạm ngắn hơn thời gian giữ thì không chọn gì. Chỉ khi chạm tay mới phải chờ. Trình đọc màn hình, bàn phím hoặc công tắc vẫn chọn ngay.';
+
+  @override
+  String get touchHoldNone => 'Chọn ngay';
+
+  @override
+  String get touchHoldNoneHelp => 'Mức thường dùng. Chỉ cần bấm là chọn.';
+
+  @override
+  String get touchHoldShort => 'Giữ 0,3 giây';
+
+  @override
+  String get touchHoldMedium => 'Giữ 0,6 giây';
+
+  @override
+  String get touchHoldLong => 'Giữ 1 giây';
+
+  @override
+  String get touchHoldLongest => 'Giữ 2 giây';
+
+  @override
+  String get touchRepeat => 'Bấm lại cùng lựa chọn';
+
+  @override
+  String get touchRepeatHelp =>
+      'Lỡ bấm lại lựa chọn vừa chọn thì có thể chỉ tính một lần. Lựa chọn khác luôn dùng được ngay. Lần bấm không tính thì không có thông báo gì.';
+
+  @override
+  String get touchRepeatNone => 'Lần nào cũng tính';
+
+  @override
+  String get touchRepeatStandard => 'Tính lại sau 0,6 giây';
+
+  @override
+  String get touchRepeatStandardHelp =>
+      'Mức thường dùng. Lỡ bấm hai lần liền chỉ tính một lần.';
+
+  @override
+  String get touchRepeatOne => 'Tính lại sau 1 giây';
+
+  @override
+  String get touchRepeatTwo => 'Tính lại sau 2 giây';
+
+  @override
+  String get touchRepeatFive => 'Tính lại sau 5 giây';
+
+  @override
+  String get soundTitle => 'Âm thanh và rung';
+
+  @override
+  String get soundSpeaks => 'Đọc câu nói ra tiếng';
+
+  @override
+  String get soundSpeaksHelp => 'Dù bật hay tắt, bảng vẫn hiện điều vừa chọn.';
+
+  @override
+  String get soundVolume => 'Âm lượng';
+
+  @override
+  String get soundVolumeHelp =>
+      'Mức lớn nhất to bằng âm lượng đang đặt trên thiết bị. Nếu âm lượng của thiết bị đã vặn xuống hết thì không nghe gì.';
+
+  @override
+  String soundSilentApple(String speaks) {
+    return 'Câu nói vẫn phát ra tiếng khi thiết bị đang để im lặng. Muốn bảng không ra tiếng thì tắt “$speaks”.';
+  }
+
+  @override
+  String get soundVolumeQuiet => 'Nhỏ';
+
+  @override
+  String get soundVolumeMedium => 'Vừa';
+
+  @override
+  String get soundVolumeFull => 'Lớn nhất';
+
+  @override
+  String get soundPace => 'Tốc độ đọc';
+
+  @override
+  String get soundPaceHelp => 'Bản ghi âm luôn phát đúng tốc độ lúc ghi.';
+
+  @override
+  String get soundPaceSlower => 'Chậm hơn';
+
+  @override
+  String get soundPaceStandard => 'Vừa';
+
+  @override
+  String get soundPaceFaster => 'Nhanh hơn';
+
+  @override
+  String get soundTry => 'Nghe ra sao';
+
+  @override
+  String soundTryHelp(String phrase) {
+    return 'Đọc lựa chọn đầu tiên trên bảng: “$phrase”';
+  }
+
+  @override
+  String get soundVibrates => 'Rung';
+
+  @override
+  String get soundVibratesHelp =>
+      'Rung nhẹ một cái khi chọn, nếu thiết bị rung được và cài đặt của thiết bị cho phép.';
 }

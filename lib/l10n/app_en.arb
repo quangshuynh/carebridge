@@ -719,5 +719,55 @@
   "lookMessage": "Show what was chosen",
   "lookMessageHelp": "A place on the board repeats the chosen picture and phrase. The choice itself is marked either way.",
   "lookMotion": "Less motion",
-  "lookMotionHelp": "Changes appear at once, without moving. This is also used whenever the device asks for less motion."
+  "lookMotionHelp": "Changes appear at once, without moving. This is also used whenever the device asks for less motion.",
+  "touchTitle": "Touch and timing",
+  "touchHold": "Hold to choose",
+  "touchHoldHelp": "Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.",
+  "touchHoldNone": "Choose at once",
+  "touchHoldNoneHelp": "The usual setting. A tap is enough.",
+  "touchHoldShort": "Hold for 0.3 seconds",
+  "touchHoldMedium": "Hold for 0.6 seconds",
+  "touchHoldLong": "Hold for 1 second",
+  "touchHoldLongest": "Hold for 2 seconds",
+  "touchRepeat": "The same choice again",
+  "touchRepeatHelp": "A choice made twice by accident can count only once. Another choice always works at once. Nothing is shown or said about a tap that does not count.",
+  "touchRepeatNone": "Every tap counts",
+  "touchRepeatStandard": "Counts after 0.6 seconds",
+  "touchRepeatStandardHelp": "The usual setting. An accidental double tap counts once.",
+  "touchRepeatOne": "Counts after 1 second",
+  "touchRepeatTwo": "Counts after 2 seconds",
+  "touchRepeatFive": "Counts after 5 seconds",
+  "soundTitle": "Sound and vibration",
+  "soundSpeaks": "Say phrases aloud",
+  "soundSpeaksHelp": "The board shows what was chosen either way.",
+  "soundVolume": "Volume",
+  "soundVolumeHelp": "Full is as loud as the device is set. When the device’s own volume is all the way down, nothing is heard.",
+  "soundSilentApple": "Phrases are heard even when this device is set to silent. To keep the board quiet, turn off “{speaks}”.",
+  "@soundSilentApple": {
+    "description": "Shown on iPhone and iPad, where phrases are meant to be heard whatever the silent switch says. {speaks} is the name of the switch above.",
+    "placeholders": {
+      "speaks": {
+        "type": "String"
+      }
+    }
+  },
+  "soundVolumeQuiet": "Quiet",
+  "soundVolumeMedium": "Medium",
+  "soundVolumeFull": "Full",
+  "soundPace": "Speaking speed",
+  "soundPaceHelp": "A recording is always played at the speed it was recorded.",
+  "soundPaceSlower": "Slower",
+  "soundPaceStandard": "Standard",
+  "soundPaceFaster": "Faster",
+  "soundTry": "How it sounds",
+  "soundTryHelp": "Says the first choice on the board: “{phrase}”",
+  "@soundTryHelp": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "soundVibrates": "Vibrate",
+  "soundVibratesHelp": "One light buzz when something is chosen, if the device can vibrate and its own settings allow it."
 }

@@ -11,7 +11,9 @@ import 'settings/boards_screen.dart';
 import 'settings/earlier_versions_screen.dart';
 import 'settings/look_screen.dart';
 import 'settings/settings_code_screen.dart';
+import 'settings/sound_screen.dart';
 import 'settings/start_over_screen.dart';
+import 'settings/touch_screen.dart';
 import 'widgets/caregiver_widgets.dart';
 
 /// Caregiver-facing settings, reached from the board by a deliberate hold.
@@ -117,7 +119,8 @@ class SettingsScreen extends StatelessWidget {
         ListenableBuilder(
           listenable: app.preferences,
           builder: (context, _) {
-            final Preferences(:display) = app.preferences.preferences;
+            final Preferences(:display, :sound, :touch) =
+                app.preferences.preferences;
             return CaregiverSection(
               title: messages.settingsLook,
               children: [
@@ -128,6 +131,22 @@ class SettingsScreen extends StatelessWidget {
                   value: lookSummary(messages, display),
                   onPressed: () =>
                       _open(context, (context) => LookScreen(app: app)),
+                ),
+                CaregiverLink(
+                  key: const Key('settings-touch'),
+                  icon: Icons.touch_app_rounded,
+                  title: messages.touchTitle,
+                  value: holdTimeName(messages, touch.hold),
+                  onPressed: () =>
+                      _open(context, (context) => TouchScreen(app: app)),
+                ),
+                CaregiverLink(
+                  key: const Key('settings-sound'),
+                  icon: Icons.volume_up_rounded,
+                  title: messages.soundTitle,
+                  value: soundSummary(messages, sound),
+                  onPressed: () =>
+                      _open(context, (context) => SoundScreen(app: app)),
                 ),
               ],
             );

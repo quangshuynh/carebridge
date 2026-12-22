@@ -1067,4 +1067,119 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lookMotionHelp =>
       'Changes appear at once, without moving. This is also used whenever the device asks for less motion.';
+
+  @override
+  String get touchTitle => 'Touch and timing';
+
+  @override
+  String get touchHold => 'Hold to choose';
+
+  @override
+  String get touchHoldHelp =>
+      'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.';
+
+  @override
+  String get touchHoldNone => 'Choose at once';
+
+  @override
+  String get touchHoldNoneHelp => 'The usual setting. A tap is enough.';
+
+  @override
+  String get touchHoldShort => 'Hold for 0.3 seconds';
+
+  @override
+  String get touchHoldMedium => 'Hold for 0.6 seconds';
+
+  @override
+  String get touchHoldLong => 'Hold for 1 second';
+
+  @override
+  String get touchHoldLongest => 'Hold for 2 seconds';
+
+  @override
+  String get touchRepeat => 'The same choice again';
+
+  @override
+  String get touchRepeatHelp =>
+      'A choice made twice by accident can count only once. Another choice always works at once. Nothing is shown or said about a tap that does not count.';
+
+  @override
+  String get touchRepeatNone => 'Every tap counts';
+
+  @override
+  String get touchRepeatStandard => 'Counts after 0.6 seconds';
+
+  @override
+  String get touchRepeatStandardHelp =>
+      'The usual setting. An accidental double tap counts once.';
+
+  @override
+  String get touchRepeatOne => 'Counts after 1 second';
+
+  @override
+  String get touchRepeatTwo => 'Counts after 2 seconds';
+
+  @override
+  String get touchRepeatFive => 'Counts after 5 seconds';
+
+  @override
+  String get soundTitle => 'Sound and vibration';
+
+  @override
+  String get soundSpeaks => 'Say phrases aloud';
+
+  @override
+  String get soundSpeaksHelp => 'The board shows what was chosen either way.';
+
+  @override
+  String get soundVolume => 'Volume';
+
+  @override
+  String get soundVolumeHelp =>
+      'Full is as loud as the device is set. When the device’s own volume is all the way down, nothing is heard.';
+
+  @override
+  String soundSilentApple(String speaks) {
+    return 'Phrases are heard even when this device is set to silent. To keep the board quiet, turn off “$speaks”.';
+  }
+
+  @override
+  String get soundVolumeQuiet => 'Quiet';
+
+  @override
+  String get soundVolumeMedium => 'Medium';
+
+  @override
+  String get soundVolumeFull => 'Full';
+
+  @override
+  String get soundPace => 'Speaking speed';
+
+  @override
+  String get soundPaceHelp =>
+      'A recording is always played at the speed it was recorded.';
+
+  @override
+  String get soundPaceSlower => 'Slower';
+
+  @override
+  String get soundPaceStandard => 'Standard';
+
+  @override
+  String get soundPaceFaster => 'Faster';
+
+  @override
+  String get soundTry => 'How it sounds';
+
+  @override
+  String soundTryHelp(String phrase) {
+    return 'Says the first choice on the board: “$phrase”';
+  }
+
+  @override
+  String get soundVibrates => 'Vibrate';
+
+  @override
+  String get soundVibratesHelp =>
+      'One light buzz when something is chosen, if the device can vibrate and its own settings allow it.';
 }
