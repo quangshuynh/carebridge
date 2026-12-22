@@ -829,6 +829,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing chosen yet'**
   String get boardNoRecent;
+
+  /// Opens a board as the communicator sees it, to try it out.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the board'**
+  String get previewTry;
+
+  /// Read by a screen reader when the board opens to try it out.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying the board. Nothing chosen here is remembered.'**
+  String get previewTitle;
+
+  /// No description provided for @previewClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to settings'**
+  String get previewClose;
+
+  /// Read by a screen reader for a small picture of the board.
+  ///
+  /// In en, this message translates to:
+  /// **'How the board looks on this device'**
+  String get previewPicture;
 }
 
 class _AppLocalizationsDelegate

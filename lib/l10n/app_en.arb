@@ -345,5 +345,18 @@
     "description": "On a page without any choices."
   },
   "boardNoFavorites": "No favorites yet",
-  "boardNoRecent": "Nothing chosen yet"
+  "boardNoRecent": "Nothing chosen yet",
+  "previewTry": "Try the board",
+  "@previewTry": {
+    "description": "Opens a board as the communicator sees it, to try it out."
+  },
+  "previewTitle": "Trying the board. Nothing chosen here is remembered.",
+  "@previewTitle": {
+    "description": "Read by a screen reader when the board opens to try it out."
+  },
+  "previewClose": "Back to settings",
+  "previewPicture": "How the board looks on this device",
+  "@previewPicture": {
+    "description": "Read by a screen reader for a small picture of the board."
+  }
 }

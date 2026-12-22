@@ -460,4 +460,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get boardNoRecent => 'Chưa chọn gì';
+
+  @override
+  String get previewTry => 'Dùng thử bảng';
+
+  @override
+  String get previewTitle =>
+      'Đang dùng thử bảng. Những gì chọn ở đây không được lưu lại.';
+
+  @override
+  String get previewClose => 'Về cài đặt';
+
+  @override
+  String get previewPicture => 'Hình bảng trên máy này';
 }

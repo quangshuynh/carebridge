@@ -1,3 +1,4 @@
+import '../domain/board/board.dart';
 import '../services/care_bridge_services.dart';
 import 'board_backup_controller.dart';
 import 'board_controller.dart';
@@ -8,7 +9,8 @@ import 'preferences_controller.dart';
 /// each other here and nowhere else.
 class CareBridge {
   CareBridge(this.services, {DateTime Function()? now})
-    : library = BoardLibraryController(store: services.boards, now: now),
+    : _now = now,
+      library = BoardLibraryController(store: services.boards, now: now),
       preferences = PreferencesController(store: services.preferences) {
     board = BoardController(
       speechService: services.speech,
@@ -32,6 +34,7 @@ class CareBridge {
   }
 
   final CareBridgeServices services;
+  final DateTime Function()? _now;
 
   /// The caregiver's boards.
   final BoardLibraryController library;
@@ -47,6 +50,16 @@ class CareBridge {
   /// is replaced by what CareBridge starts with.
   Future<void> load() =>
       Future.wait([preferences.load(), library.load(), board.loadRecent()]);
+
+  /// [board] as the communicator would use it, to try out: what is chosen on
+  /// it is not remembered. Whoever asked for it disposes of it.
+  BoardController previewOf(Board board) => BoardController(
+    speechService: services.speech,
+    board: board,
+    tactileFeedback: services.tactileFeedback,
+    preferences: () => preferences.preferences,
+    now: _now,
+  );
 
   void _showActiveBoard() => board.showBoard(library.active);
 

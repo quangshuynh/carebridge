@@ -462,4 +462,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boardNoRecent => 'Nothing chosen yet';
+
+  @override
+  String get previewTry => 'Try the board';
+
+  @override
+  String get previewTitle =>
+      'Trying the board. Nothing chosen here is remembered.';
+
+  @override
+  String get previewClose => 'Back to settings';
+
+  @override
+  String get previewPicture => 'How the board looks on this device';
 }

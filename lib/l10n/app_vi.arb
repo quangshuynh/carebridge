@@ -120,5 +120,9 @@
   "boardStop": "Ngừng nói",
   "boardNothingHere": "Chưa có gì ở đây",
   "boardNoFavorites": "Chưa có lựa chọn yêu thích",
-  "boardNoRecent": "Chưa chọn gì"
+  "boardNoRecent": "Chưa chọn gì",
+  "previewTry": "Dùng thử bảng",
+  "previewTitle": "Đang dùng thử bảng. Những gì chọn ở đây không được lưu lại.",
+  "previewClose": "Về cài đặt",
+  "previewPicture": "Hình bảng trên máy này"
 }
