@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../application/care_bridge.dart';
+import '../domain/preferences/preferences.dart';
 import 'backup_settings_section.dart';
 import 'caregiver_route.dart';
 import 'choices/choices_editor_screen.dart';
@@ -8,6 +9,7 @@ import 'messages.dart';
 import 'settings/board_layout_screen.dart';
 import 'settings/boards_screen.dart';
 import 'settings/earlier_versions_screen.dart';
+import 'settings/look_screen.dart';
 import 'settings/settings_code_screen.dart';
 import 'settings/start_over_screen.dart';
 import 'widgets/caregiver_widgets.dart';
@@ -110,6 +112,26 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 48),
+        ListenableBuilder(
+          listenable: app.preferences,
+          builder: (context, _) {
+            final Preferences(:display) = app.preferences.preferences;
+            return CaregiverSection(
+              title: messages.settingsLook,
+              children: [
+                CaregiverLink(
+                  key: const Key('settings-look'),
+                  icon: Icons.palette_rounded,
+                  title: messages.lookTitle,
+                  value: lookSummary(messages, display),
+                  onPressed: () =>
+                      _open(context, (context) => LookScreen(app: app)),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 48),
         CaregiverSection(

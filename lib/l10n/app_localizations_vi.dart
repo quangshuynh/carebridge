@@ -977,4 +977,85 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsLook => 'Hiển thị, âm thanh và cách bấm';
+
+  @override
+  String settingsValue(String name, String value) {
+    return '$name: $value';
+  }
+
+  @override
+  String get settingsStandard => 'Thông thường';
+
+  @override
+  String get lookTitle => 'Hiển thị';
+
+  @override
+  String get lookPreview => 'Với các cài đặt ở dưới, bảng trông như vầy.';
+
+  @override
+  String get lookWordSize => 'Cỡ chữ';
+
+  @override
+  String get lookWordSizeHelp =>
+      'Cỡ chữ của thiết bị cũng được tính vào. Chữ chỉ nhỏ lại khi không đủ chỗ.';
+
+  @override
+  String get lookPictureSize => 'Cỡ hình';
+
+  @override
+  String get lookSizeSmall => 'Nhỏ';
+
+  @override
+  String get lookSizeStandard => 'Vừa';
+
+  @override
+  String get lookSizeLarge => 'Lớn';
+
+  @override
+  String get lookSizeLargest => 'Lớn nhất';
+
+  @override
+  String get lookContent => 'Mỗi lựa chọn hiện gì';
+
+  @override
+  String get lookContentHelp =>
+      'Lựa chọn không có hình thì luôn hiện chữ. Trình đọc màn hình luôn đọc chữ.';
+
+  @override
+  String get lookContentBoth => 'Hình và chữ';
+
+  @override
+  String get lookContentPictures => 'Chỉ có hình';
+
+  @override
+  String get lookContentWords => 'Chỉ có chữ';
+
+  @override
+  String get lookColors => 'Màu của lựa chọn';
+
+  @override
+  String get lookColorsHelp => 'Mỗi lựa chọn có màu nền riêng.';
+
+  @override
+  String get lookDark => 'Nền tối';
+
+  @override
+  String get lookDarkHelp => 'Phần xung quanh các lựa chọn có màu tối.';
+
+  @override
+  String get lookMessage => 'Hiện điều vừa chọn';
+
+  @override
+  String get lookMessageHelp =>
+      'Một chỗ trên bảng lặp lại hình và câu nói vừa chọn. Dù bật hay tắt, lựa chọn đó vẫn được đánh dấu.';
+
+  @override
+  String get lookMotion => 'Bớt chuyển động';
+
+  @override
+  String get lookMotionHelp =>
+      'Mọi thay đổi hiện ra ngay, không chuyển động. Cũng dùng khi thiết bị yêu cầu bớt chuyển động.';
 }

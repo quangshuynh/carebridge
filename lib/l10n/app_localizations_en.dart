@@ -985,4 +985,86 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsLook => 'Look, sound, and touch';
+
+  @override
+  String settingsValue(String name, String value) {
+    return '$name: $value';
+  }
+
+  @override
+  String get settingsStandard => 'Standard';
+
+  @override
+  String get lookTitle => 'Look';
+
+  @override
+  String get lookPreview =>
+      'With the settings below, the board looks like this.';
+
+  @override
+  String get lookWordSize => 'Size of words';
+
+  @override
+  String get lookWordSizeHelp =>
+      'The device’s own text size counts too. Words get smaller only where they would not fit.';
+
+  @override
+  String get lookPictureSize => 'Size of pictures';
+
+  @override
+  String get lookSizeSmall => 'Small';
+
+  @override
+  String get lookSizeStandard => 'Standard';
+
+  @override
+  String get lookSizeLarge => 'Large';
+
+  @override
+  String get lookSizeLargest => 'Largest';
+
+  @override
+  String get lookContent => 'What each choice shows';
+
+  @override
+  String get lookContentHelp =>
+      'A choice without a picture always shows its words. Screen readers always read the words.';
+
+  @override
+  String get lookContentBoth => 'Pictures and words';
+
+  @override
+  String get lookContentPictures => 'Pictures only';
+
+  @override
+  String get lookContentWords => 'Words only';
+
+  @override
+  String get lookColors => 'Colors of choices';
+
+  @override
+  String get lookColorsHelp => 'Each choice has its own background color.';
+
+  @override
+  String get lookDark => 'Dark background';
+
+  @override
+  String get lookDarkHelp => 'The space around the choices is dark.';
+
+  @override
+  String get lookMessage => 'Show what was chosen';
+
+  @override
+  String get lookMessageHelp =>
+      'A place on the board repeats the chosen picture and phrase. The choice itself is marked either way.';
+
+  @override
+  String get lookMotion => 'Less motion';
+
+  @override
+  String get lookMotionHelp =>
+      'Changes appear at once, without moving. This is also used whenever the device asks for less motion.';
 }

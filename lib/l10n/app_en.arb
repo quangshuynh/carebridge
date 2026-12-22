@@ -677,5 +677,47 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsLook": "Look, sound, and touch",
+  "@settingsLook": {
+    "description": "Heading of the links to the pages about how the board looks, sounds, and responds."
+  },
+  "settingsValue": "{name}: {value}",
+  "@settingsValue": {
+    "description": "How one setting is set now, such as \"Size of words: Large\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStandard": "Standard",
+  "@settingsStandard": {
+    "description": "Nothing on the page behind this link was changed."
+  },
+  "lookTitle": "Look",
+  "lookPreview": "With the settings below, the board looks like this.",
+  "lookWordSize": "Size of words",
+  "lookWordSizeHelp": "The device’s own text size counts too. Words get smaller only where they would not fit.",
+  "lookPictureSize": "Size of pictures",
+  "lookSizeSmall": "Small",
+  "lookSizeStandard": "Standard",
+  "lookSizeLarge": "Large",
+  "lookSizeLargest": "Largest",
+  "lookContent": "What each choice shows",
+  "lookContentHelp": "A choice without a picture always shows its words. Screen readers always read the words.",
+  "lookContentBoth": "Pictures and words",
+  "lookContentPictures": "Pictures only",
+  "lookContentWords": "Words only",
+  "lookColors": "Colors of choices",
+  "lookColorsHelp": "Each choice has its own background color.",
+  "lookDark": "Dark background",
+  "lookDarkHelp": "The space around the choices is dark.",
+  "lookMessage": "Show what was chosen",
+  "lookMessageHelp": "A place on the board repeats the chosen picture and phrase. The choice itself is marked either way.",
+  "lookMotion": "Less motion",
+  "lookMotionHelp": "Changes appear at once, without moving. This is also used whenever the device asks for less motion."
 }

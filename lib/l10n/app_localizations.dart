@@ -1652,6 +1652,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds, plural, =1{Keep holding. 1 second left.} other{Keep holding. {seconds} seconds left.}}'**
   String codeHoldLeft(int seconds);
+
+  /// Heading of the links to the pages about how the board looks, sounds, and responds.
+  ///
+  /// In en, this message translates to:
+  /// **'Look, sound, and touch'**
+  String get settingsLook;
+
+  /// How one setting is set now, such as "Size of words: Large".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}'**
+  String settingsValue(String name, String value);
+
+  /// Nothing on the page behind this link was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get settingsStandard;
+
+  /// No description provided for @lookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get lookTitle;
+
+  /// No description provided for @lookPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'With the settings below, the board looks like this.'**
+  String get lookPreview;
+
+  /// No description provided for @lookWordSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of words'**
+  String get lookWordSize;
+
+  /// No description provided for @lookWordSizeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The device’s own text size counts too. Words get smaller only where they would not fit.'**
+  String get lookWordSizeHelp;
+
+  /// No description provided for @lookPictureSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of pictures'**
+  String get lookPictureSize;
+
+  /// No description provided for @lookSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get lookSizeSmall;
+
+  /// No description provided for @lookSizeStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get lookSizeStandard;
+
+  /// No description provided for @lookSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get lookSizeLarge;
+
+  /// No description provided for @lookSizeLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get lookSizeLargest;
+
+  /// No description provided for @lookContent.
+  ///
+  /// In en, this message translates to:
+  /// **'What each choice shows'**
+  String get lookContent;
+
+  /// No description provided for @lookContentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A choice without a picture always shows its words. Screen readers always read the words.'**
+  String get lookContentHelp;
+
+  /// No description provided for @lookContentBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures and words'**
+  String get lookContentBoth;
+
+  /// No description provided for @lookContentPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures only'**
+  String get lookContentPictures;
+
+  /// No description provided for @lookContentWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words only'**
+  String get lookContentWords;
+
+  /// No description provided for @lookColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors of choices'**
+  String get lookColors;
+
+  /// No description provided for @lookColorsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each choice has its own background color.'**
+  String get lookColorsHelp;
+
+  /// No description provided for @lookDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark background'**
+  String get lookDark;
+
+  /// No description provided for @lookDarkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The space around the choices is dark.'**
+  String get lookDarkHelp;
+
+  /// No description provided for @lookMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what was chosen'**
+  String get lookMessage;
+
+  /// No description provided for @lookMessageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A place on the board repeats the chosen picture and phrase. The choice itself is marked either way.'**
+  String get lookMessageHelp;
+
+  /// No description provided for @lookMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Less motion'**
+  String get lookMotion;
+
+  /// No description provided for @lookMotionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes appear at once, without moving. This is also used whenever the device asks for less motion.'**
+  String get lookMotionHelp;
 }
 
 class _AppLocalizationsDelegate
