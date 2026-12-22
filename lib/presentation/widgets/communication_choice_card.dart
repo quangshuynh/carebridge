@@ -57,6 +57,7 @@ class CommunicationChoiceCard extends StatelessWidget {
         child: PressArea(
           inkKey: Key('choice-${choice.id}'),
           onPressed: onActivate,
+          color: colors.ink,
           // An inset ring, distinct in shape from the selected border and
           // mark, shows where keyboard or switch focus is.
           focusRing: InnerRing(
