@@ -8,9 +8,10 @@ import '../domain/preferences/preferences.dart';
 /// The device's own text-to-speech, one utterance at a time.
 ///
 /// The plugin reports what the engine does as events that do not say which
-/// utterance they belong to, and it can leave its own completion futures
-/// waiting forever. So this follows the events itself: an end only counts
-/// after the utterance's own start, and nothing waits without a limit.
+/// utterance they belong to, and it answers late while the engine starts, or
+/// never when there is none. So this follows the events itself, which count
+/// for an utterance only once the engine was asked to say it, and nothing
+/// waits without a limit.
 class FlutterTtsVoice {
   FlutterTtsVoice({
     FlutterTts? tts,
@@ -18,20 +19,21 @@ class FlutterTtsVoice {
     this.stopLimit = const Duration(milliseconds: 300),
   }) : _tts = tts ?? FlutterTts() {
     _tts
-      ..setStartHandler(() => _utterance?.hasStarted = true)
+      ..setStartHandler(() => _utterance?.start())
       ..setCompletionHandler(() => _onEnd(wasSaid: true))
       ..setCancelHandler(() => _onEnd(wasSaid: false))
-      ..setErrorHandler((_) => _utterance?.end(wasSaid: false));
+      ..setErrorHandler((_) => _utterance?.fail());
   }
 
   final FlutterTts _tts;
 
-  /// How long a slow engine may take to begin before the utterance counts as
-  /// failed. It may still be heard later; that is better than cutting off
-  /// what someone chose to say.
+  /// How long a slow engine may take to begin, from the moment something is
+  /// chosen, before it counts as failed. An engine that was asked in time may
+  /// still be heard later; that is better than cutting off what someone chose
+  /// to say. One that was not asked by then is not asked any more.
   final Duration startLimit;
 
-  /// How long to wait for the previous utterance to report that it ended.
+  /// How long to wait for the engine to stop, and to report that it did.
   final Duration stopLimit;
 
   _Utterance? _utterance;
@@ -58,30 +60,45 @@ class FlutterTtsVoice {
     required SpeechPace pace,
     required SpeechVolume volume,
   }) async {
-    final utterance = _utterance = _Utterance();
-    try {
-      await _useVoice(language, voice);
-      await _attempt(() => _tts.setSpeechRate(pace.rate));
-      await _attempt(() => _tts.setVolume(volume.level));
-      // iOS only (a no-op elsewhere): the playback category keeps the
-      // communicator's voice audible when the ring/silent switch is on
-      // silent. Set again each time, because recording a voice changes it.
-      await _attempt(
+    final utterance = _utterance = _Utterance(startLimit, _sayingLimit(text));
+    unawaited(
+      _ask(utterance, text, [
+        // Each setting is optional: failing to apply one must not prevent
+        // speaking with the device's default voice.
+        () => _tts.setLanguage(_localeTags[language]!),
+        if (voice != null)
+          () => _tts.setVoice({'name': voice.name, 'locale': voice.localeTag}),
+        () => _tts.setSpeechRate(pace.rate),
+        () => _tts.setVolume(volume.level),
+        // iOS only (a no-op elsewhere): the playback category keeps the
+        // communicator's voice audible when the ring/silent switch is on
+        // silent. Set again each time, because recording a voice changes it.
         () => _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
           IosTextToSpeechAudioCategoryOptions.duckOthers,
         ]),
-      );
-      if (utterance.hasEnded) return false;
-      if (await _tts.speak(text) == 0) return false;
-      utterance.limit(startLimit, sayingLimit: _sayingLimit(text));
-      final wasSaid = await utterance.wasSaid;
-      if (!wasSaid) _available.remove(language);
-      return wasSaid;
+      ]),
+    );
+    final wasSaid = await utterance.wasSaid;
+    if (_utterance == utterance) _utterance = null;
+    if (!wasSaid) _available.remove(language);
+    return wasSaid;
+  }
+
+  Future<void> _ask(
+    _Utterance utterance,
+    String text,
+    List<Future<Object?> Function()> settings,
+  ) async {
+    for (final setting in settings) {
+      if (!utterance.isWanted) return;
+      await _attempt(setting);
+    }
+    if (!utterance.isWanted) return;
+    utterance.isAsked = true;
+    try {
+      if (await _tts.speak(text) == 0) utterance.fail();
     } catch (_) {
-      return false;
-    } finally {
-      utterance.end(wasSaid: false);
-      if (_utterance == utterance) _utterance = null;
+      utterance.fail();
     }
   }
 
@@ -90,22 +107,12 @@ class FlutterTtsVoice {
   static Duration _sayingLimit(String text) =>
       Duration(milliseconds: 6000 + 250 * text.length);
 
-  Future<void> _useVoice(BoardLanguage language, DeviceVoice? voice) async {
-    // Each setting is optional: failing to apply one must not prevent
-    // speaking with the device's default voice.
-    await _attempt(() => _tts.setLanguage(_localeTags[language]!));
-    if (voice == null) return;
-    await _attempt(
-      () => _tts.setVoice({'name': voice.name, 'locale': voice.localeTag}),
-    );
-  }
-
   /// Stops at once. Waits briefly for the engine to report it, so that end
   /// is not mistaken for the end of what is said next.
   Future<void> stop() async {
-    final utterance = _utterance;
+    final utterance = _utterance?..isStopped = true;
     try {
-      await _tts.stop();
+      await _tts.stop().timeout(stopLimit, onTimeout: () => null);
       if (utterance != null && utterance.hasStarted) {
         await utterance.wasSaid.timeout(stopLimit, onTimeout: () => false);
       }
@@ -120,20 +127,18 @@ class FlutterTtsVoice {
   Future<bool> isAvailable(BoardLanguage language) async {
     if (language == BoardLanguage.english) return true;
     if (_available.contains(language)) return true;
+    final isFound = await _attempt(() => _finds(language)) == true;
+    if (isFound) _available.add(language);
+    return isFound;
+  }
+
+  Future<bool> _finds(BoardLanguage language) async {
     final listed = await _listVoices();
-    final bool found;
     if (listed.isNotEmpty) {
-      found = _usable(listed).any((voice) => _speaks(voice, language));
-    } else {
-      // Some engines do not list their voices.
-      found =
-          await _attempt(
-            () => _tts.isLanguageAvailable(_localeTags[language]!),
-          ) ==
-          true;
+      return _usable(listed).any((voice) => _speaks(voice, language));
     }
-    if (found) _available.add(language);
-    return found;
+    // Some engines do not list their voices.
+    return await _tts.isLanguageAvailable(_localeTags[language]!) == true;
   }
 
   Future<List<DeviceVoice>> voicesFor(BoardLanguage language) async {
@@ -166,43 +171,48 @@ class FlutterTtsVoice {
         DeviceVoice(name: name, localeTag: tag),
   ].where((voice) => voice.isValid);
 
-  static Future<Object?> _attempt(Future<Object?> Function() action) async {
+  Future<Object?> _attempt(Future<Object?> Function() action) async {
     try {
-      return await action();
+      return await action().timeout(startLimit);
     } catch (_) {
       return null;
     }
   }
 }
 
+/// From the choice to the end of the sound. It ends by itself when the engine
+/// does not begin or finish in time.
 class _Utterance {
+  _Utterance(Duration startLimit, this._sayingLimit) {
+    _limit = Timer(startLimit, () => end(wasSaid: false));
+  }
+  final Duration _sayingLimit;
   final _ended = Completer<bool>();
-  Timer? _timer;
-  Duration? _sayingLimit;
+  late Timer _limit;
+
+  /// Whether the engine was asked to say it. What the engine reports before
+  /// that is about something else.
+  bool isAsked = false;
+  bool isStopped = false;
   bool _hasStarted = false;
 
-  bool get hasEnded => _ended.isCompleted;
+  bool get hasStarted => _hasStarted;
+  bool get isWanted => !isStopped && !_ended.isCompleted;
   Future<bool> get wasSaid => _ended.future;
 
-  bool get hasStarted => _hasStarted;
-  set hasStarted(bool started) {
-    _hasStarted = started;
-    if (_sayingLimit case final limit? when !hasEnded) {
-      _timer?.cancel();
-      _timer = Timer(limit, () => end(wasSaid: true));
-    }
+  void start() {
+    if (!isAsked || _ended.isCompleted) return;
+    _hasStarted = true;
+    _limit.cancel();
+    _limit = Timer(_sayingLimit, () => end(wasSaid: true));
   }
 
-  void limit(Duration startLimit, {required Duration sayingLimit}) {
-    if (hasEnded) return;
-    _sayingLimit = sayingLimit;
-    _timer = _hasStarted
-        ? Timer(sayingLimit, () => end(wasSaid: true))
-        : Timer(startLimit, () => end(wasSaid: false));
+  void fail() {
+    if (isAsked) end(wasSaid: false);
   }
 
   void end({required bool wasSaid}) {
-    _timer?.cancel();
+    _limit.cancel();
     if (!_ended.isCompleted) _ended.complete(wasSaid);
   }
 }

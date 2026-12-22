@@ -25,10 +25,12 @@ class AudioplayersRecordingPlayer implements RecordingPlayer {
 
   @override
   Future<bool> play(MediaRef recording, {required double volume}) async {
+    // From here on a stop counts, even while there is nothing to hear yet.
+    final playing = _playing = Completer<bool>();
     final file = await _media.fileOf(recording);
     if (!await file.exists()) return false;
+    if (playing.isCompleted) return playing.future;
     final player = _player ??= AudioPlayer();
-    final playing = _playing = Completer<bool>();
     void end(bool wasPlayed) {
       if (!playing.isCompleted) playing.complete(wasPlayed);
     }
@@ -46,10 +48,12 @@ class AudioplayersRecordingPlayer implements RecordingPlayer {
       await player.setAudioContext(
         AudioContextConfig(focus: AudioContextConfigFocus.duckOthers).build(),
       );
-      await player.play(
-        DeviceFileSource(file.path, mimeType: 'audio/mp4'),
-        volume: volume,
-      );
+      if (!playing.isCompleted) {
+        await player.play(
+          DeviceFileSource(file.path, mimeType: 'audio/mp4'),
+          volume: volume,
+        );
+      }
       return await playing.future;
     } catch (_) {
       return false;
