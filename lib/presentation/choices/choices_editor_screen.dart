@@ -3,30 +3,30 @@ import 'package:flutter/material.dart';
 import '../../application/board_choices_controller.dart';
 import '../../domain/board_choices.dart';
 import '../care_bridge_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../caregiver_route.dart';
+import '../messages.dart';
 import 'caregiver_widgets.dart';
 import 'choice_detail_screen.dart';
 import 'choice_form_screen.dart';
 
 /// What the caregiver is told after a change. Null when nothing is said.
-String? boardEditMessage(BoardEditResult? result) {
+String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) {
   switch (result?.outcome) {
     case null || BoardEditOutcome.ignored:
       return null;
     case BoardEditOutcome.saved:
-      return 'Saved. The board shows this change.';
+      return messages.editSaved;
     case BoardEditOutcome.saveFailed:
-      return 'This change could not be saved. Nothing changed. Try again.';
+      return messages.editSaveFailed;
     case BoardEditOutcome.rejected:
       return switch (result!.problem) {
-        BoardChoicesProblem.noneVisible =>
-          'At least one choice must stay on the board. Nothing changed.',
-        BoardChoicesProblem.tooMany =>
-          'The board already has the most choices it can hold '
-              '(${BoardLimits.maxChoices}). Nothing changed.',
-        BoardChoicesProblem.unknownChoice =>
-          'That choice is no longer on the board. Nothing changed.',
-        _ => 'That change is not allowed. Nothing changed.',
+        BoardChoicesProblem.noneVisible => messages.editNoneVisible,
+        BoardChoicesProblem.tooMany => messages.editTooMany(
+          BoardLimits.maxChoices,
+        ),
+        BoardChoicesProblem.unknownChoice => messages.editUnknownChoice,
+        _ => messages.editNotAllowed,
       };
   }
 }
@@ -61,20 +61,17 @@ class ChoicesEditorScreen extends StatelessWidget {
   }
 
   Future<void> _restore(BuildContext context) async {
+    final messages = context.messages;
     final added = choices.board.choices
         .where((choice) => BoardChoices.original.byId(choice.id) == null)
         .length;
     final confirmed = await confirmCaregiverAction(
       context,
       dialogKey: const Key('restore-original-confirmation'),
-      title: 'Restore the original six choices?',
-      message:
-          'Food, Drink, Drive, Help, Rest, and Finished come back with '
-          'their original words, pictures, and order. '
-          '${added == 0 ? 'Changes' : 'The $added added ${added == 1 ? 'choice' : 'choices'} and changes'} '
-          'you made are removed. Export a backup first to keep them.',
-      cancelLabel: 'Keep my choices',
-      confirmLabel: 'Restore original',
+      title: messages.restoreTitle,
+      message: messages.restoreBody(added),
+      cancelLabel: messages.restoreCancel,
+      confirmLabel: messages.restoreConfirm,
       cancelKey: const Key('restore-original-cancel'),
       confirmKey: const Key('restore-original-confirm'),
     );
@@ -85,13 +82,14 @@ class ChoicesEditorScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: choices,
     builder: (context, _) {
+      final messages = context.messages;
       final board = choices.board.choices;
       // Buttons stay enabled while a change saves, so keyboard and switch
       // focus is never lost; a request made meanwhile is ignored.
       final ready = choices.isLoaded;
-      final message = boardEditMessage(choices.lastResult);
+      final message = boardEditMessage(messages, choices.lastResult);
       return CaregiverScaffold(
-        title: 'Choices',
+        title: messages.choicesTitle,
         listKey: const Key('choices-editor-list'),
         status: message == null
             ? null
@@ -104,21 +102,16 @@ class ChoicesEditorScreen extends StatelessWidget {
           CaregiverButton(
             key: const Key('choices-back-to-board'),
             icon: Icons.arrow_back_rounded,
-            label: 'Back to board',
+            label: messages.backToBoard,
             filled: true,
             onPressed: () => goBackToBoard(context),
           ),
           const SizedBox(height: 16),
-          Text(
-            'Choose a choice to change its words, picture, place, or '
-            'whether it is shown. Changes are saved at once.',
-            style: caregiverBodyStyle(context),
-          ),
+          Text(messages.choicesIntro, style: caregiverBodyStyle(context)),
           if (choices.loadFailed) ...[
             const SizedBox(height: 12),
             Text(
-              'Saved choices could not be read, so the original choices are '
-              'shown. Changing a choice replaces what was saved.',
+              messages.choicesLoadProblem,
               key: const Key('choices-load-problem'),
               style: caregiverBodyStyle(context)
                   .copyWith(fontWeight: FontWeight.w700),
@@ -138,7 +131,7 @@ class ChoicesEditorScreen extends StatelessWidget {
           CaregiverButton(
             key: const Key('choices-add'),
             icon: Icons.add_rounded,
-            label: 'Add a choice',
+            label: messages.choicesAdd,
             onPressed: ready && !choices.board.isFull
                 ? () => _add(context)
                 : null,
@@ -146,8 +139,7 @@ class ChoicesEditorScreen extends StatelessWidget {
           if (choices.board.isFull) ...[
             const SizedBox(height: 8),
             Text(
-              'The board holds at most ${BoardLimits.maxChoices} choices. '
-              'Hide a choice or restore the original six to make room.',
+              messages.choicesFull(BoardLimits.maxChoices),
               key: const Key('choices-full'),
               style: caregiverBodyStyle(context),
             ),
@@ -156,7 +148,7 @@ class ChoicesEditorScreen extends StatelessWidget {
           CaregiverButton(
             key: const Key('choices-restore-original'),
             icon: Icons.settings_backup_restore_rounded,
-            label: 'Restore original six choices',
+            label: messages.choicesRestoreOriginal,
             onPressed: ready ? () => _restore(context) : null,
           ),
         ],
@@ -181,16 +173,20 @@ class _ChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final messages = context.messages;
     final palette = CareBridgePalette.of(context);
     final shown = choice.isVisible;
     return Semantics(
       button: true,
       enabled: onOpen != null,
-      label:
-          '${choice.label}. Says: ${_asSentence(choice.spokenPhrase)} '
-          '${shown ? 'On the board' : 'Hidden from the board'}. '
-          'Position $position of $count.',
-      onTapHint: 'change this choice',
+      label: messages.choiceRow(
+        choice.label,
+        _asSentence(choice.spokenPhrase),
+        shown ? messages.choiceShown : messages.choiceHidden,
+        position,
+        count,
+      ),
+      onTapHint: messages.choiceRowHint,
       onTap: onOpen,
       excludeSemantics: true,
       child: Material(
@@ -240,7 +236,7 @@ class _ChoiceRow extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
-                                    'Hidden',
+                                    messages.choiceHiddenBadge,
                                     key: Key('choices-hidden-${choice.id}'),
                                     style: caregiverBodyStyle(context)
                                         .copyWith(fontWeight: FontWeight.w800),

@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../domain/communication_models.dart';
+import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
+import '../messages.dart';
 import 'fitted_text.dart';
 
 class CommunicationChoiceCard extends StatefulWidget {
@@ -36,7 +38,7 @@ class _CommunicationChoiceCardState extends State<CommunicationChoiceCard> {
       enabled: choice.isEnabled,
       selected: isSelected,
       label: choice.label,
-      hint: 'Says: ${choice.spokenPhrase}',
+      hint: boardMessages(BoardLanguage.english).boardSays(choice.spokenPhrase),
       onTap: choice.isEnabled ? onActivate : null,
       excludeSemantics: true,
       child: Material(

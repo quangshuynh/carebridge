@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../care_bridge_theme.dart';
+import '../messages.dart';
 
 /// Opens settings only after a deliberate one-second hold, so a tap or a
 /// resting hand on the board cannot leave it. Screen readers open it with
@@ -18,9 +19,9 @@ class SettingsHoldButton extends StatelessWidget {
     final palette = CareBridgePalette.of(context);
     return Semantics(
       button: true,
-      label: 'Settings',
+      label: context.messages.settingsTitle,
       onLongPress: onOpen,
-      onLongPressHint: 'open settings',
+      onLongPressHint: context.messages.settingsOpenHint,
       excludeSemantics: true,
       child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,

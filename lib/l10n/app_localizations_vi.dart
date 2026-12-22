@@ -1,0 +1,339 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class AppLocalizationsVi extends AppLocalizations {
+  AppLocalizationsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get boardIdle => 'Chọn điều muốn nói';
+
+  @override
+  String boardSays(String phrase) {
+    return 'Nói: $phrase';
+  }
+
+  @override
+  String boardSelected(String phrase) {
+    return 'Đã chọn. $phrase';
+  }
+
+  @override
+  String get settingsTitle => 'Cài đặt';
+
+  @override
+  String get settingsOpenHint => 'mở cài đặt';
+
+  @override
+  String get backToBoard => 'Về bảng';
+
+  @override
+  String get highContrast => 'Tương phản cao';
+
+  @override
+  String get stateOn => 'Bật';
+
+  @override
+  String get stateOff => 'Tắt';
+
+  @override
+  String get systemHighContrastNote =>
+      'Tương phản cao cũng bật khi thiết bị yêu cầu tăng độ tương phản.';
+
+  @override
+  String get choicesTitle => 'Lựa chọn';
+
+  @override
+  String get settingsChoicesBody =>
+      'Thêm lựa chọn, đổi chữ, hình và thứ tự, hoặc ẩn lựa chọn khỏi bảng.';
+
+  @override
+  String get editChoices => 'Sửa lựa chọn';
+
+  @override
+  String get backupTitle => 'Sao lưu';
+
+  @override
+  String get backupBody =>
+      'Lưu các cài đặt và lựa chọn trên bảng vào một tập tin để giữ, hoặc thay chúng bằng một tập tin sao lưu của CareBridge.';
+
+  @override
+  String get backupExport => 'Xuất bản sao lưu';
+
+  @override
+  String get backupImport => 'Nhập bản sao lưu';
+
+  @override
+  String get backupExported => 'Đã lưu bản sao lưu. Cài đặt không thay đổi.';
+
+  @override
+  String get backupExportCancelled =>
+      'Đã hủy xuất. Không có tập tin nào được lưu.';
+
+  @override
+  String get backupExportFailed =>
+      'Không lưu được bản sao lưu ở đó. Hãy thử chỗ khác. Cài đặt không thay đổi.';
+
+  @override
+  String get backupImported =>
+      'Đã nhập bản sao lưu. Cài đặt và lựa chọn đã được thay.';
+
+  @override
+  String get backupImportCancelled => 'Đã hủy nhập. Không có gì thay đổi.';
+
+  @override
+  String get backupImportUnreadable =>
+      'Không mở được tập tin đó. Không có gì thay đổi.';
+
+  @override
+  String get backupImportFailed =>
+      'Không dùng được bản sao lưu này. Các cài đặt trước đó vẫn được giữ.';
+
+  @override
+  String get backupTooLarge =>
+      'Tập tin đó quá lớn để là bản sao lưu của CareBridge. Không có gì thay đổi.';
+
+  @override
+  String get backupNewerVersion =>
+      'Bản sao lưu đó là của phiên bản CareBridge mới hơn. Hãy cập nhật CareBridge rồi thử lại. Không có gì thay đổi.';
+
+  @override
+  String get backupDamaged =>
+      'Bản sao lưu đó bị hỏng hoặc có cài đặt mà CareBridge không hỗ trợ. Không có gì thay đổi.';
+
+  @override
+  String get backupNotBackup =>
+      'Tập tin đó không phải là bản sao lưu của CareBridge. Không có gì thay đổi.';
+
+  @override
+  String get importTitle => 'Thay các cài đặt hiện tại?';
+
+  @override
+  String get importBody =>
+      'Các cài đặt trên thiết bị này sẽ được thay bằng cài đặt trong bản sao lưu.';
+
+  @override
+  String importHighContrast(String now, String after) {
+    return 'Tương phản cao: hiện tại $now, sau khi nhập $after.';
+  }
+
+  @override
+  String importChoicesAfter(String choices) {
+    return 'Lựa chọn sau khi nhập: $choices.';
+  }
+
+  @override
+  String importChoicesNow(String choices) {
+    return 'Chúng thay các lựa chọn đang có trên bảng: $choices.';
+  }
+
+  @override
+  String get importNoChoices =>
+      'Bản sao lưu cũ này không có lựa chọn, nên các lựa chọn trên bảng giữ nguyên.';
+
+  @override
+  String importHidden(int count) {
+    return '($count đang ẩn)';
+  }
+
+  @override
+  String get importCancel => 'Giữ cài đặt hiện tại';
+
+  @override
+  String get importConfirm => 'Thay cài đặt';
+
+  @override
+  String get editSaved => 'Đã lưu. Bảng đã theo thay đổi này.';
+
+  @override
+  String get editSaveFailed =>
+      'Không lưu được thay đổi này. Mọi thứ vẫn như cũ. Hãy thử lại.';
+
+  @override
+  String get editNoneVisible =>
+      'Trên bảng phải còn ít nhất một lựa chọn. Mọi thứ vẫn như cũ.';
+
+  @override
+  String editTooMany(int count) {
+    return 'Bảng đã có số lựa chọn tối đa ($count). Mọi thứ vẫn như cũ.';
+  }
+
+  @override
+  String get editUnknownChoice =>
+      'Lựa chọn đó không còn trên bảng. Mọi thứ vẫn như cũ.';
+
+  @override
+  String get editNotAllowed =>
+      'Không thể thay đổi như vậy. Mọi thứ vẫn như cũ.';
+
+  @override
+  String get restoreTitle => 'Khôi phục sáu lựa chọn ban đầu?';
+
+  @override
+  String restoreBody(int added) {
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '$added lựa chọn đã thêm và các thay đổi',
+      zero: 'Các thay đổi',
+    );
+    return 'Sáu lựa chọn ban đầu trở lại với chữ, hình và thứ tự như lúc đầu. $_temp0 sẽ bị xóa. Hãy xuất bản sao lưu trước nếu muốn giữ lại.';
+  }
+
+  @override
+  String get restoreCancel => 'Giữ lựa chọn của tôi';
+
+  @override
+  String get restoreConfirm => 'Khôi phục';
+
+  @override
+  String get choicesIntro =>
+      'Bấm vào một lựa chọn để đổi chữ, hình, vị trí hoặc ẩn, hiện nó. Thay đổi được lưu ngay.';
+
+  @override
+  String get choicesLoadProblem =>
+      'Không đọc được các lựa chọn đã lưu, nên bảng đang hiện các lựa chọn ban đầu. Khi sửa một lựa chọn, những gì đã lưu sẽ bị thay.';
+
+  @override
+  String get choicesAdd => 'Thêm lựa chọn';
+
+  @override
+  String choicesFull(int count) {
+    return 'Bảng chứa tối đa $count lựa chọn. Hãy ẩn bớt hoặc khôi phục sáu lựa chọn ban đầu để có chỗ.';
+  }
+
+  @override
+  String get choicesRestoreOriginal => 'Khôi phục sáu lựa chọn ban đầu';
+
+  @override
+  String choiceRow(
+    String label,
+    String phrase,
+    String state,
+    int position,
+    int count,
+  ) {
+    return '$label. Nói: $phrase $state. Vị trí $position trong $count.';
+  }
+
+  @override
+  String get choiceRowHint => 'sửa lựa chọn này';
+
+  @override
+  String get choiceShown => 'Đang hiện trên bảng';
+
+  @override
+  String get choiceHidden => 'Đang ẩn khỏi bảng';
+
+  @override
+  String get choiceHiddenBadge => 'Đang ẩn';
+
+  @override
+  String get choiceTitle => 'Lựa chọn';
+
+  @override
+  String get choiceMissing => 'Lựa chọn này không còn trên bảng.';
+
+  @override
+  String choicePlace(int position, int count, String state) {
+    return 'Vị trí $position trong $count. $state.';
+  }
+
+  @override
+  String editSavedAs(String state) {
+    return 'Đã lưu. $state';
+  }
+
+  @override
+  String choiceSays(String phrase) {
+    return 'Nói: $phrase';
+  }
+
+  @override
+  String get choiceEdit => 'Đổi chữ hoặc hình';
+
+  @override
+  String get choiceMoveEarlier => 'Chuyển lên trước';
+
+  @override
+  String get choiceMoveLater => 'Chuyển ra sau';
+
+  @override
+  String get choiceHide => 'Ẩn khỏi bảng';
+
+  @override
+  String get choiceShow => 'Hiện trên bảng';
+
+  @override
+  String get formNewTitle => 'Lựa chọn mới';
+
+  @override
+  String get formEditTitle => 'Sửa lựa chọn';
+
+  @override
+  String get formLabel => 'Chữ trên nút';
+
+  @override
+  String get formPhrase => 'Câu CareBridge nói';
+
+  @override
+  String get formPhraseHelp => 'Đọc đúng như đã viết.';
+
+  @override
+  String get formPicture => 'Hình';
+
+  @override
+  String get formColor => 'Màu';
+
+  @override
+  String get formPreviewEmpty => 'Chọn hình ở dưới';
+
+  @override
+  String get formAdd => 'Thêm vào bảng';
+
+  @override
+  String get formSave => 'Lưu thay đổi';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get formBlankLabel => 'Hãy nhập chữ cho nút.';
+
+  @override
+  String get formBlankPhrase => 'Hãy nhập câu CareBridge sẽ nói.';
+
+  @override
+  String formTooLong(int count) {
+    return 'Dùng tối đa $count ký tự.';
+  }
+
+  @override
+  String get formInvalidText => 'Chỉ dùng chữ, số và dấu câu.';
+
+  @override
+  String get formNoPicture => 'Hãy chọn hình.';
+
+  @override
+  String get formAttention =>
+      'Có vài chỗ cần xem lại. Hãy xem các dòng nhắc ở trên.';
+
+  @override
+  String get formStillSaving => 'Một thay đổi khác đang được lưu. Hãy thử lại.';
+
+  @override
+  String get discardTitle => 'Rời đi mà không lưu?';
+
+  @override
+  String get discardBody => 'Các thay đổi trên trang này sẽ mất.';
+
+  @override
+  String get discardCancel => 'Sửa tiếp';
+
+  @override
+  String get discardConfirm => 'Rời đi, không lưu';
+}

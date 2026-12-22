@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../application/board_choices_controller.dart';
 import '../caregiver_route.dart';
+import '../messages.dart';
 import '../widgets/communication_choice_card.dart';
 import 'caregiver_widgets.dart';
 import 'choice_form_screen.dart';
@@ -37,16 +38,17 @@ class ChoiceDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: choices,
     builder: (context, _) {
+      final messages = context.messages;
       final board = choices.board;
       final index = board.indexOf(choiceId);
       final choice = index < 0 ? null : board.choices[index];
       final body = caregiverBodyStyle(context);
       if (choice == null) {
         return CaregiverScaffold(
-          title: 'Choice',
+          title: messages.choiceTitle,
           children: [
             Text(
-              'This choice is no longer on the board.',
+              messages.choiceMissing,
               key: const Key('choice-missing'),
               style: body,
             ),
@@ -54,7 +56,7 @@ class ChoiceDetailScreen extends StatelessWidget {
             CaregiverButton(
               key: const Key('choice-back-to-board'),
               icon: Icons.arrow_back_rounded,
-              label: 'Back to board',
+              label: messages.backToBoard,
               filled: true,
               onPressed: () => goBackToBoard(context),
             ),
@@ -65,14 +67,16 @@ class ChoiceDetailScreen extends StatelessWidget {
       // focus is never lost; a request made meanwhile is ignored.
       final ready = choices.isLoaded;
       final shown = choice.isVisible;
-      final place =
-          'Position ${index + 1} of ${board.choices.length}. '
-          '${shown ? 'On the board.' : 'Hidden from the board.'}';
+      final place = messages.choicePlace(
+        index + 1,
+        board.choices.length,
+        shown ? messages.choiceShown : messages.choiceHidden,
+      );
       final result = choices.lastResult;
       // A saved change is described by where the choice now is.
       final message = result?.outcome == BoardEditOutcome.saved
-          ? 'Saved. $place'
-          : boardEditMessage(result);
+          ? messages.editSavedAs(place)
+          : boardEditMessage(messages, result);
       return CaregiverScaffold(
         title: choice.label,
         listKey: const Key('choice-detail-list'),
@@ -106,14 +110,14 @@ class ChoiceDetailScreen extends StatelessWidget {
           CaregiverButton(
             key: const Key('choice-edit'),
             icon: Icons.edit_rounded,
-            label: 'Change words or picture',
+            label: messages.choiceEdit,
             onPressed: ready ? () => _edit(context) : null,
           ),
           const SizedBox(height: 12),
           CaregiverButton(
             key: const Key('choice-move-earlier'),
             icon: Icons.arrow_upward_rounded,
-            label: 'Move earlier',
+            label: messages.choiceMoveEarlier,
             onPressed: ready && index > 0
                 ? () => choices.move(choiceId, -1)
                 : null,
@@ -122,7 +126,7 @@ class ChoiceDetailScreen extends StatelessWidget {
           CaregiverButton(
             key: const Key('choice-move-later'),
             icon: Icons.arrow_downward_rounded,
-            label: 'Move later',
+            label: messages.choiceMoveLater,
             onPressed: ready && index < board.choices.length - 1
                 ? () => choices.move(choiceId, 1)
                 : null,
@@ -133,7 +137,7 @@ class ChoiceDetailScreen extends StatelessWidget {
             icon: shown
                 ? Icons.visibility_off_rounded
                 : Icons.visibility_rounded,
-            label: shown ? 'Hide from board' : 'Show on board',
+            label: shown ? messages.choiceHide : messages.choiceShow,
             onPressed: ready
                 ? () => choices.setVisible(choiceId, visible: !shown)
                 : null,
@@ -142,12 +146,12 @@ class ChoiceDetailScreen extends StatelessWidget {
           CaregiverButton(
             key: const Key('choice-back-to-board'),
             icon: Icons.arrow_back_rounded,
-            label: 'Back to board',
+            label: messages.backToBoard,
             filled: true,
             onPressed: () => goBackToBoard(context),
           ),
           const SizedBox(height: 24),
-          Text('Says: ${choice.spokenPhrase}', style: body),
+          Text(messages.choiceSays(choice.spokenPhrase), style: body),
           const SizedBox(height: 8),
           Text(
             place,

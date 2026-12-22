@@ -1,0 +1,226 @@
+{
+  "@@locale": "en",
+  "boardIdle": "Choose what you want to say",
+  "@boardIdle": {
+    "description": "On the board before anything is chosen. Shown in the board's language."
+  },
+  "boardSays": "Says: {phrase}",
+  "@boardSays": {
+    "description": "Read by a screen reader after a choice's label. In the board's language.",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSelected": "Selected. {phrase}",
+  "@boardSelected": {
+    "description": "Read by a screen reader when something is chosen. In the board's language.",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "settingsOpenHint": "open settings",
+  "@settingsOpenHint": {
+    "description": "Completes \"double tap and hold to ...\"."
+  },
+  "backToBoard": "Back to board",
+  "highContrast": "High contrast",
+  "stateOn": "On",
+  "stateOff": "Off",
+  "systemHighContrastNote": "High contrast is also on while the device asks for more contrast.",
+  "choicesTitle": "Choices",
+  "settingsChoicesBody": "Add choices, change their words, pictures, and order, or hide them from the board.",
+  "editChoices": "Edit choices",
+  "backupTitle": "Backup",
+  "backupBody": "Save these settings and the choices on the board to a file you keep, or replace them from a CareBridge backup file.",
+  "backupExport": "Export board backup",
+  "backupImport": "Import board backup",
+  "backupExported": "Backup saved. Your settings are unchanged.",
+  "backupExportCancelled": "Export cancelled. No file was saved.",
+  "backupExportFailed": "The backup could not be saved there. Try another place. Your settings are unchanged.",
+  "backupImported": "Backup imported. Your settings and choices were replaced.",
+  "backupImportCancelled": "Import cancelled. Nothing was changed.",
+  "backupImportUnreadable": "That file could not be opened. Nothing was changed.",
+  "backupImportFailed": "The backup could not be applied. Your previous settings are kept.",
+  "backupTooLarge": "That file is too large to be a CareBridge backup. Nothing was changed.",
+  "backupNewerVersion": "That backup is from a newer version of CareBridge. Update CareBridge, then try again. Nothing was changed.",
+  "backupDamaged": "That backup is damaged or has settings CareBridge does not support. Nothing was changed.",
+  "backupNotBackup": "That file is not a CareBridge backup. Nothing was changed.",
+  "importTitle": "Replace current settings?",
+  "importBody": "The settings on this device will be replaced by the ones in this backup.",
+  "importHighContrast": "High contrast: {now} now, {after} after import.",
+  "@importHighContrast": {
+    "description": "{now} and {after} are \"On\" or \"Off\".",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "importChoicesAfter": "Choices after import: {choices}.",
+  "@importChoicesAfter": {
+    "placeholders": {
+      "choices": {
+        "type": "String"
+      }
+    }
+  },
+  "importChoicesNow": "They replace the choices on the board now: {choices}.",
+  "@importChoicesNow": {
+    "placeholders": {
+      "choices": {
+        "type": "String"
+      }
+    }
+  },
+  "importNoChoices": "This older backup has no choices, so the choices on the board stay the same.",
+  "importHidden": "({count} hidden)",
+  "@importHidden": {
+    "description": "After a list of choices that are shown.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCancel": "Keep current settings",
+  "importConfirm": "Replace settings",
+  "editSaved": "Saved. The board shows this change.",
+  "editSaveFailed": "This change could not be saved. Nothing changed. Try again.",
+  "editNoneVisible": "At least one choice must stay on the board. Nothing changed.",
+  "editTooMany": "The board already has the most choices it can hold ({count}). Nothing changed.",
+  "@editTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editUnknownChoice": "That choice is no longer on the board. Nothing changed.",
+  "editNotAllowed": "That change is not allowed. Nothing changed.",
+  "restoreTitle": "Restore the original six choices?",
+  "restoreBody": "Food, Drink, Drive, Help, Rest, and Finished come back with their original words, pictures, and order. {added, plural, =0{Changes} =1{The 1 added choice and changes} other{The {added} added choices and changes}} you made are removed. Export a backup first to keep them.",
+  "@restoreBody": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreCancel": "Keep my choices",
+  "restoreConfirm": "Restore original",
+  "choicesIntro": "Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.",
+  "choicesLoadProblem": "Saved choices could not be read, so the original choices are shown. Changing a choice replaces what was saved.",
+  "choicesAdd": "Add a choice",
+  "choicesFull": "The board holds at most {count} choices. Hide a choice or restore the original six to make room.",
+  "@choicesFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choicesRestoreOriginal": "Restore original six choices",
+  "choiceRow": "{label}. Says: {phrase} {state}. Position {position} of {count}.",
+  "@choiceRow": {
+    "description": "Read by a screen reader for one choice in the list. {phrase} ends its own sentence.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRowHint": "change this choice",
+  "@choiceRowHint": {
+    "description": "Completes \"double tap to ...\"."
+  },
+  "choiceShown": "On the board",
+  "choiceHidden": "Hidden from the board",
+  "choiceHiddenBadge": "Hidden",
+  "choiceTitle": "Choice",
+  "choiceMissing": "This choice is no longer on the board.",
+  "choicePlace": "Position {position} of {count}. {state}.",
+  "@choicePlace": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "editSavedAs": "Saved. {state}",
+  "@editSavedAs": {
+    "description": "{state} says where the choice is now.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceSays": "Says: {phrase}",
+  "@choiceSays": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceEdit": "Change words or picture",
+  "choiceMoveEarlier": "Move earlier",
+  "choiceMoveLater": "Move later",
+  "choiceHide": "Hide from board",
+  "choiceShow": "Show on board",
+  "formNewTitle": "New choice",
+  "formEditTitle": "Change choice",
+  "formLabel": "Words on the button",
+  "formPhrase": "What CareBridge says",
+  "formPhraseHelp": "Spoken exactly as written.",
+  "formPicture": "Picture",
+  "formColor": "Color",
+  "formPreviewEmpty": "Choose a picture below",
+  "formAdd": "Add to board",
+  "formSave": "Save changes",
+  "cancel": "Cancel",
+  "formBlankLabel": "Enter the words for the button.",
+  "formBlankPhrase": "Enter what CareBridge should say.",
+  "formTooLong": "Use {count} characters or fewer.",
+  "@formTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formInvalidText": "Use letters, numbers, and punctuation only.",
+  "formNoPicture": "Choose a picture.",
+  "formAttention": "Some details need attention. See the messages above.",
+  "formStillSaving": "Another change is still saving. Try again.",
+  "discardTitle": "Leave without saving?",
+  "discardBody": "The changes on this page will be lost.",
+  "discardCancel": "Keep editing",
+  "discardConfirm": "Leave without saving"
+}

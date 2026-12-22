@@ -5,6 +5,7 @@ import 'application/board_choices_controller.dart';
 import 'application/communication_board_controller.dart';
 import 'application/display_preferences_controller.dart';
 import 'domain/communication_models.dart';
+import 'l10n/app_localizations.dart';
 import 'presentation/care_bridge_theme.dart';
 import 'presentation/communication_board_screen.dart';
 import 'services/backup_files.dart';
@@ -113,6 +114,8 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
     builder: (context, _) => MaterialApp(
       title: 'CareBridge',
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: buildCareBridgeTheme(
         highContrast: _displayPreferences.highContrast,
       ),

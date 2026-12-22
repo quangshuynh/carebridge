@@ -73,6 +73,9 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
+  # Generates lib/l10n from its .arb files, following l10n.yaml.
+  generate: true
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

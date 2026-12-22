@@ -4,44 +4,38 @@ import '../application/board_backup_controller.dart';
 import '../domain/board_backup.dart';
 import '../domain/board_choices.dart';
 import '../domain/display_preferences.dart';
+import '../l10n/app_localizations.dart';
 import 'care_bridge_theme.dart';
+import 'messages.dart';
 
 /// The words shown for each backup outcome. Every failure says that nothing
 /// changed, because nothing does.
 String backupOutcomeMessage(
+  AppLocalizations messages,
   BackupOutcome outcome,
   BoardBackupProblem? problem,
 ) {
   switch (outcome) {
     case BackupOutcome.exported:
-      return 'Backup saved. Your settings are unchanged.';
+      return messages.backupExported;
     case BackupOutcome.exportCancelled:
-      return 'Export cancelled. No file was saved.';
+      return messages.backupExportCancelled;
     case BackupOutcome.exportFailed:
-      return 'The backup could not be saved there. Try another place. '
-          'Your settings are unchanged.';
+      return messages.backupExportFailed;
     case BackupOutcome.imported:
-      return 'Backup imported. Your settings and choices were replaced.';
+      return messages.backupImported;
     case BackupOutcome.importCancelled:
-      return 'Import cancelled. Nothing was changed.';
+      return messages.backupImportCancelled;
     case BackupOutcome.importUnreadable:
-      return 'That file could not be opened. Nothing was changed.';
+      return messages.backupImportUnreadable;
     case BackupOutcome.importFailed:
-      return 'The backup could not be applied. Your previous settings are '
-          'kept.';
+      return messages.backupImportFailed;
     case BackupOutcome.importRejected:
       return switch (problem) {
-        BoardBackupProblem.tooLarge =>
-          'That file is too large to be a CareBridge backup. '
-              'Nothing was changed.',
-        BoardBackupProblem.newerVersion =>
-          'That backup is from a newer version of CareBridge. Update '
-              'CareBridge, then try again. Nothing was changed.',
-        BoardBackupProblem.invalidContent =>
-          'That backup is damaged or has settings CareBridge does not '
-              'support. Nothing was changed.',
-        BoardBackupProblem.notBackup ||
-        null => 'That file is not a CareBridge backup. Nothing was changed.',
+        BoardBackupProblem.tooLarge => messages.backupTooLarge,
+        BoardBackupProblem.newerVersion => messages.backupNewerVersion,
+        BoardBackupProblem.invalidContent => messages.backupDamaged,
+        BoardBackupProblem.notBackup || null => messages.backupNotBackup,
       };
   }
 }
@@ -87,6 +81,7 @@ class BackupSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final messages = context.messages;
     final palette = CareBridgePalette.of(context);
     final bodyStyle = TextStyle(color: palette.ink, fontSize: 18);
     return ListenableBuilder(
@@ -100,19 +95,15 @@ class BackupSettingsSection extends StatelessWidget {
             Semantics(
               container: true,
               header: true,
-              child: Text('Backup', style: textStyle),
+              child: Text(messages.backupTitle, style: textStyle),
             ),
             const SizedBox(height: 8),
-            Text(
-              'Save these settings and the choices on the board to a file '
-              'you keep, or replace them from a CareBridge backup file.',
-              style: bodyStyle,
-            ),
+            Text(messages.backupBody, style: bodyStyle),
             const SizedBox(height: 16),
             _BackupButton(
               key: const Key('backup-export'),
               icon: Icons.save_alt_rounded,
-              label: 'Export board backup',
+              label: messages.backupExport,
               textStyle: textStyle,
               onPressed: busy ? null : controller.export,
             ),
@@ -120,7 +111,7 @@ class BackupSettingsSection extends StatelessWidget {
             _BackupButton(
               key: const Key('backup-import'),
               icon: Icons.restore_page_rounded,
-              label: 'Import board backup',
+              label: messages.backupImport,
               textStyle: textStyle,
               onPressed: busy ? null : () => _import(context),
             ),
@@ -130,7 +121,11 @@ class BackupSettingsSection extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 16),
                 child: _BackupStatus(
                   outcome: outcome,
-                  message: backupOutcomeMessage(outcome, controller.problem),
+                  message: backupOutcomeMessage(
+                    messages,
+                    outcome,
+                    controller.problem,
+                  ),
                 ),
               ),
           ],
@@ -236,17 +231,19 @@ class ImportConfirmationDialog extends StatelessWidget {
   final BoardBackup current;
   final BoardBackup incoming;
 
-  static String _onOff(bool value) => value ? 'On' : 'Off';
+  static String _onOff(AppLocalizations messages, bool value) =>
+      value ? messages.stateOn : messages.stateOff;
 
-  static String _choicesSummary(BoardChoices board) {
+  static String _choicesSummary(AppLocalizations messages, BoardChoices board) {
     final shown = board.choices.where((choice) => choice.isVisible);
     final hidden = board.choices.length - shown.length;
     return '${shown.map((choice) => choice.label).join(', ')}'
-        '${hidden == 0 ? '' : ' ($hidden hidden)'}';
+        '${hidden == 0 ? '' : ' ${messages.importHidden(hidden)}'}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final messages = context.messages;
     final palette = CareBridgePalette.of(context);
     final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
     final titleStyle = TextStyle(
@@ -274,40 +271,38 @@ class ImportConfirmationDialog extends StatelessWidget {
             width: palette.isHighContrast ? 3 : 2,
           ),
         ),
-        title: Text('Replace current settings?', style: titleStyle),
+        title: Text(messages.importTitle, style: titleStyle),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'The settings on this device will be replaced by the ones in '
-              'this backup.',
-              style: bodyStyle,
-            ),
+            Text(messages.importBody, style: bodyStyle),
             const SizedBox(height: 16),
             Text(
-              'High contrast: ${_onOff(now.highContrast)} now, '
-              '${_onOff(after.highContrast)} after import.',
+              messages.importHighContrast(
+                _onOff(messages, now.highContrast),
+                _onOff(messages, after.highContrast),
+              ),
               key: const Key('import-summary-high-contrast'),
               style: bodyStyle.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),
             if (incoming.board case final board?) ...[
               Text(
-                'Choices after import: ${_choicesSummary(board)}.',
+                messages.importChoicesAfter(_choicesSummary(messages, board)),
                 key: const Key('import-summary-choices'),
                 style: bodyStyle.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               Text(
-                'They replace the choices on the board now: '
-                '${_choicesSummary(current.board!)}.',
+                messages.importChoicesNow(
+                  _choicesSummary(messages, current.board!),
+                ),
                 style: bodyStyle,
               ),
             ] else
               Text(
-                'This older backup has no choices, so the choices on the '
-                'board stay the same.',
+                messages.importNoChoices,
                 key: const Key('import-summary-choices'),
                 style: bodyStyle,
               ),
@@ -323,7 +318,7 @@ class ImportConfirmationDialog extends StatelessWidget {
                 shape: buttonShape,
               ),
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Keep current settings'),
+              child: Text(messages.importCancel),
             ),
             const SizedBox(height: 12),
             FilledButton(
@@ -336,7 +331,7 @@ class ImportConfirmationDialog extends StatelessWidget {
                 shape: buttonShape,
               ),
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Replace settings'),
+              child: Text(messages.importConfirm),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import '../../application/board_choices_controller.dart';
 import '../../domain/board_choices.dart';
 import '../../domain/choice_visual_catalog.dart';
 import '../care_bridge_theme.dart';
+import '../messages.dart';
 import '../widgets/communication_choice_card.dart';
 import 'caregiver_widgets.dart';
 import 'choices_editor_screen.dart';
@@ -80,15 +81,17 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     super.dispose();
   }
 
-  static String? _textError(BoardChoicesProblem? problem) => switch (problem) {
+  String? _textError(BoardChoicesProblem? problem) => switch (problem) {
     null => null,
-    BoardChoicesProblem.blankLabel => 'Enter the words for the button.',
-    BoardChoicesProblem.labelTooLong =>
-      'Use ${BoardLimits.maxLabelLength} characters or fewer.',
-    BoardChoicesProblem.blankPhrase => 'Enter what CareBridge should say.',
-    BoardChoicesProblem.phraseTooLong =>
-      'Use ${BoardLimits.maxPhraseLength} characters or fewer.',
-    _ => 'Use letters, numbers, and punctuation only.',
+    BoardChoicesProblem.blankLabel => context.messages.formBlankLabel,
+    BoardChoicesProblem.labelTooLong => context.messages.formTooLong(
+      BoardLimits.maxLabelLength,
+    ),
+    BoardChoicesProblem.blankPhrase => context.messages.formBlankPhrase,
+    BoardChoicesProblem.phraseTooLong => context.messages.formTooLong(
+      BoardLimits.maxPhraseLength,
+    ),
+    _ => context.messages.formInvalidText,
   };
 
   Future<void> _save() async {
@@ -99,7 +102,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     setState(() {
       _labelError = _textError(BoardText.labelProblem(label));
       _phraseError = _textError(BoardText.phraseProblem(phrase));
-      _iconError = iconId == null ? 'Choose a picture.' : null;
+      _iconError = iconId == null ? context.messages.formNoPicture : null;
       _saveError = null;
     });
     if (_labelError != null || _phraseError != null || iconId == null) return;
@@ -121,22 +124,23 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
         case BoardEditOutcome.saved:
           _isDone = true;
         case BoardEditOutcome.ignored:
-          _saveError = 'Another change is still saving. Try again.';
+          _saveError = context.messages.formStillSaving;
         case BoardEditOutcome.rejected || BoardEditOutcome.saveFailed:
-          _saveError = boardEditMessage(result);
+          _saveError = boardEditMessage(context.messages, result);
       }
     });
     if (_isDone) Navigator.of(context).pop();
   }
 
   Future<void> _confirmLeave() async {
+    final messages = context.messages;
     final discard = await confirmCaregiverAction(
       context,
       dialogKey: const Key('discard-confirmation'),
-      title: 'Leave without saving?',
-      message: 'The changes on this page will be lost.',
-      cancelLabel: 'Keep editing',
-      confirmLabel: 'Leave without saving',
+      title: messages.discardTitle,
+      message: messages.discardBody,
+      cancelLabel: messages.discardCancel,
+      confirmLabel: messages.discardConfirm,
       cancelKey: const Key('discard-cancel'),
       confirmKey: const Key('discard-confirm'),
     );
@@ -147,6 +151,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final messages = context.messages;
     final palette = CareBridgePalette.of(context);
     final title = caregiverTitleStyle(context);
     final body = caregiverBodyStyle(context);
@@ -154,18 +159,14 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     final adding = widget.editing == null;
     final missing =
         _labelError != null || _phraseError != null || _iconError != null;
-    final status =
-        _saveError ??
-        (missing
-            ? 'Some details need attention. See the messages above.'
-            : null);
+    final status = _saveError ?? (missing ? messages.formAttention : null);
     return PopScope(
       canPop: _isDone || !_hasChanges,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmLeave();
       },
       child: CaregiverScaffold(
-        title: adding ? 'New choice' : 'Change choice',
+        title: adding ? messages.formNewTitle : messages.formEditTitle,
         listKey: const Key('choice-form-list'),
         status: status == null
             ? null
@@ -192,7 +193,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: 'Words on the button',
+              labelText: messages.formLabel,
               labelStyle: body,
               errorText: _labelError,
               errorStyle: body.copyWith(fontWeight: FontWeight.w700),
@@ -212,9 +213,9 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: 'What CareBridge says',
+              labelText: messages.formPhrase,
               labelStyle: body,
-              helperText: 'Spoken exactly as written.',
+              helperText: messages.formPhraseHelp,
               helperStyle: body,
               errorText: _phraseError,
               errorStyle: body.copyWith(fontWeight: FontWeight.w700),
@@ -222,7 +223,10 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Semantics(header: true, child: Text('Picture', style: title)),
+          Semantics(
+            header: true,
+            child: Text(messages.formPicture, style: title),
+          ),
           if (_iconError != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -249,7 +253,10 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
             ],
           ),
           const SizedBox(height: 24),
-          Semantics(header: true, child: Text('Color', style: title)),
+          Semantics(
+            header: true,
+            child: Text(messages.formColor, style: title),
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -267,7 +274,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
           CaregiverButton(
             key: const Key('choice-save'),
             icon: Icons.check_rounded,
-            label: adding ? 'Add to board' : 'Save changes',
+            label: adding ? messages.formAdd : messages.formSave,
             filled: true,
             onPressed: _isSaving ? null : _save,
           ),
@@ -275,7 +282,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
           CaregiverButton(
             key: const Key('choice-cancel'),
             icon: Icons.close_rounded,
-            label: 'Cancel',
+            label: messages.cancel,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ],
@@ -314,7 +321,7 @@ class _Preview extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              'Choose a picture below',
+              context.messages.formPreviewEmpty,
               textAlign: TextAlign.center,
               style: caregiverBodyStyle(context),
             ),
@@ -361,7 +368,7 @@ class _IconOptionButton extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       selected: selected,
-      label: option.name,
+      label: option.nameIn(context.menuLanguage),
       onTap: onSelect,
       excludeSemantics: true,
       child: Material(
@@ -411,7 +418,7 @@ class _ColorOptionButton extends StatelessWidget {
       button: true,
       inMutuallyExclusiveGroup: true,
       selected: selected,
-      label: option.name,
+      label: option.nameIn(context.menuLanguage),
       onTap: onSelect,
       excludeSemantics: true,
       child: Material(
@@ -456,7 +463,7 @@ class _ColorOptionButton extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    option.name,
+                    option.nameIn(context.menuLanguage),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: palette.ink,

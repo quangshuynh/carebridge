@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../domain/communication_models.dart';
+import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
+import '../messages.dart';
 import 'fitted_text.dart';
 
 /// Persistent answer to "what did I just communicate?": the selected
@@ -23,18 +25,17 @@ class CommunicationConfirmation extends StatelessWidget {
   /// panel beside it.
   final Axis direction;
 
-  static const idlePhrase = 'Choose what you want to say';
-
   @override
   Widget build(BuildContext context) {
     final selected = choice;
-    final phrase = selected?.spokenPhrase ?? idlePhrase;
+    final messages = boardMessages(BoardLanguage.english);
+    final phrase = selected?.spokenPhrase ?? messages.boardIdle;
     final isHorizontal = direction == Axis.horizontal;
     final palette = CareBridgePalette.of(context);
     return Semantics(
       container: true,
       liveRegion: selected != null,
-      label: selected == null ? phrase : 'Selected. $phrase',
+      label: selected == null ? phrase : messages.boardSelected(phrase),
       excludeSemantics: true,
       child: AnimatedContainer(
         key: const Key('confirmation-banner'),

@@ -8,6 +8,7 @@ import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
 import 'choices/caregiver_widgets.dart';
 import 'choices/choices_editor_screen.dart';
+import 'messages.dart';
 
 /// Caregiver-facing display settings, reached from the board by a
 /// deliberate hold. Changes apply at once and are kept on the device.
@@ -28,6 +29,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final messages = context.messages;
     final palette = CareBridgePalette.of(context);
     final systemHighContrast = MediaQuery.highContrastOf(context);
     final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
@@ -45,7 +47,7 @@ class SettingsScreen extends StatelessWidget {
           toolbarHeight: 72,
           backgroundColor: palette.background,
           foregroundColor: palette.ink,
-          title: Text('Settings', style: textStyle),
+          title: Text(messages.settingsTitle, style: textStyle),
         ),
         body: SafeArea(
           child: Center(
@@ -66,8 +68,7 @@ class SettingsScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Text(
-                        'High contrast is also on while the device asks for '
-                        'more contrast.',
+                        messages.systemHighContrastNote,
                         key: const Key('system-high-contrast-note'),
                         style: TextStyle(color: palette.ink, fontSize: 18),
                       ),
@@ -83,26 +84,25 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.arrow_back_rounded, size: 32),
-                    label: const Text('Back to board'),
+                    label: Text(messages.backToBoard),
                   ),
                   if (choices case final choices?) ...[
                     const SizedBox(height: 48),
                     Semantics(
                       container: true,
                       header: true,
-                      child: Text('Choices', style: textStyle),
+                      child: Text(messages.choicesTitle, style: textStyle),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Add choices, change their words, pictures, and order, '
-                      'or hide them from the board.',
+                      messages.settingsChoicesBody,
                       style: TextStyle(color: palette.ink, fontSize: 18),
                     ),
                     const SizedBox(height: 16),
                     CaregiverButton(
                       key: const Key('settings-edit-choices'),
                       icon: Icons.grid_view_rounded,
-                      label: 'Edit choices',
+                      label: messages.editChoices,
                       onPressed: () {
                         choices.clearResult();
                         Navigator.of(context).push(
@@ -162,12 +162,12 @@ class _HighContrastSwitch extends StatelessWidget {
         minTileHeight: 88,
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         secondary: Icon(Icons.contrast_rounded, color: palette.ink, size: 40),
-        title: Text('High contrast', style: textStyle),
+        title: Text(context.messages.highContrast, style: textStyle),
         // A word as well as the switch position, so the state never depends
         // on color. Screen readers already announce the switch state.
         subtitle: ExcludeSemantics(
           child: Text(
-            value ? 'On' : 'Off',
+            value ? context.messages.stateOn : context.messages.stateOff,
             key: const Key('high-contrast-state'),
             style: TextStyle(
               color: palette.ink,
