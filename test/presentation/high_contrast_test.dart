@@ -550,7 +550,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const Key('high-contrast-switch')));
       await tester.pump();
-      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.ensureVisible(find.byKey(const Key('settings-done')));
       await tester.pumpAndSettle();
       await returnToBoard(tester);
       expect(paletteOnBoard(tester).isHighContrast, isTrue);

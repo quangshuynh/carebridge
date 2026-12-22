@@ -14,10 +14,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
+import '../support/editor_harness.dart';
 import '../support/fake_backup_files.dart';
 import '../support/fake_preferences_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/sdk_fonts.dart';
+import '../support/settings_harness.dart';
 
 const _export = Key('backup-export');
 const _import = Key('backup-import');
@@ -33,17 +35,14 @@ Uint8List _backupOf({required bool highContrast}) => BackupFormat.encode(
 );
 
 /// Scrolls settings until [key] is built and fully visible.
-Future<void> _scrollTo(WidgetTester tester, Key key) async {
-  await tester.scrollUntilVisible(
-    find.byKey(key),
-    100,
-    scrollable: find.descendant(
-      of: find.byType(ListView),
-      matching: find.byType(Scrollable),
-    ),
-  );
-  await tester.ensureVisible(find.byKey(key));
-  await tester.pumpAndSettle();
+Future<void> _scrollTo(WidgetTester tester, Key key) =>
+    reveal(tester, settingsList, find.byKey(key));
+
+/// Scrolls to the high contrast switch and reads its state in words.
+Future<String> _highContrastState(WidgetTester tester) async {
+  const state = Key('high-contrast-state');
+  await _scrollTo(tester, state);
+  return tester.widget<Text>(find.byKey(state)).data!;
 }
 
 Future<void> _tapInSettings(WidgetTester tester, Key key) async {
@@ -102,6 +101,7 @@ void main() {
       expect(choiceFinder(choice.id), findsOneWidget);
     }
     await holdSettingsButton(tester);
+    await _scrollTo(tester, _import);
     expect(find.byKey(_export), findsOneWidget);
     expect(find.byKey(_import), findsOneWidget);
   });
@@ -187,9 +187,9 @@ void main() {
         store.saved,
         const Preferences(display: DisplayPreferences(highContrast: true)),
       );
-      expect(find.text('On'), findsOneWidget, reason: 'switch state in words');
+      expect(await _highContrastState(tester), 'On');
 
-      await tester.ensureVisible(find.byKey(const Key('settings-done')));
+      await _scrollTo(tester, const Key('settings-done'));
       await returnToBoard(tester);
       expect(paletteOnBoard(tester).isHighContrast, isTrue);
       for (final choice in ReadyMadeBoards.originalChoices()) {
@@ -210,7 +210,7 @@ void main() {
 
       expect(_status(tester), 'Import cancelled. Nothing was changed.');
       expect(store.saveCount, 0);
-      expect(find.text('Off'), findsOneWidget);
+      expect(await _highContrastState(tester), 'Off');
     });
 
     testWidgets('dismissing the confirmation changes nothing', (tester) async {
@@ -270,7 +270,7 @@ void main() {
         expect(find.byKey(_dialog), findsNothing);
         expect(_status(tester), message);
         expect(store.saveCount, 0);
-        expect(find.text('Off'), findsOneWidget);
+        expect(await _highContrastState(tester), 'Off');
       });
     });
 
@@ -301,8 +301,8 @@ void main() {
         store.saved,
         const Preferences(display: DisplayPreferences(highContrast: false)),
       );
-      expect(find.text('Off'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('settings-done')));
+      expect(await _highContrastState(tester), 'Off');
+      await _scrollTo(tester, const Key('settings-done'));
       await returnToBoard(tester);
       expect(paletteOnBoard(tester).isHighContrast, isFalse);
     });
@@ -314,9 +314,10 @@ void main() {
     await openSettings(tester);
     await _tapInSettings(tester, _export);
     expect(find.byKey(const Key('backup-status')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('settings-done')));
+    await _scrollTo(tester, const Key('settings-done'));
     await returnToBoard(tester);
     await holdSettingsButton(tester);
+    await _scrollTo(tester, _import);
     expect(find.byKey(const Key('backup-status')), findsNothing);
   });
 

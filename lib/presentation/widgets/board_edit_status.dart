@@ -52,7 +52,13 @@ Widget? boardEditStatus(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CaregiverStatus(key: key, message: message, isProblem: !result.isSaved),
+      Flexible(
+        child: CaregiverStatus(
+          key: key,
+          message: message,
+          isProblem: !result.isSaved,
+        ),
+      ),
       if (library.canUndo || library.canRedo) ...[
         const SizedBox(height: 12),
         Wrap(

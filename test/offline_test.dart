@@ -8,11 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/board_harness.dart';
+import 'support/editor_harness.dart';
 import 'support/fake_backup_files.dart';
 import 'support/fake_board_library_store.dart';
 import 'support/fake_preferences_store.dart';
 import 'support/fake_speech_service.dart';
 import 'support/sdk_fonts.dart';
+import 'support/settings_harness.dart';
 
 /// Fails any attempt to open an HTTP connection, and counts it.
 class _NoNetwork extends HttpOverrides {
@@ -71,21 +73,6 @@ void main() {
     HttpOverrides.global = network;
     addTearDown(() => HttpOverrides.global = previous);
 
-    Future<void> tapInSettings(Key key) async {
-      await tester.scrollUntilVisible(
-        find.byKey(key),
-        100,
-        scrollable: find.descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      await tester.ensureVisible(find.byKey(key));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(key));
-      await tester.pumpAndSettle();
-    }
-
     final files = FakeBackupFiles();
     await pumpCareBridge(
       tester,
@@ -95,7 +82,7 @@ void main() {
     await holdSettingsButton(tester);
     await tester.tap(find.byKey(const Key('high-contrast-switch')));
     await tester.pump();
-    await tapInSettings(const Key('backup-export'));
+    await tapIn(tester, settingsList, const Key('backup-export'));
 
     // A second device, starting from the defaults.
     await tester.pumpWidget(const SizedBox());
@@ -110,10 +97,10 @@ void main() {
     );
     expect(paletteOnBoard(tester).isHighContrast, isFalse);
     await holdSettingsButton(tester);
-    await tapInSettings(const Key('backup-import'));
+    await tapIn(tester, settingsList, const Key('backup-import'));
     await tester.tap(find.byKey(const Key('import-confirm')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('settings-done')));
+    await reveal(tester, settingsList, find.byKey(const Key('settings-done')));
     await returnToBoard(tester);
     await tester.tap(choiceFinder('drink'));
     await tester.pump();

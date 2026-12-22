@@ -4,6 +4,7 @@ import '../../domain/preferences/preferences.dart';
 import '../care_bridge_theme.dart';
 import '../caregiver_route.dart';
 import '../messages.dart';
+import 'fitted_text.dart';
 import 'focus_ring.dart';
 
 /// Heading-sized text for caregiver screens, larger on tablets.
@@ -18,6 +19,30 @@ TextStyle caregiverTitleStyle(BuildContext context) {
 
 TextStyle caregiverBodyStyle(BuildContext context) =>
     TextStyle(color: CareBridgePalette.of(context).ink, fontSize: 18);
+
+/// Text that gets smaller where a word would be split or cut off, as large
+/// text would be on a narrow screen.
+class _WholeWords extends StatelessWidget {
+  const _WholeWords(
+    this.text, {
+    this.style = const TextStyle(),
+    this.maxLines = 100,
+  });
+  final String text;
+
+  /// Added to the style around it.
+  final TextStyle style;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) => FittedText(
+    text,
+    style: style,
+    maxLines: maxLines,
+    minFontSize: 18,
+    textAlign: TextAlign.start,
+  );
+}
 
 /// The border around caregiver controls.
 BorderSide caregiverBorder(CareBridgePalette palette) =>
@@ -59,7 +84,7 @@ class CaregiverButton extends StatelessWidget {
               ),
               onPressed: onPressed,
               icon: Icon(icon, size: 32),
-              label: Text(label),
+              label: _WholeWords(label),
             )
           : OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -74,7 +99,7 @@ class CaregiverButton extends StatelessWidget {
               ),
               onPressed: onPressed,
               icon: Icon(icon, size: 36),
-              label: Text(label),
+              label: _WholeWords(label),
             ),
     );
   }
@@ -156,9 +181,9 @@ class CaregiverLink extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: caregiverTitleStyle(context)),
+                  _WholeWords(title, style: caregiverTitleStyle(context)),
                   if (value case final value?)
-                    Text(value, style: caregiverBodyStyle(context)),
+                    _WholeWords(value, style: caregiverBodyStyle(context)),
                 ],
               ),
             ),
@@ -231,6 +256,12 @@ class CaregiverSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
+    final picture = Icon(icon, color: palette.ink, size: 40);
+    final words = _WholeWords(title, style: caregiverTitleStyle(context));
+    // Large text needs all the width a narrow screen has.
+    final isPictureAbove =
+        MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(18) * 12;
     return FocusRing(
       child: Material(
         color: palette.surface,
@@ -253,8 +284,15 @@ class CaregiverSwitch extends StatelessWidget {
             horizontal: 20,
             vertical: 8,
           ),
-          secondary: Icon(icon, color: palette.ink, size: 40),
-          title: Text(title, style: caregiverTitleStyle(context)),
+          // Puts the switch at the top, beside the picture.
+          isThreeLine: isPictureAbove,
+          secondary: isPictureAbove ? null : picture,
+          title: isPictureAbove
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [picture, words],
+                )
+              : words,
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -272,7 +310,7 @@ class CaregiverSwitch extends StatelessWidget {
                 ),
               ),
               if (help case final help?)
-                Text(help, style: caregiverBodyStyle(context)),
+                _WholeWords(help, style: caregiverBodyStyle(context)),
             ],
           ),
           thumbIcon: WidgetStateProperty.resolveWith(
@@ -466,7 +504,7 @@ class CaregiverStatus extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: _WholeWords(
                 message,
                 style: TextStyle(
                   color: palette.ink,
@@ -508,6 +546,11 @@ Future<bool> confirmCaregiverAction(
         child: AlertDialog(
           key: dialogKey,
           scrollable: true,
+          // Large text needs the width of a narrow screen for whole words.
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 40,
+            vertical: 24,
+          ),
           backgroundColor: palette.surface,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
@@ -536,7 +579,7 @@ Future<bool> confirmCaregiverAction(
                   shape: shape,
                 ),
                 onPressed: () => Navigator.of(context).pop(false),
-                child: Text(cancelLabel),
+                child: Text(cancelLabel, textAlign: TextAlign.center),
               ),
               const SizedBox(height: 12),
               FilledButton(
@@ -549,7 +592,7 @@ Future<bool> confirmCaregiverAction(
                   shape: shape,
                 ),
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(confirmLabel),
+                child: Text(confirmLabel, textAlign: TextAlign.center),
               ),
             ],
           ),
@@ -563,7 +606,8 @@ Future<bool> confirmCaregiverAction(
 /// A caregiver screen: clamped text scaling, a large title, a centered,
 /// width-limited list that scrolls, and an optional [status] fixed below
 /// it. The status is always on screen, so it is seen and announced however
-/// far the list is scrolled, and it appearing never moves the list.
+/// far the list is scrolled, and it appearing never moves the list. It takes
+/// at most half the screen.
 class CaregiverScaffold extends StatelessWidget {
   const CaregiverScaffold({
     required this.title,
@@ -595,7 +639,11 @@ class CaregiverScaffold extends StatelessWidget {
             toolbarHeight: 72,
             backgroundColor: palette.background,
             foregroundColor: palette.ink,
-            title: Text(title, style: caregiverTitleStyle(context)),
+            title: _WholeWords(
+              title,
+              style: caregiverTitleStyle(context),
+              maxLines: 1,
+            ),
             actions: [?action],
             actionsPadding: const EdgeInsets.only(right: 12),
           ),
@@ -627,7 +675,10 @@ class CaregiverScaffold extends StatelessWidget {
                 child: Center(
                   heightFactor: 1,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
+                    constraints: BoxConstraints(
+                      maxWidth: 720,
+                      maxHeight: MediaQuery.sizeOf(context).height / 2,
+                    ),
                     child: Padding(
                       padding: EdgeInsets.all(isTablet ? 24 : 16),
                       child: status,

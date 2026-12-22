@@ -18,6 +18,7 @@ import '../support/editor_harness.dart';
 import '../support/fake_board_library_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/sdk_fonts.dart';
+import '../support/settings_harness.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -220,6 +221,49 @@ void main() {
     await tester.tap(find.byKey(const Key('edit-redo')));
     await tester.pumpAndSettle();
     expect(store.saved!.active.byId('food')!.isVisible, isFalse);
+  });
+
+  testWidgets('large text on a small phone keeps its words whole, and a '
+      'status leaves half the screen to the page', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const sentence = 'Everything that was changed is saved on this device. ';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildCareBridgeTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CaregiverScaffold(
+          title: 'Communication preferences',
+          status: const CaregiverStatus(
+            message: '$sentence$sentence$sentence',
+            isProblem: false,
+          ),
+          children: [
+            CaregiverButton(
+              icon: Icons.add_rounded,
+              label: 'Add a photograph',
+              onPressed: () {},
+            ),
+            CaregiverSwitch(
+              name: 'favorites',
+              icon: Icons.star_rounded,
+              title: 'Communication favorites',
+              value: true,
+              onChanged: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
+    expectWholeWords(tester);
+    expect(
+      tester.getSize(find.byType(CaregiverStatus)).height,
+      lessThanOrEqualTo(568 / 2),
+    );
   });
 
   testWidgets('a switch says its state in words and to a screen '
