@@ -66,7 +66,7 @@ void main() {
 
     await boardsArrive(tester);
     await wait(tester, const Duration(milliseconds: 50));
-    await tester.tap(choiceFinder('swim'));
+    await tester.tap(choiceFinder('swim'), warnIfMissed: false);
     await tester.pump();
     expect(speech.requests, hasLength(1));
     await wait(tester, const Duration(milliseconds: 400));
