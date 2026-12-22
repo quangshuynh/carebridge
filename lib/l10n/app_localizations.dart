@@ -757,6 +757,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens more choices.'**
   String get boardOpensMore;
+
+  /// Goes to the page before. In the board's language, like all of these.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get boardBack;
+
+  /// The name of the board's first page.
+  ///
+  /// In en, this message translates to:
+  /// **'Main page'**
+  String get boardMainPage;
+
+  /// No description provided for @boardFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get boardFavorites;
+
+  /// No description provided for @boardRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get boardRecent;
+
+  /// Takes back what was chosen, so that nothing is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get boardClear;
+
+  /// Turns to the choices before these.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get boardPrevious;
+
+  /// Turns to more choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get boardNext;
+
+  /// Read by a screen reader when a page has more choices than fit at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {count}'**
+  String boardPart(int number, int count);
+
+  /// Stops the voice saying a phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop speaking'**
+  String get boardStop;
+
+  /// On a page without any choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get boardNothingHere;
+
+  /// No description provided for @boardNoFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get boardNoFavorites;
+
+  /// No description provided for @boardNoRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing chosen yet'**
+  String get boardNoRecent;
 }
 
 class _AppLocalizationsDelegate

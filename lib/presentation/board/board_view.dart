@@ -1,0 +1,203 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../application/board_controller.dart';
+import '../../domain/board/board.dart';
+import '../../domain/board/board_choice.dart';
+import '../../domain/board/board_page.dart';
+import '../../l10n/app_localizations.dart';
+import '../messages.dart';
+import '../preferences_scope.dart';
+import '../widgets/communication_choice_card.dart';
+import '../widgets/communication_confirmation.dart';
+import 'board_buttons.dart';
+import 'board_plan.dart';
+import 'choice_grid.dart';
+
+/// The board: what was chosen, the choices on the open page, the quick
+/// answers, and its buttons.
+class BoardView extends StatelessWidget {
+  const BoardView({required this.controller, required this.corner, super.key});
+  final BoardController controller;
+
+  /// Sits away from the choices: the button that opens settings.
+  final Widget corner;
+
+  void _onEscape() =>
+      controller.isSpeaking ? controller.stopSpeech() : controller.goBack();
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+    final showsMessage = PreferencesScope.of(context).display.showsMessage;
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _onEscape},
+      // Hears keys before anything on the board has been moved to.
+      child: Focus(
+        autofocus: true,
+        skipTraversal: true,
+        includeSemantics: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Padding(
+              padding: EdgeInsets.all(isTablet ? 24 : 16),
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => LayoutBuilder(
+                  builder: (context, constraints) => _BoardLayout(
+                    controller: controller,
+                    corner: corner,
+                    area: constraints.biggest,
+                    spacing: isTablet ? 20 : 12,
+                    showsMessage: showsMessage,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BoardLayout extends StatelessWidget {
+  const _BoardLayout({
+    required this.controller,
+    required this.corner,
+    required this.area,
+    required this.spacing,
+    required this.showsMessage,
+  });
+  final BoardController controller;
+  final Widget corner;
+  final Size area;
+  final double spacing;
+  final bool showsMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final board = controller.board;
+    final languages = board.languages.shown;
+    final selectedId = controller.message?.choice.id;
+    final BoardPlan(:frame, :buttons, :pageLayout) = BoardPlan.of(
+      board,
+      area: area,
+      spacing: spacing,
+      showsMessage: showsMessage,
+    );
+    final slots = controller.slots;
+    final places = pageLayout?.places ?? math.max(1, slots.length);
+    final turns = math.max(1, (slots.length / places).ceil());
+    final turn = math.min(controller.turnedTo, turns - 1);
+    final quickAnswers = board.slotsIn(BoardPlace.quickAnswers);
+
+    final parts = Stack(
+      children: [
+        Positioned.fromRect(
+          rect: frame.message,
+          child: showsMessage
+              ? CommunicationConfirmation(
+                  message: controller.message,
+                  language: languages.first,
+                  direction:
+                      frame.message.height < 110 ||
+                          frame.message.width > frame.message.height * 2
+                      ? Axis.horizontal
+                      : Axis.vertical,
+                  onStop: controller.isSpeaking ? controller.stopSpeech : null,
+                )
+              : HiddenConfirmation(
+                  message: controller.message,
+                  language: languages.first,
+                  onStop: controller.isSpeaking ? controller.stopSpeech : null,
+                ),
+        ),
+        Positioned.fromRect(
+          rect: frame.corner,
+          child: _Order(4, child: corner),
+        ),
+        Positioned.fromRect(
+          rect: frame.grid,
+          child: _Order(
+            1,
+            child: ChoiceGrid(
+              page: (controller.page, turn),
+              slots: slots.skip(turn * places).take(places).toList(),
+              languages: languages,
+              selectedId: selectedId,
+              spacing: spacing,
+              onActivate: controller.activate,
+              whenEmpty: (
+                languages.first,
+                _whenEmpty(boardMessages(languages.first)),
+              ),
+              layout: pageLayout,
+            ),
+          ),
+        ),
+        for (final (i, choice as BoardChoice) in quickAnswers.indexed)
+          Positioned.fromRect(
+            key: ValueKey(choice.id),
+            rect: frame.quickAnswers[i],
+            child: _Order(
+              2,
+              child: CommunicationChoiceCard(
+                choice: choice,
+                languages: languages,
+                isSelected: choice.id == selectedId,
+                onActivate: () => controller.activate(choice),
+              ),
+            ),
+          ),
+        for (final (i, button) in buttons.indexed)
+          Positioned.fromRect(
+            key: ValueKey(button),
+            rect: frame.buttons[i],
+            child: _Order(
+              3,
+              child: BoardButtonView(
+                button: button,
+                controller: controller,
+                turn: turn,
+                turns: turns,
+              ),
+            ),
+          ),
+      ],
+    );
+    final content = FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: parts,
+    );
+    if (frame.size.height <= area.height + 0.5) return content;
+    return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
+      child: SizedBox.fromSize(size: frame.size, child: content),
+    );
+  }
+
+  String _whenEmpty(AppLocalizations messages) =>
+      switch (controller.page.kind) {
+        BoardPageKind.favorites => messages.boardNoFavorites,
+        BoardPageKind.recent => messages.boardNoRecent,
+        _ => messages.boardNothingHere,
+      };
+}
+
+/// Where a keyboard or switch comes to a part of the board: the choices
+/// first, wherever they are on the screen.
+class _Order extends StatelessWidget {
+  const _Order(this.order, {required this.child});
+  final double order;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalOrder(
+    order: NumericFocusOrder(order),
+    child: FocusTraversalGroup(child: child),
+  );
+}

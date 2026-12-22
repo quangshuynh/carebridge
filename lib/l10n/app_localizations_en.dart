@@ -424,4 +424,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boardOpensMore => 'Opens more choices.';
+
+  @override
+  String get boardBack => 'Back';
+
+  @override
+  String get boardMainPage => 'Main page';
+
+  @override
+  String get boardFavorites => 'Favorites';
+
+  @override
+  String get boardRecent => 'Recent';
+
+  @override
+  String get boardClear => 'Clear';
+
+  @override
+  String get boardPrevious => 'Previous';
+
+  @override
+  String get boardNext => 'Next';
+
+  @override
+  String boardPart(int number, int count) {
+    return 'Page $number of $count';
+  }
+
+  @override
+  String get boardStop => 'Stop speaking';
+
+  @override
+  String get boardNothingHere => 'Nothing here yet';
+
+  @override
+  String get boardNoFavorites => 'No favorites yet';
+
+  @override
+  String get boardNoRecent => 'Nothing chosen yet';
 }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show AttributedString;
 
 import '../../application/board_controller.dart';
 import '../../domain/board/board_language.dart';
@@ -20,6 +21,7 @@ class CommunicationConfirmation extends StatelessWidget {
     required this.message,
     required this.language,
     required this.direction,
+    this.onStop,
     super.key,
   });
   final BoardMessage? message;
@@ -31,96 +33,180 @@ class CommunicationConfirmation extends StatelessWidget {
   /// panel beside it.
   final Axis direction;
 
+  /// Stops the phrase being said. Null while nothing is.
+  final VoidCallback? onStop;
+
   @override
   Widget build(BuildContext context) {
     final message = this.message;
     final isIdle = message == null;
-    final phrases = isIdle
-        ? [(language, boardMessages(language).boardIdle)]
-        : wordsIn(message.choice, message.shownIn, phraseOf);
+    final phrases = _phrases(message, language);
     final isHorizontal = direction == Axis.horizontal;
     final palette = CareBridgePalette.of(context);
     final wordScale = PreferencesScope.of(context).display.wordSize.scale;
     return Semantics(
       container: true,
+      explicitChildNodes: true,
       liveRegion: !isIdle,
-      attributedLabel: isIdle
-          ? spokenText(phrases)
-          : spokenText([
-              (
-                phrases.first.$1,
-                boardMessages(phrases.first.$1).boardSelected(phrases.first.$2),
-              ),
-              ...phrases.skip(1),
-            ]),
-      excludeSemantics: true,
-      child: AnimatedContainer(
-        key: const Key('confirmation-banner'),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 150),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isIdle ? palette.surface : palette.selectedSurface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: palette.confirmationBorder,
-            width: palette.confirmationBorderWidth,
+      attributedLabel: _announcement(message, phrases),
+      // While a phrase is said, a touch anywhere on it stops it.
+      child: GestureDetector(
+        onTap: onStop,
+        excludeFromSemantics: true,
+        child: AnimatedContainer(
+          key: const Key('confirmation-banner'),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isIdle ? palette.surface : palette.selectedSurface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: palette.confirmationBorder,
+              width: palette.confirmationBorderWidth,
+            ),
           ),
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final visualSize = isHorizontal
-                ? math.min(constraints.maxHeight, 96.0)
-                : math.min(constraints.maxWidth * 0.6, 120.0);
-            // The phrase grows with the space given to it, so tablets show
-            // it as prominently as the choice labels.
-            final phraseSize =
-                wordScale *
-                (isHorizontal
-                    ? (constraints.maxHeight * 0.4).clamp(22.0, 40.0)
-                    : (constraints.maxWidth * 0.14).clamp(22.0, 34.0));
-            final text = BilingualText(
-              phrases,
-              key: const Key('confirmation-phrase'),
-              maxLines: isHorizontal ? 3 : 5,
-              minFontSize: 16,
-              textAlign: isHorizontal ? TextAlign.start : TextAlign.center,
-              style: TextStyle(
-                color: isIdle ? palette.ink : palette.onSelectedSurface,
-                fontSize: isIdle ? phraseSize * 0.85 : phraseSize,
-                fontWeight: isIdle ? FontWeight.w600 : FontWeight.w800,
-                height: 1.15,
-              ),
-            );
-            final visual = _MessagePicture(message: message, size: visualSize);
-            return isHorizontal
-                ? Row(
-                    children: [
-                      visual,
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: text,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final visualSize = isHorizontal
+                  ? math.min(constraints.maxHeight, 96.0)
+                  : [
+                      constraints.maxWidth * 0.6,
+                      constraints.maxHeight * 0.5,
+                      120.0,
+                    ].reduce(math.min);
+              // The phrase grows with the space given to it, so tablets show
+              // it as prominently as the choice labels.
+              final phraseSize =
+                  wordScale *
+                  (isHorizontal
+                      ? (constraints.maxHeight * 0.4).clamp(22.0, 40.0)
+                      : (constraints.maxWidth * 0.14).clamp(22.0, 34.0));
+              final text = ExcludeSemantics(
+                child: BilingualText(
+                  phrases,
+                  key: const Key('confirmation-phrase'),
+                  maxLines: isHorizontal ? 3 : 5,
+                  minFontSize: 16,
+                  textAlign: isHorizontal ? TextAlign.start : TextAlign.center,
+                  style: TextStyle(
+                    color: isIdle ? palette.ink : palette.onSelectedSurface,
+                    fontSize: isIdle ? phraseSize * 0.85 : phraseSize,
+                    fontWeight: isIdle ? FontWeight.w600 : FontWeight.w800,
+                    height: 1.15,
+                  ),
+                ),
+              );
+              final visual = Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ExcludeSemantics(
+                    child: _MessagePicture(message: message, size: visualSize),
+                  ),
+                  if (onStop case final onStop?)
+                    Positioned.fill(
+                      child: _StopMark(
+                        onStop: onStop,
+                        language: phrases.first.$1,
+                        size: (visualSize * 0.46).clamp(30.0, 48.0),
+                      ),
+                    ),
+                ],
+              );
+              return isHorizontal
+                  ? Row(
+                      children: [
+                        visual,
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: text,
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      visual,
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: Align(alignment: Alignment.center, child: text),
-                      ),
-                    ],
-                  );
-          },
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        visual,
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: text,
+                          ),
+                        ),
+                      ],
+                    );
+            },
+          ),
         ),
       ),
     );
   }
+}
+
+/// Takes the place of the message when the caregiver turned it off. Screen
+/// readers still say what was chosen, and speech can still be stopped.
+class HiddenConfirmation extends StatelessWidget {
+  const HiddenConfirmation({
+    required this.message,
+    required this.language,
+    this.onStop,
+    super.key,
+  });
+  final BoardMessage? message;
+  final BoardLanguage language;
+  final VoidCallback? onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final phrases = _phrases(message, language);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      liveRegion: message != null,
+      attributedLabel: _announcement(message, phrases),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: switch (onStop) {
+          null => null,
+          final onStop => GestureDetector(
+            onTap: onStop,
+            excludeFromSemantics: true,
+            child: SizedBox.square(
+              dimension: 56,
+              child: _StopMark(
+                onStop: onStop,
+                language: phrases.first.$1,
+                size: 56,
+              ),
+            ),
+          ),
+        },
+      ),
+    );
+  }
+}
+
+List<(BoardLanguage, String)> _phrases(
+  BoardMessage? message,
+  BoardLanguage language,
+) => message == null
+    ? [(language, boardMessages(language).boardIdle)]
+    : wordsIn(message.choice, message.shownIn, phraseOf);
+
+AttributedString _announcement(
+  BoardMessage? message,
+  List<(BoardLanguage, String)> phrases,
+) {
+  if (message == null) return spokenText(phrases);
+  final (language, phrase) = phrases.first;
+  return spokenText([
+    (language, boardMessages(language).boardSelected(phrase)),
+    ...phrases.skip(1),
+  ]);
 }
 
 class _MessagePicture extends StatelessWidget {
@@ -158,6 +244,54 @@ class _MessagePicture extends StatelessWidget {
         Icons.touch_app_rounded,
         color: palette.outline,
         size: size * 0.66,
+      ),
+    );
+  }
+}
+
+/// Shows that a phrase is being said, and stops it. It is laid over the
+/// corner of the picture, so nothing moves when speech begins or ends.
+class _StopMark extends StatelessWidget {
+  const _StopMark({
+    required this.onStop,
+    required this.language,
+    required this.size,
+  });
+  final VoidCallback onStop;
+  final BoardLanguage language;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      attributedLabel: spokenText([
+        (language, boardMessages(language).boardStop),
+      ]),
+      onTap: onStop,
+      excludeSemantics: true,
+      child: Align(
+        alignment: Alignment.bottomRight,
+        child: FractionalTranslation(
+          translation: const Offset(0.12, 0.12),
+          child: Container(
+            key: const Key('stop-speaking'),
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: palette.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: palette.outline, width: 3),
+            ),
+            child: Icon(
+              Icons.stop_rounded,
+              color: palette.outline,
+              size: size * 0.7,
+            ),
+          ),
+        ),
       ),
     );
   }

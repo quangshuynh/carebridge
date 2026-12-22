@@ -422,4 +422,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get boardOpensMore => 'Mở thêm lựa chọn.';
+
+  @override
+  String get boardBack => 'Trở lại';
+
+  @override
+  String get boardMainPage => 'Trang chính';
+
+  @override
+  String get boardFavorites => 'Yêu thích';
+
+  @override
+  String get boardRecent => 'Gần đây';
+
+  @override
+  String get boardClear => 'Bỏ chọn';
+
+  @override
+  String get boardPrevious => 'Trước';
+
+  @override
+  String get boardNext => 'Tiếp';
+
+  @override
+  String boardPart(int number, int count) {
+    return 'Trang $number trên $count';
+  }
+
+  @override
+  String get boardStop => 'Ngừng nói';
+
+  @override
+  String get boardNothingHere => 'Chưa có gì ở đây';
+
+  @override
+  String get boardNoFavorites => 'Chưa có lựa chọn yêu thích';
+
+  @override
+  String get boardNoRecent => 'Chưa chọn gì';
 }

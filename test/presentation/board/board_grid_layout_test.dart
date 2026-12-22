@@ -1,4 +1,4 @@
-import 'package:carebridge/presentation/board_grid_layout.dart';
+import 'package:carebridge/presentation/board/board_grid_layout.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -301,5 +301,49 @@
   "boardOpensMore": "Opens more choices.",
   "@boardOpensMore": {
     "description": "Read by a screen reader after the label of a folder. In the board's language."
-  }
+  },
+  "boardBack": "Back",
+  "@boardBack": {
+    "description": "Goes to the page before. In the board's language, like all of these."
+  },
+  "boardMainPage": "Main page",
+  "@boardMainPage": {
+    "description": "The name of the board's first page."
+  },
+  "boardFavorites": "Favorites",
+  "boardRecent": "Recent",
+  "boardClear": "Clear",
+  "@boardClear": {
+    "description": "Takes back what was chosen, so that nothing is chosen."
+  },
+  "boardPrevious": "Previous",
+  "@boardPrevious": {
+    "description": "Turns to the choices before these."
+  },
+  "boardNext": "Next",
+  "@boardNext": {
+    "description": "Turns to more choices."
+  },
+  "boardPart": "Page {number} of {count}",
+  "@boardPart": {
+    "description": "Read by a screen reader when a page has more choices than fit at once.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardStop": "Stop speaking",
+  "@boardStop": {
+    "description": "Stops the voice saying a phrase."
+  },
+  "boardNothingHere": "Nothing here yet",
+  "@boardNothingHere": {
+    "description": "On a page without any choices."
+  },
+  "boardNoFavorites": "No favorites yet",
+  "boardNoRecent": "Nothing chosen yet"
 }

@@ -20,6 +20,16 @@ class BoardPage {
   /// The choice whose folder this is; null for every other page.
   final String? folderId;
 
+  /// Every page the communicator can open on [board], the home page first.
+  static List<BoardPage> openOn(Board board) => [
+    home,
+    for (final choice in board.everyChoice)
+      if (choice.opensFolder && board.isShown(choice.id))
+        BoardPage.folder(choice.id),
+    for (final page in [favorites, recent])
+      if (page.isOpenOn(board)) page,
+  ];
+
   /// Whether the communicator can be on this page of [board] now.
   bool isOpenOn(Board board) => switch (kind) {
     BoardPageKind.home => true,

@@ -108,5 +108,17 @@
   "previewFailed": "Thiết bị không đọc được. Hãy thử lại.",
   "languageEnglish": "tiếng Anh",
   "languageVietnamese": "tiếng Việt",
-  "boardOpensMore": "Mở thêm lựa chọn."
+  "boardOpensMore": "Mở thêm lựa chọn.",
+  "boardBack": "Trở lại",
+  "boardMainPage": "Trang chính",
+  "boardFavorites": "Yêu thích",
+  "boardRecent": "Gần đây",
+  "boardClear": "Bỏ chọn",
+  "boardPrevious": "Trước",
+  "boardNext": "Tiếp",
+  "boardPart": "Trang {number} trên {count}",
+  "boardStop": "Ngừng nói",
+  "boardNothingHere": "Chưa có gì ở đây",
+  "boardNoFavorites": "Chưa có lựa chọn yêu thích",
+  "boardNoRecent": "Chưa chọn gì"
 }
