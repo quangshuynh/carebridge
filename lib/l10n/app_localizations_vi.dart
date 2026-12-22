@@ -726,6 +726,77 @@ class AppLocalizationsVi extends AppLocalizations {
       'Trở về các bảng trước đó, hỏi mã trước khi mở cài đặt, hoặc bắt đầu lại.';
 
   @override
+  String get versionListTitle => 'Các phiên bản trước';
+
+  @override
+  String versionIntro(int count) {
+    return 'CareBridge giữ lại các bảng như trước lần thay đổi đầu tiên của mỗi lần mở cài đặt, và trước khi nhập bản sao lưu, trở về phiên bản trước hoặc bắt đầu lại. $count phiên bản mới nhất được giữ.';
+  }
+
+  @override
+  String get versionReading => 'Đang đọc các phiên bản trước.';
+
+  @override
+  String get versionNone => 'Chưa có phiên bản trước nào.';
+
+  @override
+  String get versionReadFailed =>
+      'Không đọc được các phiên bản trước. Các bảng hiện tại không bị ảnh hưởng.';
+
+  @override
+  String get versionTryAgain => 'Thử lại';
+
+  @override
+  String versionTime(String date, String time) {
+    return '$time, $date';
+  }
+
+  @override
+  String get versionReasonChanges => 'Trước khi thay đổi trong cài đặt';
+
+  @override
+  String get versionReasonImport => 'Trước khi nhập bản sao lưu';
+
+  @override
+  String get versionReasonRestore => 'Trước khi trở về một phiên bản trước';
+
+  @override
+  String get versionReasonReset => 'Trước khi bắt đầu lại';
+
+  @override
+  String get versionTitle => 'Phiên bản trước';
+
+  @override
+  String get versionComesBack => 'Sẽ trở lại';
+
+  @override
+  String get versionReplaces => 'Sẽ bị thay';
+
+  @override
+  String get versionOnlyBoards =>
+      'Chỉ các bảng trở lại. Mọi cài đặt khác giữ nguyên như bây giờ.';
+
+  @override
+  String get versionSame =>
+      'Các bảng hiện tại giống hệt phiên bản này, nên không có gì để trở về.';
+
+  @override
+  String get versionBringBack => 'Trở về phiên bản này';
+
+  @override
+  String get versionConfirmTitle => 'Trở về phiên bản này?';
+
+  @override
+  String get versionConfirmBody =>
+      'Phiên bản này thay các bảng hiện tại. Các bảng hiện tại được giữ làm một phiên bản trước, và vẫn có thể hoàn tác.';
+
+  @override
+  String get resetCancel => 'Giữ nguyên';
+
+  @override
+  String get versionConfirm => 'Trở về';
+
+  @override
   String get codeTitle => 'Bảo vệ cài đặt';
 
   @override

@@ -731,6 +731,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bring back earlier boards, ask for a code before settings open, or start over.';
 
   @override
+  String get versionListTitle => 'Earlier versions';
+
+  @override
+  String versionIntro(int count) {
+    return 'CareBridge keeps the boards as they were before the first change of each visit to settings, and before boards are imported, brought back, or started over. It keeps the last $count versions.';
+  }
+
+  @override
+  String get versionReading => 'Reading the earlier versions.';
+
+  @override
+  String get versionNone => 'There is no earlier version yet.';
+
+  @override
+  String get versionReadFailed =>
+      'The earlier versions could not be read. The boards here now are not affected.';
+
+  @override
+  String get versionTryAgain => 'Try again';
+
+  @override
+  String versionTime(String date, String time) {
+    return '$date at $time';
+  }
+
+  @override
+  String get versionReasonChanges => 'Before changes in settings';
+
+  @override
+  String get versionReasonImport => 'Before a backup was imported';
+
+  @override
+  String get versionReasonRestore =>
+      'Before an earlier version was brought back';
+
+  @override
+  String get versionReasonReset => 'Before starting over';
+
+  @override
+  String get versionTitle => 'Earlier version';
+
+  @override
+  String get versionComesBack => 'What comes back';
+
+  @override
+  String get versionReplaces => 'What it replaces';
+
+  @override
+  String get versionOnlyBoards =>
+      'Only boards come back. All other settings stay as they are now.';
+
+  @override
+  String get versionSame =>
+      'The boards here now are the same as this version, so there is nothing to bring back.';
+
+  @override
+  String get versionBringBack => 'Bring this back';
+
+  @override
+  String get versionConfirmTitle => 'Bring this version back?';
+
+  @override
+  String get versionConfirmBody =>
+      'It replaces the boards here now. They are kept as an earlier version, and you can undo this.';
+
+  @override
+  String get resetCancel => 'Keep as it is';
+
+  @override
+  String get versionConfirm => 'Bring back';
+
+  @override
   String get codeTitle => 'Protect settings';
 
   @override

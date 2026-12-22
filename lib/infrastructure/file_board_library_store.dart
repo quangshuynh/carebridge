@@ -27,7 +27,7 @@ class FileBoardLibraryStore implements BoardLibraryStore {
 
   /// The version of the saved file, separate from the backup file's.
   static const schemaVersion = 1;
-  static const maxVersions = 20;
+  static const maxVersions = BoardLibraryStore.maxVersions;
 
   static const _fileName = 'boards.json';
   static const _unreadableFileName = 'boards-unreadable.json';

@@ -52,6 +52,9 @@ class LibraryVersion {
 
 /// Where the caregiver's boards, and earlier versions of them, are kept.
 abstract interface class BoardLibraryStore {
+  /// The most earlier versions kept.
+  static const maxVersions = 20;
+
   Future<SavedLibrary> load();
 
   /// Replaces the saved boards with [library] or, when it throws, leaves

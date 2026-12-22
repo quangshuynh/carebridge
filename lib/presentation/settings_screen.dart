@@ -7,6 +7,7 @@ import 'choices/choices_editor_screen.dart';
 import 'messages.dart';
 import 'settings/board_layout_screen.dart';
 import 'settings/boards_screen.dart';
+import 'settings/earlier_versions_screen.dart';
 import 'settings/settings_code_screen.dart';
 import 'widgets/caregiver_widgets.dart';
 
@@ -114,6 +115,13 @@ class SettingsScreen extends StatelessWidget {
           title: messages.resetSectionTitle,
           help: messages.resetSectionHelp,
           children: [
+            CaregiverLink(
+              key: const Key('settings-versions'),
+              icon: Icons.history_rounded,
+              title: messages.versionListTitle,
+              onPressed: () =>
+                  _open(context, (context) => EarlierVersionsScreen(app: app)),
+            ),
             ListenableBuilder(
               listenable: app.settingsCode,
               builder: (context, _) => CaregiverLink(

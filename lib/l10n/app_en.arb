@@ -525,6 +525,50 @@
   "layoutClearHelp": "Takes the message back, so nothing stays chosen and speaking stops.",
   "resetSectionTitle": "Protect and start over",
   "resetSectionHelp": "Bring back earlier boards, ask for a code before settings open, or start over.",
+  "versionListTitle": "Earlier versions",
+  "versionIntro": "CareBridge keeps the boards as they were before the first change of each visit to settings, and before boards are imported, brought back, or started over. It keeps the last {count} versions.",
+  "@versionIntro": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionReading": "Reading the earlier versions.",
+  "versionNone": "There is no earlier version yet.",
+  "versionReadFailed": "The earlier versions could not be read. The boards here now are not affected.",
+  "versionTryAgain": "Try again",
+  "versionTime": "{date} at {time}",
+  "@versionTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "versionReasonChanges": "Before changes in settings",
+  "@versionReasonChanges": {
+    "description": "Why an earlier version was kept."
+  },
+  "versionReasonImport": "Before a backup was imported",
+  "versionReasonRestore": "Before an earlier version was brought back",
+  "versionReasonReset": "Before starting over",
+  "versionTitle": "Earlier version",
+  "versionComesBack": "What comes back",
+  "versionReplaces": "What it replaces",
+  "versionOnlyBoards": "Only boards come back. All other settings stay as they are now.",
+  "versionSame": "The boards here now are the same as this version, so there is nothing to bring back.",
+  "versionBringBack": "Bring this back",
+  "versionConfirmTitle": "Bring this version back?",
+  "versionConfirmBody": "It replaces the boards here now. They are kept as an earlier version, and you can undo this.",
+  "resetCancel": "Keep as it is",
+  "@resetCancel": {
+    "description": "The safe answer before earlier or standard settings replace the present ones."
+  },
+  "versionConfirm": "Bring back",
   "codeTitle": "Protect settings",
   "codeOn": "On. A code is asked for.",
   "codeOff": "Off. No code is asked for.",

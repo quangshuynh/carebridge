@@ -1227,6 +1227,132 @@ abstract class AppLocalizations {
   /// **'Bring back earlier boards, ask for a code before settings open, or start over.'**
   String get resetSectionHelp;
 
+  /// No description provided for @versionListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions'**
+  String get versionListTitle;
+
+  /// No description provided for @versionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'CareBridge keeps the boards as they were before the first change of each visit to settings, and before boards are imported, brought back, or started over. It keeps the last {count} versions.'**
+  String versionIntro(int count);
+
+  /// No description provided for @versionReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the earlier versions.'**
+  String get versionReading;
+
+  /// No description provided for @versionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no earlier version yet.'**
+  String get versionNone;
+
+  /// No description provided for @versionReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The earlier versions could not be read. The boards here now are not affected.'**
+  String get versionReadFailed;
+
+  /// No description provided for @versionTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get versionTryAgain;
+
+  /// No description provided for @versionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} at {time}'**
+  String versionTime(String date, String time);
+
+  /// Why an earlier version was kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Before changes in settings'**
+  String get versionReasonChanges;
+
+  /// No description provided for @versionReasonImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Before a backup was imported'**
+  String get versionReasonImport;
+
+  /// No description provided for @versionReasonRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before an earlier version was brought back'**
+  String get versionReasonRestore;
+
+  /// No description provided for @versionReasonReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Before starting over'**
+  String get versionReasonReset;
+
+  /// No description provided for @versionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier version'**
+  String get versionTitle;
+
+  /// No description provided for @versionComesBack.
+  ///
+  /// In en, this message translates to:
+  /// **'What comes back'**
+  String get versionComesBack;
+
+  /// No description provided for @versionReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'What it replaces'**
+  String get versionReplaces;
+
+  /// No description provided for @versionOnlyBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'Only boards come back. All other settings stay as they are now.'**
+  String get versionOnlyBoards;
+
+  /// No description provided for @versionSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The boards here now are the same as this version, so there is nothing to bring back.'**
+  String get versionSame;
+
+  /// No description provided for @versionBringBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring this back'**
+  String get versionBringBack;
+
+  /// No description provided for @versionConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring this version back?'**
+  String get versionConfirmTitle;
+
+  /// No description provided for @versionConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces the boards here now. They are kept as an earlier version, and you can undo this.'**
+  String get versionConfirmBody;
+
+  /// The safe answer before earlier or standard settings replace the present ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as it is'**
+  String get resetCancel;
+
+  /// No description provided for @versionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back'**
+  String get versionConfirm;
+
   /// No description provided for @codeTitle.
   ///
   /// In en, this message translates to:
