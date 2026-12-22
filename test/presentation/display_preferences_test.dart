@@ -58,6 +58,8 @@ void main() {
 
   group('contrast ratios', () {
     for (final (name, palette) in [
+      ('light', CareBridgePalette.standard),
+      ('light high contrast', CareBridgePalette.highContrast),
       ('dark', CareBridgePalette.dark),
       ('dark high contrast', CareBridgePalette.darkHighContrast),
     ]) {
