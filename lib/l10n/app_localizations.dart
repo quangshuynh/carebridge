@@ -600,7 +600,7 @@ abstract class AppLocalizations {
   /// No description provided for @formNoPicture.
   ///
   /// In en, this message translates to:
-  /// **'Choose a picture.'**
+  /// **'Choose a picture, or “No picture”.'**
   String get formNoPicture;
 
   /// No description provided for @formAttention.
@@ -2726,6 +2726,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import undone. Your settings and choices are as they were before it.'**
   String get backupImportUndone;
+
+  /// Fills in the words CareBridge knows in the other language.
+  ///
+  /// In en, this message translates to:
+  /// **'Use “{words}”'**
+  String formUseSuggestion(String words);
+
+  /// No description provided for @recordingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a familiar voice'**
+  String get recordingStart;
+
+  /// No description provided for @recordingAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get recordingAgain;
+
+  /// No description provided for @recordingHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the recording'**
+  String get recordingHear;
+
+  /// No description provided for @recordingRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the device’s voice instead'**
+  String get recordingRemove;
+
+  /// No description provided for @recordingNeedsPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what CareBridge says first. Then someone can record it.'**
+  String get recordingNeedsPhrase;
+
+  /// No description provided for @recordingAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone familiar can say this, instead of the device’s voice.'**
+  String get recordingAbout;
+
+  /// No description provided for @recordingPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings stay on this device.'**
+  String get recordingPrivate;
+
+  /// No description provided for @recordingOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the microphone ready.'**
+  String get recordingOpening;
+
+  /// No description provided for @recordingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording. Say the words now.'**
+  String get recordingNow;
+
+  /// No description provided for @recordingKeeping.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping the recording.'**
+  String get recordingKeeping;
+
+  /// No description provided for @recordingTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 second left} other{{seconds} seconds left}}'**
+  String recordingTimeLeft(int seconds);
+
+  /// No description provided for @recordingInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording is played instead of the device’s voice.'**
+  String get recordingInUse;
+
+  /// No description provided for @recordingMayNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The words have changed since this was recorded. It may no longer match them.'**
+  String get recordingMayNotMatch;
+
+  /// No description provided for @recordingWithoutWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Without words, this recording is not kept.'**
+  String get recordingWithoutWords;
+
+  /// No description provided for @recordingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is ready. Save to keep it.'**
+  String get recordingReady;
+
+  /// No description provided for @recordingReadyAtLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The {seconds} seconds are over. Save to keep the recording.'**
+  String recordingReadyAtLimit(int seconds);
+
+  /// No description provided for @recordingInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped early, so it was not kept.'**
+  String get recordingInterrupted;
+
+  /// No description provided for @recordingNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone for CareBridge in this device’s settings.'**
+  String get recordingNotAllowed;
+
+  /// No description provided for @recordingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone could not be used. Try again.'**
+  String get recordingFailed;
+
+  /// No description provided for @recordingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recorded. Try again.'**
+  String get recordingEmpty;
+
+  /// No description provided for @recordingNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording could not be kept. Try again.'**
+  String get recordingNotStored;
+
+  /// No description provided for @recordingRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the device’s voice?'**
+  String get recordingRemoveTitle;
+
+  /// No description provided for @recordingRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording of “{phrase}” is removed when this choice is saved.'**
+  String recordingRemoveBody(String phrase);
+
+  /// No description provided for @recordingRemoveCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get recordingRemoveCancel;
+
+  /// No description provided for @recordingRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove it'**
+  String get recordingRemoveConfirm;
+
+  /// No description provided for @recordingRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The device’s voice is used again. Save to keep it so.'**
+  String get recordingRemoved;
+
+  /// No description provided for @pictureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It is shown above the words.'**
+  String get pictureHelp;
+
+  /// No description provided for @pictureKindDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn picture'**
+  String get pictureKindDrawn;
+
+  /// No description provided for @pictureKindPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph'**
+  String get pictureKindPhoto;
+
+  /// No description provided for @pictureKindSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji or letter'**
+  String get pictureKindSymbol;
+
+  /// No description provided for @pictureKindNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture'**
+  String get pictureKindNone;
+
+  /// Above buttons named after groups of pictures. Each scrolls to its group.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get pictureGoTo;
+
+  /// No description provided for @pictureGroupFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get pictureGroupFood;
+
+  /// No description provided for @pictureGroupHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get pictureGroupHome;
+
+  /// No description provided for @pictureGroupOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside'**
+  String get pictureGroupOutside;
+
+  /// No description provided for @pictureGroupPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get pictureGroupPlay;
+
+  /// No description provided for @pictureGroupPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get pictureGroupPeople;
+
+  /// No description provided for @pictureGroupSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs'**
+  String get pictureGroupSigns;
+
+  /// No description provided for @pictureSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'One emoji or one letter'**
+  String get pictureSymbol;
+
+  /// No description provided for @pictureSymbolHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For example 🙂 or A. Another one replaces it.'**
+  String get pictureSymbolHelp;
+
+  /// No description provided for @pictureNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The button shows only the words, and shows them larger.'**
+  String get pictureNoneHelp;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get photoChoose;
+
+  /// No description provided for @photoPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'The photograph stays on this device.'**
+  String get photoPrivate;
+
+  /// No description provided for @photoPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the photograph ready.'**
+  String get photoPreparing;
+
+  /// No description provided for @photoFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the space'**
+  String get photoFills;
+
+  /// No description provided for @photoWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole photo'**
+  String get photoWhole;
+
+  /// No description provided for @photoReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The photograph is ready. Save to keep it.'**
+  String get photoReady;
+
+  /// No description provided for @photoNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The photograph is not ready yet. Try again soon.'**
+  String get photoNotReady;
+
+  /// No description provided for @photoNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the camera for CareBridge in this device’s settings.'**
+  String get photoNotAllowed;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This photograph could not be used. Try another one.'**
+  String get photoFailed;
+
+  /// No description provided for @photoNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'The photograph could not be kept. Try again.'**
+  String get photoNotStored;
 }
 
 class _AppLocalizationsDelegate

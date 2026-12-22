@@ -318,7 +318,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get formInvalidText => 'Chỉ dùng chữ, số và dấu câu.';
 
   @override
-  String get formNoPicture => 'Hãy chọn hình.';
+  String get formNoPicture => 'Hãy chọn hình, hoặc “Không có hình”.';
 
   @override
   String get formAttention =>
@@ -1666,4 +1666,186 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get backupImportUndone =>
       'Đã hoàn tác lần nhập. Cài đặt và lựa chọn trở lại như trước đó.';
+
+  @override
+  String formUseSuggestion(String words) {
+    return 'Dùng “$words”';
+  }
+
+  @override
+  String get recordingStart => 'Ghi âm giọng nói quen thuộc';
+
+  @override
+  String get recordingAgain => 'Ghi âm lại';
+
+  @override
+  String get recordingHear => 'Nghe bản ghi âm';
+
+  @override
+  String get recordingRemove => 'Dùng giọng đọc của thiết bị';
+
+  @override
+  String get recordingNeedsPhrase =>
+      'Nhập câu CareBridge nói trước, rồi mới ghi âm được.';
+
+  @override
+  String get recordingAbout =>
+      'Người thân có thể nói câu này, thay cho giọng đọc của thiết bị.';
+
+  @override
+  String get recordingPrivate => 'Bản ghi âm chỉ ở trên thiết bị này.';
+
+  @override
+  String get recordingOpening => 'Đang mở micrô.';
+
+  @override
+  String get recordingNow => 'Đang ghi âm. Hãy nói câu này.';
+
+  @override
+  String get recordingKeeping => 'Đang giữ bản ghi âm.';
+
+  @override
+  String recordingTimeLeft(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Còn $seconds giây',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordingInUse =>
+      'Bản ghi âm này được phát thay cho giọng đọc của thiết bị.';
+
+  @override
+  String get recordingMayNotMatch =>
+      'Câu nói đã đổi sau khi ghi âm. Bản ghi âm có thể không còn đúng với câu này.';
+
+  @override
+  String get recordingWithoutWords =>
+      'Không có chữ thì bản ghi âm này không được giữ lại.';
+
+  @override
+  String get recordingReady => 'Đã ghi âm xong. Bấm lưu để giữ lại.';
+
+  @override
+  String recordingReadyAtLimit(int seconds) {
+    return 'Đã hết $seconds giây. Bấm lưu để giữ bản ghi âm.';
+  }
+
+  @override
+  String get recordingInterrupted =>
+      'Ghi âm bị ngưng giữa chừng nên không được giữ.';
+
+  @override
+  String get recordingNotAllowed =>
+      'Hãy cho CareBridge dùng micrô trong cài đặt của thiết bị.';
+
+  @override
+  String get recordingFailed => 'Không dùng được micrô. Hãy thử lại.';
+
+  @override
+  String get recordingEmpty => 'Chưa ghi được gì. Hãy thử lại.';
+
+  @override
+  String get recordingNotStored => 'Không giữ được bản ghi âm. Hãy thử lại.';
+
+  @override
+  String get recordingRemoveTitle => 'Dùng giọng đọc của thiết bị?';
+
+  @override
+  String recordingRemoveBody(String phrase) {
+    return 'Khi lưu lựa chọn này, bản ghi âm của câu “$phrase” sẽ bị xóa.';
+  }
+
+  @override
+  String get recordingRemoveCancel => 'Giữ bản ghi âm';
+
+  @override
+  String get recordingRemoveConfirm => 'Xóa bản ghi âm';
+
+  @override
+  String get recordingRemoved =>
+      'Đã dùng lại giọng đọc của thiết bị. Bấm lưu để giữ như vậy.';
+
+  @override
+  String get pictureHelp => 'Hình nằm phía trên chữ.';
+
+  @override
+  String get pictureKindDrawn => 'Hình vẽ';
+
+  @override
+  String get pictureKindPhoto => 'Hình chụp';
+
+  @override
+  String get pictureKindSymbol => 'Emoji hoặc chữ cái';
+
+  @override
+  String get pictureKindNone => 'Không có hình';
+
+  @override
+  String get pictureGoTo => 'Tới phần';
+
+  @override
+  String get pictureGroupFood => 'Đồ ăn';
+
+  @override
+  String get pictureGroupHome => 'Trong nhà';
+
+  @override
+  String get pictureGroupOutside => 'Bên ngoài';
+
+  @override
+  String get pictureGroupPlay => 'Vui chơi';
+
+  @override
+  String get pictureGroupPeople => 'Con người';
+
+  @override
+  String get pictureGroupSigns => 'Dấu hiệu';
+
+  @override
+  String get pictureSymbol => 'Một emoji hoặc một chữ cái';
+
+  @override
+  String get pictureSymbolHelp =>
+      'Ví dụ 🙂 hoặc A. Nhập cái khác thì cái cũ được thay.';
+
+  @override
+  String get pictureNoneHelp => 'Nút chỉ có chữ, và chữ lớn hơn.';
+
+  @override
+  String get photoTake => 'Chụp hình';
+
+  @override
+  String get photoChoose => 'Chọn hình có sẵn';
+
+  @override
+  String get photoPrivate => 'Hình chụp chỉ ở trên thiết bị này.';
+
+  @override
+  String get photoPreparing => 'Đang chuẩn bị hình chụp.';
+
+  @override
+  String get photoFills => 'Đầy khung';
+
+  @override
+  String get photoWhole => 'Cả tấm hình';
+
+  @override
+  String get photoReady => 'Hình chụp đã xong. Bấm lưu để giữ lại.';
+
+  @override
+  String get photoNotReady => 'Hình chụp chưa xong. Lát nữa hãy thử lại.';
+
+  @override
+  String get photoNotAllowed =>
+      'Hãy cho CareBridge dùng camera trong cài đặt của thiết bị.';
+
+  @override
+  String get photoFailed => 'Không dùng được hình chụp này. Hãy thử hình khác.';
+
+  @override
+  String get photoNotStored => 'Không giữ được hình chụp. Hãy thử lại.';
 }

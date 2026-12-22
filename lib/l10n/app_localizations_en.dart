@@ -317,7 +317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formInvalidText => 'Use letters, numbers, and punctuation only.';
 
   @override
-  String get formNoPicture => 'Choose a picture.';
+  String get formNoPicture => 'Choose a picture, or “No picture”.';
 
   @override
   String get formAttention =>
@@ -1691,4 +1691,191 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupImportUndone =>
       'Import undone. Your settings and choices are as they were before it.';
+
+  @override
+  String formUseSuggestion(String words) {
+    return 'Use “$words”';
+  }
+
+  @override
+  String get recordingStart => 'Record a familiar voice';
+
+  @override
+  String get recordingAgain => 'Record again';
+
+  @override
+  String get recordingHear => 'Hear the recording';
+
+  @override
+  String get recordingRemove => 'Use the device’s voice instead';
+
+  @override
+  String get recordingNeedsPhrase =>
+      'Enter what CareBridge says first. Then someone can record it.';
+
+  @override
+  String get recordingAbout =>
+      'Someone familiar can say this, instead of the device’s voice.';
+
+  @override
+  String get recordingPrivate => 'Recordings stay on this device.';
+
+  @override
+  String get recordingOpening => 'Getting the microphone ready.';
+
+  @override
+  String get recordingNow => 'Recording. Say the words now.';
+
+  @override
+  String get recordingKeeping => 'Keeping the recording.';
+
+  @override
+  String recordingTimeLeft(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds left',
+      one: '1 second left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordingInUse =>
+      'This recording is played instead of the device’s voice.';
+
+  @override
+  String get recordingMayNotMatch =>
+      'The words have changed since this was recorded. It may no longer match them.';
+
+  @override
+  String get recordingWithoutWords =>
+      'Without words, this recording is not kept.';
+
+  @override
+  String get recordingReady => 'The recording is ready. Save to keep it.';
+
+  @override
+  String recordingReadyAtLimit(int seconds) {
+    return 'The $seconds seconds are over. Save to keep the recording.';
+  }
+
+  @override
+  String get recordingInterrupted =>
+      'Recording stopped early, so it was not kept.';
+
+  @override
+  String get recordingNotAllowed =>
+      'Allow the microphone for CareBridge in this device’s settings.';
+
+  @override
+  String get recordingFailed => 'The microphone could not be used. Try again.';
+
+  @override
+  String get recordingEmpty => 'Nothing was recorded. Try again.';
+
+  @override
+  String get recordingNotStored =>
+      'The recording could not be kept. Try again.';
+
+  @override
+  String get recordingRemoveTitle => 'Use the device’s voice?';
+
+  @override
+  String recordingRemoveBody(String phrase) {
+    return 'The recording of “$phrase” is removed when this choice is saved.';
+  }
+
+  @override
+  String get recordingRemoveCancel => 'Keep it';
+
+  @override
+  String get recordingRemoveConfirm => 'Remove it';
+
+  @override
+  String get recordingRemoved =>
+      'The device’s voice is used again. Save to keep it so.';
+
+  @override
+  String get pictureHelp => 'It is shown above the words.';
+
+  @override
+  String get pictureKindDrawn => 'Drawn picture';
+
+  @override
+  String get pictureKindPhoto => 'Photograph';
+
+  @override
+  String get pictureKindSymbol => 'Emoji or letter';
+
+  @override
+  String get pictureKindNone => 'No picture';
+
+  @override
+  String get pictureGoTo => 'Go to';
+
+  @override
+  String get pictureGroupFood => 'Food';
+
+  @override
+  String get pictureGroupHome => 'Home';
+
+  @override
+  String get pictureGroupOutside => 'Outside';
+
+  @override
+  String get pictureGroupPlay => 'Play';
+
+  @override
+  String get pictureGroupPeople => 'People';
+
+  @override
+  String get pictureGroupSigns => 'Signs';
+
+  @override
+  String get pictureSymbol => 'One emoji or one letter';
+
+  @override
+  String get pictureSymbolHelp =>
+      'For example 🙂 or A. Another one replaces it.';
+
+  @override
+  String get pictureNoneHelp =>
+      'The button shows only the words, and shows them larger.';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoChoose => 'Choose a photo';
+
+  @override
+  String get photoPrivate => 'The photograph stays on this device.';
+
+  @override
+  String get photoPreparing => 'Getting the photograph ready.';
+
+  @override
+  String get photoFills => 'Fill the space';
+
+  @override
+  String get photoWhole => 'Whole photo';
+
+  @override
+  String get photoReady => 'The photograph is ready. Save to keep it.';
+
+  @override
+  String get photoNotReady =>
+      'The photograph is not ready yet. Try again soon.';
+
+  @override
+  String get photoNotAllowed =>
+      'Allow the camera for CareBridge in this device’s settings.';
+
+  @override
+  String get photoFailed =>
+      'This photograph could not be used. Try another one.';
+
+  @override
+  String get photoNotStored => 'The photograph could not be kept. Try again.';
 }

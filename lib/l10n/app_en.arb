@@ -217,7 +217,7 @@
     }
   },
   "formInvalidText": "Use letters, numbers, and punctuation only.",
-  "formNoPicture": "Choose a picture.",
+  "formNoPicture": "Choose a picture, or “No picture”.",
   "formAttention": "Some details need attention. See the messages above.",
   "formStillSaving": "Another change is still saving. Try again.",
   "discardTitle": "Leave without saving?",
@@ -1235,5 +1235,90 @@
   "readyPeople": "People",
   "backupImportedWithoutChoices": "Backup imported. High contrast is now as in the backup. Your choices stay the same.",
   "backupUndoImport": "Undo the import",
-  "backupImportUndone": "Import undone. Your settings and choices are as they were before it."
+  "backupImportUndone": "Import undone. Your settings and choices are as they were before it.",
+  "formUseSuggestion": "Use “{words}”",
+  "@formUseSuggestion": {
+    "description": "Fills in the words CareBridge knows in the other language.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingStart": "Record a familiar voice",
+  "recordingAgain": "Record again",
+  "recordingHear": "Hear the recording",
+  "recordingRemove": "Use the device’s voice instead",
+  "recordingNeedsPhrase": "Enter what CareBridge says first. Then someone can record it.",
+  "recordingAbout": "Someone familiar can say this, instead of the device’s voice.",
+  "recordingPrivate": "Recordings stay on this device.",
+  "recordingOpening": "Getting the microphone ready.",
+  "recordingNow": "Recording. Say the words now.",
+  "recordingKeeping": "Keeping the recording.",
+  "recordingTimeLeft": "{seconds, plural, =1{1 second left} other{{seconds} seconds left}}",
+  "@recordingTimeLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingInUse": "This recording is played instead of the device’s voice.",
+  "recordingMayNotMatch": "The words have changed since this was recorded. It may no longer match them.",
+  "recordingWithoutWords": "Without words, this recording is not kept.",
+  "recordingReady": "The recording is ready. Save to keep it.",
+  "recordingReadyAtLimit": "The {seconds} seconds are over. Save to keep the recording.",
+  "@recordingReadyAtLimit": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingInterrupted": "Recording stopped early, so it was not kept.",
+  "recordingNotAllowed": "Allow the microphone for CareBridge in this device’s settings.",
+  "recordingFailed": "The microphone could not be used. Try again.",
+  "recordingEmpty": "Nothing was recorded. Try again.",
+  "recordingNotStored": "The recording could not be kept. Try again.",
+  "recordingRemoveTitle": "Use the device’s voice?",
+  "recordingRemoveBody": "The recording of “{phrase}” is removed when this choice is saved.",
+  "@recordingRemoveBody": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingRemoveCancel": "Keep it",
+  "recordingRemoveConfirm": "Remove it",
+  "recordingRemoved": "The device’s voice is used again. Save to keep it so.",
+  "pictureHelp": "It is shown above the words.",
+  "pictureKindDrawn": "Drawn picture",
+  "pictureKindPhoto": "Photograph",
+  "pictureKindSymbol": "Emoji or letter",
+  "pictureKindNone": "No picture",
+  "pictureGoTo": "Go to",
+  "@pictureGoTo": {
+    "description": "Above buttons named after groups of pictures. Each scrolls to its group."
+  },
+  "pictureGroupFood": "Food",
+  "pictureGroupHome": "Home",
+  "pictureGroupOutside": "Outside",
+  "pictureGroupPlay": "Play",
+  "pictureGroupPeople": "People",
+  "pictureGroupSigns": "Signs",
+  "pictureSymbol": "One emoji or one letter",
+  "pictureSymbolHelp": "For example 🙂 or A. Another one replaces it.",
+  "pictureNoneHelp": "The button shows only the words, and shows them larger.",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose a photo",
+  "photoPrivate": "The photograph stays on this device.",
+  "photoPreparing": "Getting the photograph ready.",
+  "photoFills": "Fill the space",
+  "photoWhole": "Whole photo",
+  "photoReady": "The photograph is ready. Save to keep it.",
+  "photoNotReady": "The photograph is not ready yet. Try again soon.",
+  "photoNotAllowed": "Allow the camera for CareBridge in this device’s settings.",
+  "photoFailed": "This photograph could not be used. Try another one.",
+  "photoNotStored": "The photograph could not be kept. Try again."
 }
