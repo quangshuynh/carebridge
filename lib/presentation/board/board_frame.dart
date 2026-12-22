@@ -193,7 +193,8 @@ class _Parts {
     final minWidth = showsMessage
         ? (area.width * 0.28).clamp(140.0, 280.0)
         : _corner;
-    final messageMinHeight = showsMessage ? 92.0 : _corner;
+    // Room for the picture and a phrase of three lines below it.
+    final messageMinHeight = showsMessage ? 140.0 : _corner;
     final count = buttons + 1;
     late _Cells cells;
     late double messageHeight;

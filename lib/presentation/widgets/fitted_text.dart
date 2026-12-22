@@ -52,8 +52,9 @@ class FittedLines extends StatelessWidget {
     required this.maxLines,
     required this.minFontSize,
     required this.textAlign,
+    double? minFontSizeAlone,
     super.key,
-  });
+  }) : minFontSizeAlone = minFontSizeAlone ?? minFontSize;
   final List<FittedLine> lines;
 
   /// For each text.
@@ -61,6 +62,9 @@ class FittedLines extends StatelessWidget {
 
   /// Of the first text.
   final double minFontSize;
+
+  /// Of the first text when it is shown alone.
+  final double minFontSizeAlone;
   final TextAlign textAlign;
 
   @override
@@ -86,7 +90,7 @@ class FittedLines extends StatelessWidget {
     final textDirection = Directionality.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        TextFit fit(List<FittedLine> lines) => TextFit.of(
+        TextFit fit(List<FittedLine> lines, double minFontSize) => TextFit.of(
           lines,
           preferredSize: preferredSize,
           minFontSize: minFontSize,
@@ -94,8 +98,13 @@ class FittedLines extends StatelessWidget {
           area: constraints.biggest,
           textDirection: textDirection,
         );
-        var fitted = fit(lines);
-        if (!fitted.isWhole && lines.length > 1) fitted = fit([lines.first]);
+        var fitted = fit(
+          lines,
+          lines.length == 1 ? minFontSizeAlone : minFontSize,
+        );
+        if (!fitted.isWhole && lines.length > 1) {
+          fitted = fit([lines.first], minFontSizeAlone);
+        }
         final texts = [
           for (final line in fitted.lines)
             Text(

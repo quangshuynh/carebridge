@@ -87,8 +87,9 @@ class CommunicationConfirmation extends StatelessWidget {
                 child: BilingualText(
                   phrases,
                   key: const Key('confirmation-phrase'),
-                  maxLines: isHorizontal ? 3 : 5,
+                  maxLines: 6,
                   minFontSize: 16,
+                  minFontSizeAlone: 12,
                   textAlign: isHorizontal ? TextAlign.start : TextAlign.center,
                   style: TextStyle(
                     color: isIdle ? palette.ink : palette.onSelectedSurface,

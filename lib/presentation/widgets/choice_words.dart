@@ -34,6 +34,7 @@ class BilingualText extends StatelessWidget {
     required this.style,
     this.maxLines = 2,
     this.minFontSize = 14,
+    this.minFontSizeAlone,
     this.textAlign = TextAlign.center,
     super.key,
   });
@@ -41,6 +42,9 @@ class BilingualText extends StatelessWidget {
   final TextStyle style;
   final int maxLines;
   final double minFontSize;
+
+  /// The smallest one text gets by itself. Null is [minFontSize].
+  final double? minFontSizeAlone;
   final TextAlign textAlign;
 
   @override
@@ -62,6 +66,7 @@ class BilingualText extends StatelessWidget {
       ],
       maxLines: maxLines,
       minFontSize: minFontSize,
+      minFontSizeAlone: minFontSizeAlone,
       textAlign: textAlign,
     );
   }
