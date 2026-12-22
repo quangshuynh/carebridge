@@ -42,6 +42,7 @@ Record the device model, operating system version, CareBridge commit, date, and 
 
 - [ ] A rapid double tap on one choice produces only one communication. A deliberate repeat after about 0.6 seconds works.
 - [ ] Switching immediately to a different choice updates the message and replaces speech rather than queuing it.
+- [ ] A quick tap that slides a little still chooses, and so does a finger while the other hand holds the device with a thumb on the screen. Lifting that thumb chooses nothing.
 - [ ] With **Hold to choose** on, brushing the screen chooses nothing, the filling is easy to see, and a trembling finger can still complete the hold.
 - [ ] With **Hold to choose** on, TalkBack, VoiceOver, a switch, and a keyboard still choose at once.
 - [ ] With **Hold to choose** on, the settings button takes about one second longer than a choice.

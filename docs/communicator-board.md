@@ -73,9 +73,15 @@ A caregiver can turn this off or set a longer pause of one, two, or five seconds
 
 The pause counts only time that has passed. A device clock that jumps backwards, for example after an automatic time correction, never blocks a choice. Leaving the board ends the pause, so the first tap after coming back is always accepted.
 
+## Touching a choice
+
+A choice is made when a finger is lifted from it. The finger may slide or tremble on the way, as long as it ends on the choice it began on. One that slides onto another choice chooses neither.
+
+Every finger counts on its own. A palm that rests on the screen, or a thumb that holds the device by its edge, does not keep another finger from choosing. When it is lifted after something else was chosen, it chooses nothing itself.
+
 ## Holding to choose
 
-By default, a choice is made when a tap ends on it. A caregiver can require a short hold instead, of 0.3, 0.6, 1, or 2 seconds. The choice then fills from the bottom while the finger rests on it, and lifting the finger or sliding it off before it is full chooses nothing. A trembling finger does not interrupt the hold, nor does it scroll the page. Choices made with a screen reader, a keyboard, or a switch are not delayed.
+A caregiver can require a short hold instead of a tap, of 0.3, 0.6, 1, or 2 seconds. The choice then fills from the bottom while the finger rests on it, and lifting the finger or sliding it off before it is full chooses nothing. A trembling finger does not interrupt the hold, nor does it scroll the page. Choices made with a screen reader, a keyboard, or a switch are not delayed.
 
 ## Speech behavior
 

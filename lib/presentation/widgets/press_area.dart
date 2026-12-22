@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../preferences_scope.dart';
-import 'hold_detector.dart';
+import 'press_detector.dart';
 
 /// Makes [child] a button of the board.
 ///
-/// A touch presses it at once or, when the caregiver asked for it, after
-/// resting on it for a while. A keyboard or a switch always presses it at
-/// once, and so does a screen reader, through the semantics around it.
+/// A touch presses it as the finger is lifted or, when the caregiver asked
+/// for it, after resting on it for a while. A keyboard or a switch always
+/// presses it at once, and so does a screen reader, through the semantics
+/// around it.
 class PressArea extends StatefulWidget {
   const PressArea({
     required this.onPressed,
@@ -31,57 +32,57 @@ class PressArea extends StatefulWidget {
 }
 
 class _PressAreaState extends State<PressArea> {
-  /// Whether the press about to be reported comes from a finger rather than
-  /// a key.
-  bool _isTouched = false;
+  /// Whether the ink is about to report a touch, not a key.
+  bool _isTouch = false;
+
+  /// The [PressDetector] decides about touches, and the ink only shows them.
+  void _onInkTap() {
+    if (!_isTouch) widget.onPressed();
+    _isTouch = false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final hold = PreferencesScope.of(context).touch.hold.duration;
-    if (hold == Duration.zero) return _ink(onTap: widget.onPressed);
+    final isHeld = hold > Duration.zero;
     final showsProgress = !MediaQuery.disableAnimationsOf(context);
-    return HoldDetector(
-      duration: hold,
-      onHeld: widget.onPressed,
-      builder: (context, progress) => _ink(
-        onTap: _pressByKey,
-        overlay: AnimatedBuilder(
-          animation: progress,
-          builder: (context, _) => FractionallySizedBox(
-            alignment: Alignment.bottomCenter,
-            heightFactor: showsProgress
-                ? progress.value
-                : progress.value.ceilToDouble(),
-            child: ColoredBox(
-              key: const Key('hold-progress'),
-              color: widget.color.withValues(alpha: 0.2),
-            ),
-          ),
+    return PressDetector(
+      hold: hold,
+      onPressed: widget.onPressed,
+      builder: (context, progress) => InkWell(
+        key: widget.inkKey,
+        // Android would click even for a touch that counts as an accident.
+        enableFeedback: false,
+        canRequestFocus: widget.canRequestFocus,
+        onTapUp: (_) => _isTouch = true,
+        onTap: _onInkTap,
+        // While holding, the fill is the only sign, so a short touch does not
+        // look like it did something.
+        splashFactory: isHeld ? NoSplash.splashFactory : null,
+        highlightColor: isHeld ? Colors.transparent : null,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            widget.child,
+            if (isHeld)
+              AnimatedBuilder(
+                animation: progress,
+                builder: (context, _) => FractionallySizedBox(
+                  alignment: Alignment.bottomCenter,
+                  heightFactor: showsProgress
+                      ? progress.value
+                      : progress.value.ceilToDouble(),
+                  child: ColoredBox(
+                    key: const Key('hold-progress'),
+                    color: widget.color.withValues(alpha: 0.2),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
-
-  /// The ink reports a short touch like a key press. Only a held one counts.
-  void _pressByKey() {
-    if (!_isTouched) widget.onPressed();
-    _isTouched = false;
-  }
-
-  Widget _ink({required VoidCallback onTap, Widget? overlay}) => InkWell(
-    key: widget.inkKey,
-    // Android would click even for a touch that counts as an accident.
-    enableFeedback: false,
-    canRequestFocus: widget.canRequestFocus,
-    onTap: onTap,
-    onTapDown: (_) => _isTouched = true,
-    onTapCancel: () => _isTouched = false,
-    // While holding, the fill is the only sign, so a short touch does not
-    // look like it did something.
-    splashFactory: overlay == null ? null : NoSplash.splashFactory,
-    highlightColor: overlay == null ? null : Colors.transparent,
-    child: Stack(fit: StackFit.expand, children: [widget.child, ?overlay]),
-  );
 }
 
 /// A line around the inside of a card or button.

@@ -7,7 +7,7 @@ import '../care_bridge_theme.dart';
 import '../messages.dart';
 import '../preferences_scope.dart';
 import 'focus_ring.dart';
-import 'hold_detector.dart';
+import 'press_detector.dart';
 
 /// Opens settings only when it is held on purpose, by a finger or by a key,
 /// so a tap or a resting hand on the board cannot leave it. Screen readers
@@ -46,11 +46,10 @@ class _SettingsHoldButtonState extends State<SettingsHoldButton> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!_keys.contains(event.logicalKey)) return KeyEventResult.ignored;
-    if (event is KeyDownEvent) {
-      _keyHold = Timer(_duration, widget.onOpen);
-    } else if (event is KeyUpEvent) {
-      _keyHold?.cancel();
-    }
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    // Another key starts again, so letting go of either ends it.
+    _keyHold?.cancel();
+    if (event is KeyDownEvent) _keyHold = Timer(_duration, widget.onOpen);
     return KeyEventResult.handled;
   }
 
@@ -73,9 +72,9 @@ class _SettingsHoldButtonState extends State<SettingsHoldButton> {
           onFocusChange: (hasFocus) {
             if (!hasFocus) _keyHold?.cancel();
           },
-          child: HoldDetector(
-            duration: _duration,
-            onHeld: widget.onOpen,
+          child: PressDetector(
+            hold: _duration,
+            onPressed: widget.onOpen,
             builder: (context, progress) => Container(
               key: const Key('settings-button'),
               width: size,

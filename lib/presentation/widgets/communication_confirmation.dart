@@ -11,6 +11,7 @@ import '../preferences_scope.dart';
 import 'choice_picture.dart';
 import 'choice_words.dart';
 import 'press_area.dart';
+import 'press_detector.dart';
 
 /// Persistent answer to "what did I just communicate?": the chosen choice's
 /// picture beside its phrase, exactly as it was when it was chosen.
@@ -276,10 +277,9 @@ class _StopAreaState extends State<_StopArea> {
       canRequestFocus: widget.onStop != null || _hasFocus,
       includeSemantics: false,
       onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
-      child: GestureDetector(
-        onTap: widget.onStop,
-        excludeFromSemantics: true,
-        child: Stack(
+      child: PressDetector(
+        onPressed: widget.onStop,
+        builder: (context, _) => Stack(
           fit: StackFit.passthrough,
           children: [
             widget.child,

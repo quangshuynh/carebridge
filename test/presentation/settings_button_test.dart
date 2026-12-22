@@ -105,6 +105,21 @@ void main() {
     });
   }
 
+  testWidgets('two keys that overlap open nothing once both are let go', (
+    tester,
+  ) async {
+    await pumpCareBridge(tester);
+    await _focusButton(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(_settings, findsNothing);
+  });
+
   testWidgets('a key held while moving on opens nothing', (tester) async {
     await pumpCareBridge(tester);
     await _focusButton(tester);

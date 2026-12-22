@@ -15,6 +15,7 @@ import '../preferences_scope.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/communication_confirmation.dart';
 import '../widgets/focus_ring.dart';
+import '../widgets/press_detector.dart';
 import '../widgets/touch_gate.dart';
 import 'board_buttons.dart';
 import 'board_plan.dart';
@@ -29,8 +30,9 @@ class BoardView extends StatelessWidget {
   /// Sits away from the choices: the button that opens settings.
   final Widget corner;
 
-  /// How far a finger may move on a choice it is held on before the board
-  /// scrolls instead, where it does not all fit. Hands may tremble.
+  /// How far a finger may move on a choice before the board scrolls instead,
+  /// in a window too small for it. Hands may tremble, and slide as they tap.
+  static const _tapSlop = 30.0;
   static const _holdSlop = 60.0;
 
   void _onEscape() =>
@@ -47,11 +49,13 @@ class BoardView extends StatelessWidget {
         autofocus: true,
         skipTraversal: true,
         includeSemantics: false,
-        // A key or switch that is held down counts once, or a folder would
-        // open and its first choice be said as well.
-        onKeyEvent: (_, event) => event is KeyRepeatEvent
-            ? KeyEventResult.handled
-            : KeyEventResult.ignored,
+        onKeyEvent: (_, event) {
+          // A key or switch that is held down counts once, or a folder would
+          // open and its first choice be said as well.
+          if (event is KeyRepeatEvent) return KeyEventResult.handled;
+          if (event is KeyDownEvent) PressDetector.noteKey();
+          return KeyEventResult.ignored;
+        },
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
@@ -76,9 +80,9 @@ class BoardView extends StatelessWidget {
     );
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(
-        gestureSettings: touch.hold == HoldTime.none
-            ? null
-            : const DeviceGestureSettings(touchSlop: _holdSlop),
+        gestureSettings: DeviceGestureSettings(
+          touchSlop: touch.hold == HoldTime.none ? _tapSlop : _holdSlop,
+        ),
       ),
       child: board,
     );

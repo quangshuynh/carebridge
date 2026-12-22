@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show DeviceGestureSettings;
 import 'package:material_ui/material_ui.dart';
 
 import '../../application/board_controller.dart';
@@ -62,11 +63,20 @@ class _TouchPracticeState extends State<TouchPractice> {
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox.square(
               dimension: 176,
-              child: CommunicationChoiceCard(
-                choice: choices.single,
-                languages: languages.shown,
-                isSelected: _controller.message != null,
-                onActivate: () => _controller.activate(choices.single),
+              child: MediaQuery(
+                // A finger that trembles never scrolls the page from here,
+                // just as it does not on the board.
+                data: MediaQuery.of(context).copyWith(
+                  gestureSettings: const DeviceGestureSettings(
+                    touchSlop: double.infinity,
+                  ),
+                ),
+                child: CommunicationChoiceCard(
+                  choice: choices.single,
+                  languages: languages.shown,
+                  isSelected: _controller.message != null,
+                  onActivate: () => _controller.activate(choices.single),
+                ),
               ),
             ),
           ),

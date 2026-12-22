@@ -268,7 +268,7 @@ void main() {
           )
           .position;
       Future<void> scrollDown() async {
-        await tester.drag(grid, const Offset(0, -900));
+        await tester.fling(grid, const Offset(0, -900), 3000);
         await tester.pumpAndSettle();
         expect(position().pixels, position().maxScrollExtent);
       }
