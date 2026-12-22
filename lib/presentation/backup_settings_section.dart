@@ -56,21 +56,42 @@ String backupOutcomeMessage(
 
 /// Export and import for caregivers, below the other settings. Only shown in
 /// settings, never on the board.
-class BackupSettingsSection extends StatelessWidget {
-  const BackupSettingsSection({
-    required this.controller,
-    required this.textStyle,
-    super.key,
-  });
+class BackupSettingsSection extends StatefulWidget {
+  const BackupSettingsSection({required this.controller, super.key});
   final BoardBackupController controller;
-  final TextStyle textStyle;
 
-  Future<void> _import(BuildContext context) async {
+  @override
+  State<BackupSettingsSection> createState() => _BackupSettingsSectionState();
+}
+
+class _BackupSettingsSectionState extends State<BackupSettingsSection> {
+  BoardBackupController get controller => widget.controller;
+
+  /// What was done, and the button that takes it back.
+  final _result = GlobalKey();
+
+  /// Waits for [work] and brings its result into view, which is often below
+  /// the edge of the screen.
+  Future<void> _showResultOf(Future<void> work) async {
+    await work;
+    await WidgetsBinding.instance.endOfFrame;
+    // If it is taller than the screen, its start counts.
+    for (final policy in [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      final result = _result.currentContext;
+      if (result == null || !result.mounted) return;
+      await Scrollable.ensureVisible(result, alignmentPolicy: policy);
+    }
+  }
+
+  Future<void> _import() async {
     final backup = await controller.chooseImport();
     if (backup == null) return;
     var confirmed = false;
     try {
-      if (context.mounted) {
+      if (mounted) {
         confirmed = await askCaregiver(
           context,
           (context) => ImportQuestion(
@@ -92,64 +113,57 @@ class BackupSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
-    final palette = CareBridgePalette.of(context);
-    final bodyStyle = TextStyle(color: palette.ink, fontSize: 18);
     return ListenableBuilder(
       listenable: Listenable.merge([controller, controller.library]),
       builder: (context, _) {
         final busy = controller.isBusy;
         final outcome = controller.outcome;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return CaregiverSection(
+          title: messages.backupTitle,
+          help: messages.backupBody,
           children: [
-            Semantics(
-              container: true,
-              header: true,
-              child: Text(messages.backupTitle, style: textStyle),
-            ),
-            const SizedBox(height: 8),
-            Text(messages.backupBody, style: bodyStyle),
-            const SizedBox(height: 16),
             CaregiverButton(
               key: const Key('backup-export'),
               icon: Icons.save_alt_rounded,
               label: messages.backupExport,
-              onPressed: busy ? null : controller.export,
+              onPressed: busy ? null : () => _showResultOf(controller.export()),
             ),
-            const SizedBox(height: 12),
             CaregiverButton(
               key: const Key('backup-import'),
               icon: Icons.restore_page_rounded,
               label: messages.backupImport,
-              onPressed: busy ? null : () => _import(context),
+              onPressed: busy ? null : () => _showResultOf(_import()),
             ),
             // Below both buttons, so a message never moves them.
-            if (outcome != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: _BackupStatus(
-                  outcome: outcome,
-                  message: backupOutcomeMessage(
-                    messages,
-                    outcome,
-                    problem: controller.problem,
-                    leftOut: controller.leftOut,
-                  ),
-                ),
+            Padding(
+              key: _result,
+              padding: const EdgeInsets.only(top: 4, bottom: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  if (outcome != null)
+                    _BackupStatus(
+                      outcome: outcome,
+                      message: backupOutcomeMessage(
+                        messages,
+                        outcome,
+                        problem: controller.problem,
+                        leftOut: controller.leftOut,
+                      ),
+                    ),
+                  if (controller.canUndoImport)
+                    CaregiverSmallButton(
+                      key: const Key('backup-undo-import'),
+                      icon: Icons.undo_rounded,
+                      label: messages.backupUndoImport,
+                      onPressed: busy
+                          ? null
+                          : () => _showResultOf(controller.undoImport()),
+                    ),
+                ],
               ),
-            if (controller.canUndoImport)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CaregiverSmallButton(
-                    key: const Key('backup-undo-import'),
-                    icon: Icons.undo_rounded,
-                    label: messages.backupUndoImport,
-                    onPressed: controller.undoImport,
-                  ),
-                ),
-              ),
+            ),
           ],
         );
       },

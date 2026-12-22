@@ -85,12 +85,11 @@ class BoardBackupController extends ChangeNotifier {
 
   PreferencesController get preferences => library.preferences;
 
-  /// Whether [undoImport] can take back the import just made: nothing was
-  /// changed since.
+  /// Whether [undoImport] can take back the latest import: no board was
+  /// changed since. Right after a backup without boards, which is not a step
+  /// for undo, it would take back the import before that one.
   bool get canUndoImport =>
-      library.canUndoImport &&
-      (_outcome == BackupOutcome.imported ||
-          _outcome == BackupOutcome.importUndoFailed);
+      library.canUndoImport && _outcome != BackupOutcome.importedWithoutChoices;
 
   /// Forgets the last outcome, for example when settings are opened again.
   void clearOutcome() {
@@ -252,7 +251,7 @@ class BoardBackupController extends ChangeNotifier {
     }
   }
 
-  /// Brings back the settings and boards from before the import just made.
+  /// Brings back the settings and boards from before the latest import.
   Future<void> undoImport() async {
     if (!canUndoImport || !_begin()) return;
     final result = await library.undo();

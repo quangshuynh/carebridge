@@ -276,6 +276,23 @@ void main() {
       expect(device.backup.canUndoImport, isFalse);
     });
 
+    test('can still be taken back after a look at the board and an '
+        'export', () async {
+      final before = libraryOf([englishChoice('home')]);
+      device = await _Device(preferences: _onlyWords, library: before).start();
+      await device.import(whole);
+      device.backup.clearOutcome();
+      expect(device.backup.canUndoImport, isTrue);
+      await device.backup.export();
+      expect(device.backup.canUndoImport, isTrue);
+
+      await device.backup.undoImport();
+      expect(device.backup.outcome, BackupOutcome.importUndone);
+      expect(device.library.library, before);
+      expect(device.preferences.preferences, _onlyWords);
+      expect(device.backup.canUndoImport, isFalse);
+    });
+
     test('is not offered to be taken back once the boards changed', () async {
       await device.import(whole);
       await device.library.edit('board-1', (board) => board.withName('Other'));
@@ -466,6 +483,14 @@ void main() {
         );
         expect(device.library.library, boards);
         expect(device.boardStore.saveCount, 0);
+      });
+
+      test('without choices never offers to take back the import before '
+          'it', () async {
+        await device.import(whole);
+        expect(device.backup.canUndoImport, isTrue);
+        await device.import(version1);
+        expect(device.backup.canUndoImport, isFalse);
       });
 
       test('with nothing set goes back to the default contrast', () async {

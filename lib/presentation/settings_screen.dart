@@ -230,10 +230,7 @@ class SettingsScreen extends StatelessWidget {
         // Last, so its messages never move the controls above.
         if (app.backup case final backup?) ...[
           const SizedBox(height: 48),
-          BackupSettingsSection(
-            controller: backup,
-            textStyle: caregiverTitleStyle(context),
-          ),
+          BackupSettingsSection(controller: backup),
         ],
       ],
     );

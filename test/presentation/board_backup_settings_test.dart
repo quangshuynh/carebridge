@@ -328,6 +328,75 @@ void main() {
     expect(store.saved, const Preferences());
   });
 
+  testWidgets('an import can still be undone after a look at the board', (
+    tester,
+  ) async {
+    const undo = Key('backup-undo-import');
+    files.fileToOpen = _backupOf(highContrast: true);
+    await openSettings(tester);
+    await _tapInSettings(tester, _import);
+    await tester.tap(find.byKey(const Key('import-confirm')));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, const Key('settings-done'));
+    await returnToBoard(tester);
+    expect(paletteOnBoard(tester).isHighContrast, isTrue);
+
+    await holdSettingsButton(tester);
+    await _tapInSettings(tester, undo);
+    expect(_status(tester), startsWith('Import undone.'));
+    expect(find.byKey(undo), findsNothing);
+    expect(store.saved, const Preferences());
+  });
+
+  group('what an export or import did is in view at once', () {
+    const sizes = {
+      'phone': (Size(390, 844), 1.0),
+      'small phone at 2x text': (Size(320, 568), 2.0),
+      'phone landscape at 2x text': (Size(844, 390), 2.0),
+      'tablet landscape': (Size(1024, 768), 1.0),
+    };
+    sizes.forEach((name, layout) {
+      final (size, textScale) = layout;
+      testWidgets('$name, with the buttons at the edge of the screen', (
+        tester,
+      ) async {
+        const status = Key('backup-status');
+        const undo = Key('backup-undo-import');
+        final screen = Offset.zero & size;
+        bool isInView(Key key) =>
+            screen.expandToInclude(tester.getRect(find.byKey(key))) == screen &&
+            find.byKey(key).hitTestable().evaluate().isNotEmpty;
+        Future<void> tapAtEdge(Key key) async {
+          await Scrollable.ensureVisible(
+            tester.element(find.byKey(key, skipOffstage: false)),
+            alignment: 1,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(key));
+          await tester.pumpAndSettle();
+        }
+
+        files.fileToOpen = _backupOf(highContrast: true);
+        await openSettings(tester, size: size, textScale: textScale);
+        await tapAtEdge(_export);
+        expect(isInView(status), isTrue);
+
+        await tapAtEdge(_import);
+        await tester.ensureVisible(find.byKey(const Key('import-confirm')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('import-confirm')));
+        await tester.pumpAndSettle();
+        expect(_status(tester), startsWith('Backup imported.'));
+        expect(isInView(status), isTrue);
+        expect(isInView(undo), isTrue);
+
+        await tapAtEdge(undo);
+        expect(_status(tester), startsWith('Import undone.'));
+        expect(isInView(status), isTrue);
+      });
+    });
+  });
+
   testWidgets('importing an older backup without choices says that they '
       'stay', (tester) async {
     files.fileToOpen = utf8.encode(
