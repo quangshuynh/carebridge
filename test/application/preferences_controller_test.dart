@@ -1,0 +1,111 @@
+import 'dart:async';
+
+import 'package:carebridge/application/preferences_controller.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_preferences_store.dart';
+
+const _large = Preferences(
+  display: DisplayPreferences(wordSize: WordSize.large),
+);
+
+void main() {
+  late FakePreferencesStore store;
+  late PreferencesController controller;
+  late int notifications;
+
+  void create([Preferences? saved]) {
+    store = FakePreferencesStore(saved);
+    controller = PreferencesController(store: store);
+    notifications = 0;
+    controller.addListener(() => notifications++);
+  }
+
+  test('starts with the standard preferences and uses saved ones once '
+      'read', () async {
+    create(_large);
+    expect(controller.preferences, Preferences.standard);
+    await controller.load();
+    expect(controller.preferences, _large);
+    expect(notifications, 1);
+  });
+
+  test('unreadable storage leaves the standard preferences', () async {
+    create(_large);
+    store.loadError = StateError('io');
+    await controller.load();
+    expect(controller.preferences, Preferences.standard);
+    expect(notifications, 0);
+  });
+
+  test('a change applies at once and is saved', () async {
+    create();
+    final saving = controller.updateDisplay(
+      (display) => display.copyWith(wordSize: WordSize.large),
+    );
+    expect(controller.preferences, _large);
+    await saving;
+    expect(store.saved, _large);
+    await controller.updateSound((sound) => sound.copyWith(vibrates: false));
+    await controller.updateTouch(
+      (touch) => touch.copyWith(hold: HoldTime.short),
+    );
+    expect(store.saved!.display.wordSize, WordSize.large);
+    expect(store.saved!.sound.vibrates, isFalse);
+    expect(store.saved!.touch.hold, HoldTime.short);
+  });
+
+  test('changing nothing neither notifies nor saves', () async {
+    create();
+    await controller.update((preferences) => preferences);
+    expect(notifications, 0);
+    expect(store.saveCount, 0);
+  });
+
+  test('a change that cannot be saved lasts for this session', () async {
+    create();
+    store.saveError = StateError('disk full');
+    await controller.update((_) => _large);
+    expect(controller.preferences, _large);
+  });
+
+  test('a change made before the saved preferences are read wins', () async {
+    create(_large);
+    store.pendingLoad = Completer();
+    final loading = controller.load();
+    await controller.updateSound((sound) => sound.copyWith(speaks: false));
+    store.pendingLoad!.complete();
+    await loading;
+    expect(controller.preferences.sound.speaks, isFalse);
+    expect(controller.preferences.display.wordSize, WordSize.standard);
+  });
+
+  test('replacing everything happens only once it is saved', () async {
+    create();
+    store.saveError = StateError('disk full');
+    await expectLater(controller.replaceWith(_large), throwsStateError);
+    expect(controller.preferences, Preferences.standard);
+    expect(notifications, 0);
+    store.saveError = null;
+    await controller.replaceWith(_large);
+    expect(controller.preferences, _large);
+    expect(store.saved, _large);
+  });
+
+  test('erasing goes back to the standard preferences', () async {
+    create(_large);
+    await controller.load();
+    await controller.erase();
+    expect(controller.preferences, Preferences.standard);
+    expect(store.saved, isNull);
+  });
+
+  test('nothing happens after disposal', () async {
+    create();
+    controller.dispose();
+    await controller.update((_) => _large);
+    expect(store.saveCount, 0);
+    await expectLater(controller.replaceWith(_large), throwsStateError);
+  });
+}
