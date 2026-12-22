@@ -75,6 +75,40 @@ void main() {
     expect((await store().load()).library, other);
   });
 
+  group('saving something else alongside', () {
+    test('happens when only replacing the boards is left to do', () async {
+      await store().save(small);
+      await store().save(
+        other,
+        alongside: () async {
+          expect((await store().load()).library, small);
+          expect(File('${saved.path}.new').existsSync(), isTrue);
+        },
+      );
+      expect((await store().load()).library, other);
+    });
+
+    test('keeps the saved boards when it fails', () async {
+      await store().save(small);
+      await expectLater(
+        store().save(other, alongside: () async => throw StateError('full')),
+        throwsStateError,
+      );
+      expect((await store().load()).library, small);
+    });
+
+    test('does not happen when the boards cannot be written', () async {
+      await store().save(small);
+      await Directory('${saved.path}.new').create();
+      var wasCalled = false;
+      await expectLater(
+        store().save(other, alongside: () async => wasCalled = true),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(wasCalled, isFalse);
+    });
+  });
+
   test('refuses to save a board that breaks a rule', () async {
     await store().save(small);
     final broken = BoardLibrary(boards: [boardOf([])], activeId: 'board-1');
@@ -127,7 +161,21 @@ void main() {
       }
     });
 
-    test('are moved aside, not overwritten, by the next save', () async {
+    test('are still known to be damaged after a save that failed', () async {
+      await keep(other, 1);
+      await damage();
+      await Directory('${saved.path}.new').create();
+      await expectLater(
+        store().save(small),
+        throwsA(isA<FileSystemException>()),
+      );
+      // From before the update, and long out of date.
+      final result = await store(earlierBoard: () async => small).load();
+      expect(result.library, other);
+      expect(result.condition, LibraryCondition.recovered);
+    });
+
+    test('are kept aside, not lost, by the next save', () async {
       await damage();
       final text = await saved.readAsString();
       await store().save(small);
@@ -177,6 +225,27 @@ void main() {
       final versions = await store().versions();
       expect(versions, hasLength(FileBoardLibraryStore.maxVersions));
       expect(versions.last.savedAt, now.add(const Duration(minutes: extra)));
+    });
+
+    test('stay in order, with the time that was shown, when the clock was '
+        'set back', () async {
+      for (var i = 1; i <= FileBoardLibraryStore.maxVersions; i++) {
+        await keep(small, i);
+      }
+      final earlier = DateTime.utc(2015);
+      await store().keepVersion(
+        other,
+        reason: VersionReason.reset,
+        at: earlier,
+      );
+      final versions = await store().versions();
+      expect(versions, hasLength(FileBoardLibraryStore.maxVersions));
+      expect(versions.first.library, other);
+      expect(versions.first.savedAt, earlier);
+      expect(versions.last.savedAt, now.add(const Duration(minutes: 2)));
+
+      await saved.writeAsString('damaged');
+      expect((await store().load()).library, other);
     });
 
     test('ignore files that are not versions', () async {

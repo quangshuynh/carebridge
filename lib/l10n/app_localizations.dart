@@ -186,7 +186,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupBody.
   ///
   /// In en, this message translates to:
-  /// **'Save these settings and the choices on the board to a file you keep, or replace them from a CareBridge backup file.'**
+  /// **'Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. They are never part of the device’s own cloud backup, so save a new file after bigger changes.'**
   String get backupBody;
 
   /// No description provided for @backupExport.
@@ -2708,6 +2708,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People'**
   String get readyPeople;
+
+  /// No description provided for @backupImportedWithoutChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup imported. High contrast is now as in the backup. Your choices stay the same.'**
+  String get backupImportedWithoutChoices;
+
+  /// No description provided for @backupUndoImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the import'**
+  String get backupUndoImport;
+
+  /// No description provided for @backupImportUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Import undone. Your settings and choices are as they were before it.'**
+  String get backupImportUndone;
 }
 
 class _AppLocalizationsDelegate

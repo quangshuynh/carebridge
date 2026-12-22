@@ -61,7 +61,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupBody =>
-      'Lưu các cài đặt và lựa chọn trên bảng vào một tập tin để giữ, hoặc thay chúng bằng một tập tin sao lưu của CareBridge.';
+      'Lưu các bảng và cài đặt vào một tập tin để giữ, hoặc thay chúng bằng một tập tin sao lưu của CareBridge. Bản sao lưu đám mây của thiết bị không bao giờ có chúng, nên hãy lưu một tập tin mới sau khi thay đổi nhiều.';
 
   @override
   String get backupExport => 'Xuất bản sao lưu';
@@ -1655,4 +1655,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get readyPeople => 'Người thân';
+
+  @override
+  String get backupImportedWithoutChoices =>
+      'Đã nhập bản sao lưu. Tương phản cao giờ giống như trong bản sao lưu. Các lựa chọn giữ nguyên.';
+
+  @override
+  String get backupUndoImport => 'Hoàn tác lần nhập này';
+
+  @override
+  String get backupImportUndone =>
+      'Đã hoàn tác lần nhập. Cài đặt và lựa chọn trở lại như trước đó.';
 }

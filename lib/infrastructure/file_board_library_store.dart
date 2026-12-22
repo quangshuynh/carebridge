@@ -35,7 +35,10 @@ class FileBoardLibraryStore implements BoardLibraryStore {
 
   static const _fileName = 'boards.json';
   static const _unreadableFileName = 'boards-unreadable.json';
-  static final _versionName = RegExp(r'^(\d{8}T\d{9})-([a-z]+)\.json$');
+
+  /// A number that says which was kept after which, then when and why. The
+  /// clock alone would not do: it may be set back between two versions.
+  static final _versionName = RegExp(r'^(\d{8})-(\d{8}T\d{9})-([a-z]+)\.json$');
 
   Future<File> _file(String name) async =>
       File('${(await _folder()).path}/$name');
@@ -90,21 +93,26 @@ class FileBoardLibraryStore implements BoardLibraryStore {
   }
 
   @override
-  Future<void> save(BoardLibrary library) async {
+  Future<void> save(
+    BoardLibrary library, {
+    Future<void> Function()? alongside,
+  }) async {
     library.validate();
     final file = await _file(_fileName);
     await _keepUnreadable(file);
-    await replaceFile(file, encode(library));
+    await replaceFile(file, encode(library), onceWritten: alongside);
   }
 
   /// Saved boards that could not be read may still be recoverable by hand,
-  /// so the first save after that moves them aside instead of replacing them.
+  /// so the first save after that puts a copy aside. They stay in place until
+  /// the new ones are written: were they gone after a save that failed, it
+  /// would look as if nothing had ever been saved.
   Future<void> _keepUnreadable(File file) async {
     if (!await file.exists()) return;
     try {
       decode(await file.readAsBytes());
     } on Exception {
-      await file.rename((await _file(_unreadableFileName)).path);
+      await file.copy((await _file(_unreadableFileName)).path);
     }
   }
 
@@ -126,13 +134,13 @@ class FileBoardLibraryStore implements BoardLibraryStore {
     final match = _versionName.firstMatch(name);
     if (match == null) return null;
     final reason = VersionReason.values
-        .where((reason) => reason.id == match[2])
+        .where((reason) => reason.id == match[3])
         .firstOrNull;
     if (reason == null) return null;
     try {
       return LibraryVersion(
         id: name,
-        savedAt: _parseTime(match[1]!),
+        savedAt: _parseTime(match[2]!),
         reason: reason,
         library: decode(await file.readAsBytes()),
       );
@@ -149,20 +157,27 @@ class FileBoardLibraryStore implements BoardLibraryStore {
   }) async {
     library.validate();
     final folder = await _versionsFolder;
+    final before = await _versionNames(folder);
+    final last = before.isEmpty
+        ? 0
+        : int.parse(_versionName.firstMatch(before.last)![1]!);
+    final number = '${last + 1}'.padLeft(8, '0');
     await replaceFile(
-      File('${folder.path}/${_formatTime(at)}-${reason.id}.json'),
+      File('${folder.path}/$number-${_formatTime(at)}-${reason.id}.json'),
       encode(library),
     );
-    final names = [
-      await for (final entry in folder.list())
-        if (entry is File) entry.uri.pathSegments.last,
-    ].where(_versionName.hasMatch).toList()..sort();
-    for (final name in names.take(
-      names.length > maxVersions ? names.length - maxVersions : 0,
-    )) {
+    for (final name in before.reversed.skip(maxVersions - 1)) {
       await File('${folder.path}/$name').delete();
     }
   }
+
+  /// Oldest first, also those that cannot be read any more.
+  static Future<List<String>> _versionNames(Directory folder) async => [
+    if (await folder.exists())
+      await for (final entry in folder.list())
+        if (entry is File && _versionName.hasMatch(entry.uri.pathSegments.last))
+          entry.uri.pathSegments.last,
+  ]..sort();
 
   @override
   Future<void> erase() async {
@@ -175,8 +190,7 @@ class FileBoardLibraryStore implements BoardLibraryStore {
     if (await folder.exists()) await folder.delete(recursive: true);
   }
 
-  /// UTC with milliseconds, so names sort by time and never contain
-  /// characters a file system refuses.
+  /// UTC with milliseconds, without characters a file system refuses.
   static String _formatTime(DateTime time) => time
       .toUtc()
       .toIso8601String()

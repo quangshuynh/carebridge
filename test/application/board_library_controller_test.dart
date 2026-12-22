@@ -3,26 +3,40 @@
 import 'dart:async';
 
 import 'package:carebridge/application/board_library_controller.dart';
+import 'package:carebridge/application/preferences_controller.dart';
 import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/board_problem.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:carebridge/services/board_library_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_board_library_store.dart';
+import '../support/fake_preferences_store.dart';
 import '../support/sample_boards.dart';
 
 void main() {
   late FakeBoardLibraryStore store;
+  late FakePreferencesStore preferencesStore;
+  late PreferencesController preferences;
   late BoardLibraryController controller;
   late DateTime time;
   final original = ReadyMadeBoards.originalLibrary();
 
+  setUp(() {
+    preferencesStore = FakePreferencesStore();
+    preferences = PreferencesController(store: preferencesStore);
+  });
+
   Future<void> start([BoardLibrary? saved]) async {
     store = FakeBoardLibraryStore(saved);
     time = DateTime.utc(2026, 9, 20);
-    controller = BoardLibraryController(store: store, now: () => time);
+    controller = BoardLibraryController(
+      preferences: preferences,
+      store: store,
+      now: () => time,
+    );
     await controller.load();
   }
 
@@ -44,12 +58,15 @@ void main() {
   test('saved boards are shown after loading, and a change cannot happen '
       'before', () async {
     store = FakeBoardLibraryStore(fullLibrary())..pendingLoad = Completer();
-    controller = BoardLibraryController(store: store);
+    controller = BoardLibraryController(preferences: preferences, store: store);
     final loading = controller.load();
     expect(controller.library, original);
     expect(controller.isLoaded, isFalse);
     expect((await hide('food')).outcome, BoardEditOutcome.ignored);
-    expect(() => controller.persist(original), throwsStateError);
+    expect(
+      (await controller.import(original, Preferences.standard)).outcome,
+      BoardEditOutcome.ignored,
+    );
     expect(store.saveCount, 0);
     store.pendingLoad!.complete();
     await loading;
@@ -60,7 +77,7 @@ void main() {
   test('boards that cannot be read are reported, left alone, and replaced '
       'only by a change', () async {
     store = FakeBoardLibraryStore()..savedText = '{"active';
-    controller = BoardLibraryController(store: store);
+    controller = BoardLibraryController(preferences: preferences, store: store);
     await controller.load();
     expect(controller.library, original);
     expect(controller.condition, LibraryCondition.unreadable);
@@ -74,7 +91,7 @@ void main() {
       'next save', () async {
     store = FakeBoardLibraryStore(fullLibrary())
       ..condition = LibraryCondition.recovered;
-    controller = BoardLibraryController(store: store);
+    controller = BoardLibraryController(preferences: preferences, store: store);
     await controller.load();
     expect(controller.condition, LibraryCondition.recovered);
     expect(controller.library, fullLibrary());
@@ -98,7 +115,10 @@ void main() {
       );
       expect(controller.active.choices.first.id, 'finished');
 
-      final restarted = BoardLibraryController(store: store);
+      final restarted = BoardLibraryController(
+        preferences: preferences,
+        store: store,
+      );
       await restarted.load();
       expect(restarted.library, controller.library);
       expect(restarted.active.byId('food')!.isVisible, isFalse);
@@ -264,17 +284,73 @@ void main() {
   });
 
   group('importing', () {
+    const settings = Preferences(menuLanguage: MenuLanguage.vietnamese);
     setUp(start);
 
-    test('saves first, shows later, and keeps what it replaces', () async {
-      await controller.persist(fullLibrary());
-      expect(controller.library, original);
-      expect(store.saved, fullLibrary());
+    /// In memory and in storage.
+    void expectBoth(BoardLibrary boards, Preferences? settings) {
+      expect(controller.library, boards);
+      expect(store.saved, boards);
+      expect(preferences.preferences, settings);
+      expect(preferencesStore.saved, settings);
+    }
+
+    test('replaces boards and settings, and undo and redo do too', () async {
+      final result = await controller.import(fullLibrary(), settings);
+      expect(result.isSaved, isTrue);
+      expect(result.kind, BoardEditKind.import);
+      expectBoth(fullLibrary(), settings);
+      expect(store.kept.single.library, original);
       expect(store.kept.single.reason, VersionReason.import);
-      controller.adopt(fullLibrary());
-      expect(controller.library, fullLibrary());
+      expect(controller.canUndoImport, isTrue);
+
       await controller.undo();
-      expect(controller.library, original);
+      expectBoth(original, Preferences.standard);
+      expect(controller.canUndoImport, isFalse);
+      await controller.redo();
+      expectBoth(fullLibrary(), settings);
+      expect(controller.canUndoImport, isTrue);
+    });
+
+    test('changes made since are undone one by one, the settings with the '
+        'import', () async {
+      await controller.import(fullLibrary(), settings);
+      await controller.edit('board-1', (board) => board.withName('Other'));
+      expect(controller.canUndoImport, isFalse);
+      await controller.undo();
+      expectBoth(fullLibrary(), settings);
+      await controller.undo();
+      expectBoth(original, Preferences.standard);
+    });
+
+    test('other settings alone are imported as well', () async {
+      await controller.import(original, settings);
+      expectBoth(original, settings);
+      await controller.undo();
+      expectBoth(original, Preferences.standard);
+    });
+
+    test('changes neither when one of them cannot be saved', () async {
+      await controller.edit('board-1', (board) => board.withName('Mine'));
+      final mine = controller.library;
+      final before = preferences.preferences;
+      for (final fail in <void Function(Object?)>[
+        (error) => store.keepError = error,
+        (error) => store.saveError = error,
+        (error) => store.replaceError = error,
+        (error) => preferencesStore.saveError = error,
+      ]) {
+        controller.beginVisit();
+        fail(StateError('disk full'));
+        final result = await controller.import(fullLibrary(), settings);
+        expect(result.outcome, BoardEditOutcome.saveFailed);
+        expect(controller.library, mine);
+        expect(store.saved, mine);
+        expect(preferences.preferences, before);
+        expect(preferencesStore.saved, anyOf(isNull, before));
+        expect(controller.canUndoImport, isFalse);
+        fail(null);
+      }
     });
 
     test('refuses an invalid library', () async {
@@ -282,11 +358,10 @@ void main() {
         boards: [boardOf(const [])],
         activeId: 'board-1',
       );
-      await expectLater(
-        controller.persist(broken),
-        throwsA(isA<BoardException>()),
-      );
+      final result = await controller.import(broken, settings);
+      expect(result.outcome, BoardEditOutcome.rejected);
       expect(store.saveCount, 0);
+      expect(preferencesStore.saveCount, 0);
       expect(controller.isSaving, isFalse);
     });
   });
@@ -323,7 +398,7 @@ void main() {
   });
 
   test('without a store boards are kept in memory', () async {
-    controller = BoardLibraryController();
+    controller = BoardLibraryController(preferences: preferences);
     expect(controller.isLoaded, isTrue);
     expect((await hide('food')).isSaved, isTrue);
     expect(await controller.versions(), isEmpty);

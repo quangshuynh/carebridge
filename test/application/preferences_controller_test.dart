@@ -70,15 +70,34 @@ void main() {
     expect(controller.preferences, _large);
   });
 
-  test('a change made before the saved preferences are read wins', () async {
+  test('a change made before the saved preferences are read wins, and every '
+      'other one is as saved', () async {
     create(_large);
     store.pendingLoad = Completer();
     final loading = controller.load();
     await controller.updateSound((sound) => sound.copyWith(speaks: false));
+    expect(controller.preferences.sound.speaks, isFalse, reason: 'at once');
+    expect(store.saved, _large, reason: 'nothing saved is replaced yet');
     store.pendingLoad!.complete();
     await loading;
-    expect(controller.preferences.sound.speaks, isFalse);
-    expect(controller.preferences.display.wordSize, WordSize.standard);
+    for (final result in [controller.preferences, store.saved!]) {
+      expect(result.sound.speaks, isFalse);
+      expect(result.display.wordSize, WordSize.large);
+    }
+  });
+
+  test('replacing everything before the saved preferences are read is '
+      'final', () async {
+    create(_large);
+    store.pendingLoad = Completer();
+    final loading = controller.load();
+    await controller.updateSound((sound) => sound.copyWith(speaks: false));
+    const other = Preferences(menuLanguage: MenuLanguage.vietnamese);
+    await controller.replaceWith(other);
+    store.pendingLoad!.complete();
+    await loading;
+    expect(controller.preferences, other);
+    expect(store.saved, other);
   });
 
   test('replacing everything happens only once it is saved', () async {

@@ -16,6 +16,9 @@ class FakeBoardLibraryStore implements BoardLibraryStore {
   int saveCount = 0;
   Object? loadError;
   Object? saveError;
+
+  /// Fails after everything else is saved, as the very last step.
+  Object? replaceError;
   Object? keepError;
   Object? eraseError;
 
@@ -38,9 +41,14 @@ class FakeBoardLibraryStore implements BoardLibraryStore {
   }
 
   @override
-  Future<void> save(BoardLibrary library) async {
+  Future<void> save(
+    BoardLibrary library, {
+    Future<void> Function()? alongside,
+  }) async {
     await pendingSave?.future;
     if (saveError != null) throw saveError!;
+    await alongside?.call();
+    if (replaceError != null) throw replaceError!;
     saveCount++;
     savedText = _encode(library);
   }

@@ -18,6 +18,7 @@ String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) =>
         BoardEditKind.redo => messages.editRedone,
         BoardEditKind.restore => messages.editRestored,
         BoardEditKind.startOver => messages.editStartedOver,
+        BoardEditKind.import => messages.backupImported,
       },
       BoardEditOutcome.saveFailed => messages.editSaveFailed,
       BoardEditOutcome.rejected => switch (result!.problem) {

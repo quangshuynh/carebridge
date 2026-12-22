@@ -3,8 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../domain/board/board.dart';
 import '../domain/board/board_library.dart';
 import '../domain/board/board_problem.dart';
+import '../domain/preferences/preferences.dart';
 import '../domain/vocabulary/ready_made_boards.dart';
 import '../services/board_library_store.dart';
+import 'preferences_controller.dart';
 
 enum BoardEditOutcome {
   /// The change is saved and shown.
@@ -21,7 +23,7 @@ enum BoardEditOutcome {
 }
 
 /// What the caregiver did, so they can be told what happened.
-enum BoardEditKind { change, undo, redo, restore, startOver }
+enum BoardEditKind { change, undo, redo, restore, startOver, import }
 
 @immutable
 class BoardEditResult {
@@ -37,14 +39,24 @@ class BoardEditResult {
   bool get isSaved => outcome == BoardEditOutcome.saved;
 }
 
+/// Something undo or redo can go back to: the boards, and the settings where
+/// those were replaced together with them.
+typedef _Step = ({BoardLibrary boards, Preferences? settings});
+
 /// Owns the caregiver's boards. The original choices are shown until saved
 /// boards are read, and when nothing usable is saved. Every change is saved
 /// first and shown only once saved, so what the board shows is always what
 /// will be there after a restart.
 class BoardLibraryController extends ChangeNotifier {
-  BoardLibraryController({this.store, DateTime Function()? now})
-    : _now = now ?? DateTime.now,
-      _isLoaded = store == null;
+  BoardLibraryController({
+    required this.preferences,
+    this.store,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now,
+       _isLoaded = store == null;
+
+  /// Replaced together with the boards by [import].
+  final PreferencesController preferences;
 
   /// Null keeps the boards in memory only.
   final BoardLibraryStore? store;
@@ -58,8 +70,8 @@ class BoardLibraryController extends ChangeNotifier {
   bool _isSaving = false;
   bool _isDisposed = false;
   BoardEditResult? _lastResult;
-  final _undoSteps = <BoardLibrary>[];
-  final _redoSteps = <BoardLibrary>[];
+  final _undoSteps = <_Step>[];
+  final _redoSteps = <_Step>[];
 
   /// The boards last kept as an earlier version during this visit to
   /// settings, so one visit does not fill the list with its every step.
@@ -84,6 +96,10 @@ class BoardLibraryController extends ChangeNotifier {
 
   bool get canUndo => _undoSteps.isNotEmpty;
   bool get canRedo => _redoSteps.isNotEmpty;
+
+  /// Whether [undo] would take back an [import], as nothing was changed
+  /// since.
+  bool get canUndoImport => _undoSteps.lastOrNull?.settings != null;
 
   Future<void> load() async {
     if (_isLoaded) return;
@@ -132,9 +148,9 @@ class BoardLibraryController extends ChangeNotifier {
     BoardLibrary Function(BoardLibrary library) change,
   ) => _apply(BoardEditKind.change, VersionReason.changes, change);
 
-  Future<BoardEditResult> undo() => _step(BoardEditKind.undo);
+  Future<BoardEditResult> undo() => _goBack(BoardEditKind.undo);
 
-  Future<BoardEditResult> redo() => _step(BoardEditKind.redo);
+  Future<BoardEditResult> redo() => _goBack(BoardEditKind.redo);
 
   Future<List<LibraryVersion>> versions() async =>
       await store?.versions() ?? [];
@@ -152,11 +168,21 @@ class BoardLibraryController extends ChangeNotifier {
     (_) => ReadyMadeBoards.originalLibrary(),
   );
 
+  /// Replaces all boards and settings by those of a backup, or neither.
+  Future<BoardEditResult> import(BoardLibrary boards, Preferences settings) =>
+      _apply(
+        BoardEditKind.import,
+        VersionReason.import,
+        (_) => boards,
+        settings: settings,
+      );
+
   Future<BoardEditResult> _apply(
     BoardEditKind kind,
     VersionReason reason,
-    BoardLibrary Function(BoardLibrary library) change,
-  ) async {
+    BoardLibrary Function(BoardLibrary library) change, {
+    Preferences? settings,
+  }) async {
     if (!_canChange) return _ignored(kind);
     final BoardLibrary next;
     try {
@@ -170,11 +196,12 @@ class BoardLibraryController extends ChangeNotifier {
         ),
       );
     }
-    final previous = _library;
-    if (next == previous && _condition == LibraryCondition.fine) {
+    final step = (boards: next, settings: settings);
+    final previous = _nowFor(step);
+    if (step == previous && _condition == LibraryCondition.fine) {
       return _finish(BoardEditResult(BoardEditOutcome.saved, kind: kind));
     }
-    final result = await _save(next, kind, reason);
+    final result = await _save(step, kind, reason);
     if (result.isSaved) {
       _undoSteps.add(previous);
       if (_undoSteps.length > maxUndoSteps) _undoSteps.removeAt(0);
@@ -183,12 +210,18 @@ class BoardLibraryController extends ChangeNotifier {
     return _finish(result);
   }
 
-  Future<BoardEditResult> _step(BoardEditKind kind) async {
+  /// What to go back to after [step].
+  _Step _nowFor(_Step step) => (
+    boards: _library,
+    settings: step.settings == null ? null : preferences.preferences,
+  );
+
+  Future<BoardEditResult> _goBack(BoardEditKind kind) async {
     final (from, to) = kind == BoardEditKind.undo
         ? (_undoSteps, _redoSteps)
         : (_redoSteps, _undoSteps);
     if (!_canChange || from.isEmpty) return _ignored(kind);
-    final previous = _library;
+    final previous = _nowFor(from.last);
     final result = await _save(from.last, kind, VersionReason.changes);
     if (result.isSaved) {
       from.removeLast();
@@ -203,7 +236,7 @@ class BoardLibraryController extends ChangeNotifier {
       BoardEditResult(BoardEditOutcome.ignored, kind: kind);
 
   Future<BoardEditResult> _save(
-    BoardLibrary next,
+    _Step next,
     BoardEditKind kind,
     VersionReason reason,
   ) async {
@@ -217,16 +250,21 @@ class BoardLibraryController extends ChangeNotifier {
       _isSaving = false;
     }
     _condition = LibraryCondition.fine;
-    _library = next;
+    _library = next.boards;
+    if (next.settings case final settings?) preferences.adopt(settings);
     return BoardEditResult(BoardEditOutcome.saved, kind: kind);
   }
 
   /// Saves [next], keeping the boards as they are now as an earlier version
   /// first. Everything but an ordinary change replaces all boards at once,
   /// so it only goes ahead when that worked.
-  Future<void> _persist(BoardLibrary next, VersionReason reason) async {
+  Future<void> _persist(_Step next, VersionReason reason) async {
+    final settings = next.settings;
     final store = this.store;
-    if (store == null) return;
+    if (store == null) {
+      if (settings != null) await preferences.persist(settings);
+      return;
+    }
     final isOrdinary = reason == VersionReason.changes;
     if (isOrdinary ? _keptThisVisit == null : _keptThisVisit != _library) {
       try {
@@ -236,31 +274,25 @@ class BoardLibraryController extends ChangeNotifier {
         if (!isOrdinary) rethrow;
       }
     }
-    await store.save(next);
-  }
-
-  /// Saves [next] without showing it, for an import that must save settings
-  /// too before anything changes. Throws when it cannot.
-  Future<void> persist(BoardLibrary next) async {
-    if (!_canChange) throw StateError('The boards cannot be saved right now.');
-    next.validate();
-    _isSaving = true;
+    if (settings == null) return store.save(next.boards);
+    final before = preferences.preferences;
+    var areSettingsSaved = false;
     try {
-      await _persist(next, VersionReason.import);
-    } finally {
-      _isSaving = false;
+      await store.save(
+        next.boards,
+        alongside: () async {
+          await preferences.persist(settings);
+          areSettingsSaved = true;
+        },
+      );
+    } catch (_) {
+      if (areSettingsSaved) {
+        try {
+          await preferences.persist(before);
+        } catch (_) {}
+      }
+      rethrow;
     }
-  }
-
-  /// Shows [library], already saved with [persist].
-  void adopt(BoardLibrary library) {
-    if (_isDisposed) return;
-    _undoSteps.add(_library);
-    _redoSteps.clear();
-    _condition = LibraryCondition.fine;
-    _lastResult = null;
-    _library = library;
-    _notify();
   }
 
   /// Deletes every board and earlier version from the device. Throws, and

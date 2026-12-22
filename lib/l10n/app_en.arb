@@ -36,7 +36,7 @@
   "settingsChoicesBody": "Add choices, change their words, pictures, and order, or hide them from the board.",
   "editChoices": "Edit choices",
   "backupTitle": "Backup",
-  "backupBody": "Save these settings and the choices on the board to a file you keep, or replace them from a CareBridge backup file.",
+  "backupBody": "Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. They are never part of the device’s own cloud backup, so save a new file after bigger changes.",
   "backupExport": "Export board backup",
   "backupImport": "Import board backup",
   "backupExported": "Backup saved. Your settings are unchanged.",
@@ -1232,5 +1232,8 @@
   "readyComfort": "Comfort",
   "readyFeelings": "Feelings",
   "readyPreferences": "Likes and wishes",
-  "readyPeople": "People"
+  "readyPeople": "People",
+  "backupImportedWithoutChoices": "Backup imported. High contrast is now as in the backup. Your choices stay the same.",
+  "backupUndoImport": "Undo the import",
+  "backupImportUndone": "Import undone. Your settings and choices are as they were before it."
 }

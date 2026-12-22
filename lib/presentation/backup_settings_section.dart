@@ -9,6 +9,7 @@ import '../domain/preferences/preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'care_bridge_theme.dart';
 import 'messages.dart';
+import 'widgets/caregiver_widgets.dart';
 
 /// The words shown for each backup outcome. Every failure says that nothing
 /// changed, because nothing does.
@@ -31,6 +32,12 @@ String backupOutcomeMessage(
       return messages.backupExportTooLarge;
     case BackupOutcome.imported:
       return messages.backupImported;
+    case BackupOutcome.importedWithoutChoices:
+      return messages.backupImportedWithoutChoices;
+    case BackupOutcome.importUndone:
+      return messages.backupImportUndone;
+    case BackupOutcome.importUndoFailed:
+      return messages.editSaveFailed;
     case BackupOutcome.importCancelled:
       return messages.backupImportCancelled;
     case BackupOutcome.importUnreadable:
@@ -93,7 +100,7 @@ class BackupSettingsSection extends StatelessWidget {
     final palette = CareBridgePalette.of(context);
     final bodyStyle = TextStyle(color: palette.ink, fontSize: 18);
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([controller, controller.library]),
       builder: (context, _) {
         final busy = controller.isBusy;
         final outcome = controller.outcome;
@@ -134,6 +141,19 @@ class BackupSettingsSection extends StatelessWidget {
                     outcome,
                     problem: controller.problem,
                     leftOut: controller.leftOut,
+                  ),
+                ),
+              ),
+            if (controller.canUndoImport)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CaregiverSmallButton(
+                    key: const Key('backup-undo-import'),
+                    icon: Icons.undo_rounded,
+                    label: messages.backupUndoImport,
+                    onPressed: controller.undoImport,
                   ),
                 ),
               ),
@@ -186,8 +206,13 @@ class _BackupStatus extends StatelessWidget {
   final BackupOutcome outcome;
   final String message;
 
-  bool get _succeeded =>
-      outcome == BackupOutcome.exported || outcome == BackupOutcome.imported;
+  bool get _succeeded => switch (outcome) {
+    BackupOutcome.exported ||
+    BackupOutcome.imported ||
+    BackupOutcome.importedWithoutChoices ||
+    BackupOutcome.importUndone => true,
+    _ => false,
+  };
 
   bool get _cancelled =>
       outcome == BackupOutcome.exportCancelled ||

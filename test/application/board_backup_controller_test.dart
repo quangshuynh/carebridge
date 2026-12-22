@@ -72,22 +72,26 @@ class _Device {
   final files = FakeBackupFiles();
   late final preferences = PreferencesController(store: preferencesStore);
   late final library = BoardLibraryController(
+    preferences: preferences,
     store: boardStore,
     now: () => DateTime(2026, 11, 3, 9),
   );
   late final backup = BoardBackupController(
     files: files,
-    preferences: preferences,
     library: library,
     media: media,
     now: () => DateTime(2026, 11, 3, 9),
   );
-  int notifications = 0;
+
+  /// Everything that was on screen since the start.
+  final shown = <(Preferences, BoardLibrary)>[];
 
   Future<_Device> start() async {
     await Future.wait([preferences.load(), library.load()]);
-    preferences.addListener(() => notifications++);
-    library.addListener(() => notifications++);
+    void look() => shown.add((preferences.preferences, library.library));
+    look();
+    preferences.addListener(look);
+    library.addListener(look);
     return this;
   }
 
@@ -107,7 +111,7 @@ void main() {
     expect(device.library.library, library);
     expect(device.preferencesStore.saveCount, 0);
     expect(device.boardStore.saveCount, 0);
-    expect(device.notifications, 0);
+    expect(device.shown.toSet(), {(preferences, library)});
   }
 
   group('export', () {
@@ -213,6 +217,7 @@ void main() {
   });
 
   group('import', () {
+    final whole = _backupOf(_changed, fullLibrary(), _fullMedia().files);
     setUp(() async => device = await _Device(preferences: _onlyWords).start());
 
     test('a valid backup is offered, then replaces settings, boards, '
@@ -247,8 +252,37 @@ void main() {
       final kept = device.boardStore.kept.single;
       expect(kept.reason, VersionReason.import);
       expect(kept.library, before);
-      expect((await device.library.undo()).isSaved, isTrue);
+    });
+
+    test('all of it can be taken back', () async {
+      final before = libraryOf([englishChoice('home')]);
+      device = await _Device(preferences: _onlyWords, library: before).start();
+      expect(device.backup.canUndoImport, isFalse);
+      await device.import(whole);
+      expect(device.backup.canUndoImport, isTrue);
+
+      device.boardStore.saveError = StateError('disk full');
+      await device.backup.undoImport();
+      expect(device.backup.outcome, BackupOutcome.importUndoFailed);
+      expect(device.preferences.preferences, _changed);
+      expect(device.backup.canUndoImport, isTrue, reason: 'to try again');
+
+      device.boardStore.saveError = null;
+      await device.backup.undoImport();
+      expect(device.backup.outcome, BackupOutcome.importUndone);
       expect(device.boardStore.saved, before);
+      expect(device.preferences.preferences, _onlyWords);
+      expect(device.preferencesStore.saved, _onlyWords);
+      expect(device.backup.canUndoImport, isFalse);
+    });
+
+    test('is not offered to be taken back once the boards changed', () async {
+      await device.import(whole);
+      await device.library.edit('board-1', (board) => board.withName('Other'));
+      expect(device.backup.canUndoImport, isFalse);
+      await device.backup.undoImport();
+      expect(device.library.library.byId('board-1')!.name, 'Other');
+      expect(device.backup.outcome, BackupOutcome.imported);
     });
 
     test('declining the confirmation changes nothing', () async {
@@ -276,7 +310,6 @@ void main() {
       expectUnchanged(_onlyWords, _original);
     });
 
-    final whole = _backupOf(_changed, fullLibrary(), _fullMedia().files);
     final rejected = <String, (Uint8List, BackupProblem)>{
       'malformed JSON': (utf8.encode('{"format":'), BackupProblem.notBackup),
       'a future version': (
@@ -359,19 +392,21 @@ void main() {
       expectUnchanged(_onlyWords, _original);
     });
 
-    test('if the settings cannot be saved after the boards, the previous '
-        'boards are saved back and nothing on screen changes', () async {
-      final before = libraryOf([englishChoice('home')]);
-      device = await _Device(preferences: _onlyWords, library: before).start();
+    test('if the settings cannot be saved, the boards are not replaced '
+        'either', () async {
       device.preferencesStore.saveError = StateError('disk full');
       await device.import(whole);
-
       expect(device.backup.outcome, BackupOutcome.importFailed);
-      expect(device.library.library, before);
-      expect(device.boardStore.saved, before);
-      expect(device.preferences.preferences, _onlyWords);
+      expectUnchanged(_onlyWords, _original);
+    });
+
+    test('if the boards cannot be replaced after all, the settings are saved '
+        'back', () async {
+      device.boardStore.replaceError = StateError('disk full');
+      await device.import(whole);
+      expect(device.backup.outcome, BackupOutcome.importFailed);
       expect(device.preferencesStore.saved, _onlyWords);
-      expect(device.notifications, 0);
+      expect(device.shown.toSet(), {(_onlyWords, _original)});
     });
 
     test('an import is not applied while saved boards are still being '
@@ -421,7 +456,8 @@ void main() {
           library: boards,
         ).start();
         await device.import(version1);
-        expect(device.backup.outcome, BackupOutcome.imported);
+        expect(device.backup.outcome, BackupOutcome.importedWithoutChoices);
+        expect(device.backup.canUndoImport, isFalse);
         expect(
           device.preferences.preferences,
           _onlyWords.copyWith(
@@ -462,7 +498,6 @@ void main() {
 
     BoardBackupController backupOn(_Device device) => BoardBackupController(
       files: diskFiles,
-      preferences: device.preferences,
       library: device.library,
       media: device.media,
       now: () => DateTime(2026, 1, 2),

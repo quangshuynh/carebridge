@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupBody =>
-      'Save these settings and the choices on the board to a file you keep, or replace them from a CareBridge backup file.';
+      'Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. They are never part of the device’s own cloud backup, so save a new file after bigger changes.';
 
   @override
   String get backupExport => 'Export board backup';
@@ -1680,4 +1680,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readyPeople => 'People';
+
+  @override
+  String get backupImportedWithoutChoices =>
+      'Backup imported. High contrast is now as in the backup. Your choices stay the same.';
+
+  @override
+  String get backupUndoImport => 'Undo the import';
+
+  @override
+  String get backupImportUndone =>
+      'Import undone. Your settings and choices are as they were before it.';
 }

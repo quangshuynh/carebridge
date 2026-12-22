@@ -14,8 +14,11 @@ import 'settings_code_controller.dart';
 class CareBridge {
   CareBridge(this.services, {DateTime Function()? now})
     : _now = now,
-      library = BoardLibraryController(store: services.boards, now: now),
-      preferences = PreferencesController(store: services.preferences),
+      library = BoardLibraryController(
+        preferences: PreferencesController(store: services.preferences),
+        store: services.boards,
+        now: now,
+      ),
       settingsCode = SettingsCodeController(store: services.settingsCode) {
     board = BoardController(
       speechService: services.speech,
@@ -30,7 +33,6 @@ class CareBridge {
       final files => BoardBackupController(
         files: files,
         library: library,
-        preferences: preferences,
         media: services.media,
         now: now,
       ),
@@ -44,7 +46,7 @@ class CareBridge {
 
   /// The caregiver's boards.
   final BoardLibraryController library;
-  final PreferencesController preferences;
+  PreferencesController get preferences => library.preferences;
 
   /// The optional code asked for before settings open.
   final SettingsCodeController settingsCode;

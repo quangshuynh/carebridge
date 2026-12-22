@@ -59,12 +59,17 @@ abstract interface class BoardLibraryStore {
 
   /// Replaces the saved boards with [library] or, when it throws, leaves
   /// them exactly as they were.
-  Future<void> save(BoardLibrary library);
+  ///
+  /// [alongside] saves what has to change together with the boards. It is
+  /// called when everything is written and only taking the place of the saved
+  /// boards is left to do; when it throws, they stay.
+  Future<void> save(BoardLibrary library, {Future<void> Function()? alongside});
 
   /// Every earlier version that can still be read, newest first.
   Future<List<LibraryVersion>> versions();
 
-  /// Keeps [library] as an earlier version, letting go of the oldest ones.
+  /// Keeps [library] as the newest earlier version, whatever the clock says
+  /// now or said before, letting go of the oldest ones.
   Future<void> keepVersion(
     BoardLibrary library, {
     required VersionReason reason,

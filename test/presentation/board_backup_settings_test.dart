@@ -308,6 +308,44 @@ void main() {
     });
   });
 
+  testWidgets('an import can be undone where it was made', (tester) async {
+    const undo = Key('backup-undo-import');
+    files.fileToOpen = _backupOf(highContrast: true);
+    await openSettings(tester);
+    await _tapInSettings(tester, _import);
+    expect(find.byKey(undo), findsNothing);
+    await tester.tap(find.byKey(const Key('import-confirm')));
+    await tester.pumpAndSettle();
+    expect(await _highContrastState(tester), 'On');
+
+    await _tapInSettings(tester, undo);
+    expect(
+      _status(tester),
+      'Import undone. Your settings and choices are as they were before it.',
+    );
+    expect(find.byKey(undo), findsNothing);
+    expect(await _highContrastState(tester), 'Off');
+    expect(store.saved, const Preferences());
+  });
+
+  testWidgets('importing an older backup without choices says that they '
+      'stay', (tester) async {
+    files.fileToOpen = utf8.encode(
+      '{"format": "carebridge.board-backup", "schemaVersion": 1, '
+      '"settings": {"highContrast": true}}',
+    );
+    await openSettings(tester);
+    await _tapInSettings(tester, _import);
+    await tester.tap(find.byKey(const Key('import-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+      _status(tester),
+      'Backup imported. High contrast is now as in the backup. '
+      'Your choices stay the same.',
+    );
+    expect(await _highContrastState(tester), 'On');
+  });
+
   testWidgets('feedback is cleared when settings are opened again', (
     tester,
   ) async {
@@ -458,11 +496,10 @@ void main() {
           store.saved,
           const Preferences(display: DisplayPreferences(highContrast: true)),
         );
-        await _scrollTo(tester, const Key('backup-status'));
-        expect(
-          find.byKey(const Key('backup-status')).hitTestable(),
-          findsOneWidget,
-        );
+        for (final key in ['backup-status', 'backup-undo-import']) {
+          await _scrollTo(tester, Key(key));
+          expect(find.byKey(Key(key)).hitTestable(), findsOneWidget);
+        }
       });
     });
   });

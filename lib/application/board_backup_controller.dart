@@ -21,6 +21,13 @@ enum BackupOutcome {
   /// Too many or too large photographs and recordings for one file.
   exportTooLarge,
   imported,
+
+  /// An older backup, which holds one setting and no choices.
+  importedWithoutChoices,
+
+  /// The import was taken back, or could not be.
+  importUndone,
+  importUndoFailed,
   importCancelled,
 
   /// The chosen file could not be read at all.
@@ -41,13 +48,11 @@ enum BackupOutcome {
 class BoardBackupController extends ChangeNotifier {
   BoardBackupController({
     required this.files,
-    required this.preferences,
     required this.library,
     this.media,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
   final BackupFiles files;
-  final PreferencesController preferences;
   final BoardLibraryController library;
 
   /// The photographs and recordings. Null when the device keeps none.
@@ -77,6 +82,15 @@ class BoardBackupController extends ChangeNotifier {
   /// How many photographs and recordings the latest export went without
   /// because their files are no longer on the device.
   int get leftOut => _leftOut;
+
+  PreferencesController get preferences => library.preferences;
+
+  /// Whether [undoImport] can take back the import just made: nothing was
+  /// changed since.
+  bool get canUndoImport =>
+      library.canUndoImport &&
+      (_outcome == BackupOutcome.imported ||
+          _outcome == BackupOutcome.importUndoFailed);
 
   /// Forgets the last outcome, for example when settings are opened again.
   void clearOutcome() {
@@ -120,12 +134,21 @@ class BoardBackupController extends ChangeNotifier {
     final boards = library.library;
     final found = <MediaRef, Uint8List>{};
     final missing = <MediaRef>{};
+    var size = 0;
     for (final ref in boards.media) {
       final content = await media?.read(ref);
       if (content == null) {
         missing.add(ref);
-      } else {
-        found[ref] = content;
+        continue;
+      }
+      found[ref] = content;
+      size += content.length;
+      // No need to hold the rest in memory as well.
+      if (size > BackupFormat.maxBytes) {
+        throw const BackupException(
+          BackupProblem.tooLarge,
+          'photographs and recordings',
+        );
       }
     }
     final backup = Backup(
@@ -203,38 +226,41 @@ class BoardBackupController extends ChangeNotifier {
     }
   }
 
-  /// Replaces the settings and boards with those in [backup] once all of it
-  /// is saved. The boards are saved first; if the settings then fail to save,
-  /// the previous boards are saved back. Nothing on screen changes until both
-  /// are saved. A version 1 backup has no boards and leaves them as they are.
+  /// Replaces the settings and boards with those in [backup], or neither.
+  /// Nothing on screen changes until both are saved. A version 1 backup has
+  /// no boards and leaves them as they are.
   Future<void> applyImport(Backup backup) async {
     if (!_isBusy || _isDisposed) return;
-    final boards = backup.library;
-    final previous = library.library;
+    final settings = backup.preferencesOver(preferences.preferences);
     try {
       // Named after their content, these never replace anything, and unused
       // ones are cleared away at the next start.
       for (final MapEntry(key: ref, value: content) in backup.media.entries) {
         await media?.add(ref.kind, content);
       }
-      if (boards != null) await library.persist(boards);
-      try {
-        await preferences.replaceWith(
-          backup.preferencesOver(preferences.preferences),
+      if (backup.library case final boards?) {
+        final result = await library.import(boards, settings);
+        _finish(
+          result.isSaved ? BackupOutcome.imported : BackupOutcome.importFailed,
         );
-      } catch (_) {
-        if (boards != null) {
-          try {
-            await library.persist(previous);
-          } catch (_) {}
-        }
-        rethrow;
+      } else {
+        await preferences.replaceWith(settings);
+        _finish(BackupOutcome.importedWithoutChoices);
       }
-      if (boards != null) library.adopt(boards);
-      _finish(BackupOutcome.imported);
     } catch (_) {
       _finish(BackupOutcome.importFailed);
     }
+  }
+
+  /// Brings back the settings and boards from before the import just made.
+  Future<void> undoImport() async {
+    if (!canUndoImport || !_begin()) return;
+    final result = await library.undo();
+    _finish(
+      result.isSaved
+          ? BackupOutcome.importUndone
+          : BackupOutcome.importUndoFailed,
+    );
   }
 
   /// The caregiver chose not to replace anything.
