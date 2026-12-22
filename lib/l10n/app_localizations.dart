@@ -1353,6 +1353,138 @@ abstract class AppLocalizations {
   /// **'Bring back'**
   String get versionConfirm;
 
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get resetTitle;
+
+  /// No description provided for @resetIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'There are three ways to start over. Each changes only what it says, and asks first.'**
+  String get resetIntro;
+
+  /// No description provided for @resetBoardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards'**
+  String get resetBoardsTitle;
+
+  /// No description provided for @resetBoardsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces every board with the one CareBridge starts with: the original six choices, in English. All other settings stay as they are. The boards here now are kept as an earlier version.'**
+  String get resetBoardsHelp;
+
+  /// No description provided for @resetBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the original choices'**
+  String get resetBoards;
+
+  /// No description provided for @resetBoardsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the original choices?'**
+  String get resetBoardsConfirmTitle;
+
+  /// {boards} is a list of boards.
+  ///
+  /// In en, this message translates to:
+  /// **'These boards are replaced: {boards}. They are kept as an earlier version, and you can undo this.'**
+  String resetBoardsConfirmBody(String boards);
+
+  /// No description provided for @resetBoardsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the boards'**
+  String get resetBoardsConfirm;
+
+  /// No description provided for @resetPreferencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look, sound, and touch'**
+  String get resetPreferencesTitle;
+
+  /// No description provided for @resetPreferencesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts contrast, sizes, sound, the chosen voice, and touch timing back to standard. Boards, the settings language, and the code stay as they are.'**
+  String get resetPreferencesHelp;
+
+  /// No description provided for @resetPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Use standard settings'**
+  String get resetPreferences;
+
+  /// No description provided for @resetPreferencesConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use standard settings?'**
+  String get resetPreferencesConfirmTitle;
+
+  /// No description provided for @resetPreferencesConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything set for look, sound, and touch goes back to standard. You can undo this while this page is open.'**
+  String get resetPreferencesConfirmBody;
+
+  /// No description provided for @resetPreferencesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Look, sound, and touch are back to standard.'**
+  String get resetPreferencesDone;
+
+  /// No description provided for @resetPreferencesUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Look, sound, and touch are as they were before.'**
+  String get resetPreferencesUndone;
+
+  /// No description provided for @resetEverythingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this device'**
+  String get resetEverythingTitle;
+
+  /// No description provided for @resetEverythingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Erases every board, earlier version, photograph, recording, recent choice, and setting, and the code. CareBridge is then as on its first day. This cannot be undone. To keep anything, export a board backup first, under Backup in settings. Backup files are not touched.'**
+  String get resetEverythingHelp;
+
+  /// No description provided for @resetEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything'**
+  String get resetEverything;
+
+  /// No description provided for @resetEverythingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything?'**
+  String get resetEverythingConfirmTitle;
+
+  /// {boards} is a list of boards.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Lost for good: {boards}, every earlier version, photograph, recording, and recent choice, all settings, and the code.'**
+  String resetEverythingConfirmBody(String boards);
+
+  /// No description provided for @resetEverythingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep everything'**
+  String get resetEverythingCancel;
+
+  /// No description provided for @resetEverythingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be erased. Something is still on this device. Try again.'**
+  String get resetEverythingFailed;
+
   /// No description provided for @codeTitle.
   ///
   /// In en, this message translates to:

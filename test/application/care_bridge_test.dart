@@ -1,10 +1,12 @@
-// What connects the parts: what a backup leaves out, and which recent choices
-// are forgotten with a board.
+// What connects the parts: what a backup leaves out, which recent choices are
+// forgotten with a board, and erasing everything.
 import 'package:carebridge/application/care_bridge.dart';
 import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/domain/board/board_page.dart';
 import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:carebridge/services/care_bridge_services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,12 +19,45 @@ import '../support/fake_settings_code_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/sample_boards.dart';
 
+class _Preferences extends FakePreferencesStore {
+  _Preferences(super.saved);
+  Object? eraseError;
+
+  @override
+  Future<void> erase() async {
+    if (eraseError != null) throw eraseError!;
+    await super.erase();
+  }
+}
+
+class _Media extends FakeMediaStore {
+  _Media(super.files);
+  Object? deleteError;
+
+  @override
+  Future<void> keepOnly(Set<MediaRef> used) async {
+    if (deleteError != null) throw deleteError!;
+    await super.keepOnly(used);
+  }
+}
+
+class _RecentChoices extends FakeRecentChoicesStore {
+  _RecentChoices(super.saved);
+  Object? eraseError;
+
+  @override
+  Future<void> erase() async {
+    if (eraseError != null) throw eraseError!;
+    await super.erase();
+  }
+}
+
 void main() {
   late FakeBoardLibraryStore boards;
-  late FakePreferencesStore preferences;
+  late _Preferences preferences;
   late FakeSettingsCodeStore code;
-  late FakeMediaStore media;
-  late FakeRecentChoicesStore recent;
+  late _Media media;
+  late _RecentChoices recent;
   late FakeBackupFiles backups;
   late CareBridge app;
 
@@ -31,18 +66,18 @@ void main() {
     Map<String, List<String>> recentIds = const {},
   ]) async {
     boards = FakeBoardLibraryStore(library);
-    preferences = FakePreferencesStore(
+    preferences = _Preferences(
       const Preferences(
         display: DisplayPreferences(highContrast: true),
         menuLanguage: MenuLanguage.vietnamese,
       ),
     );
     code = FakeSettingsCodeStore('1234');
-    media = FakeMediaStore([
+    media = _Media([
       (MediaKind.photo, samplePhotoBytes),
       (MediaKind.recording, sampleRecordingBytes),
     ]);
-    recent = FakeRecentChoicesStore(recentIds);
+    recent = _RecentChoices(recentIds);
     backups = FakeBackupFiles();
     app = CareBridge(
       CareBridgeServices(
@@ -155,6 +190,99 @@ void main() {
       await pumpEventQueue();
       expect(result.isSaved, isTrue);
       expect(app.library.library.boards, hasLength(1));
+    });
+  });
+
+  group('erasing everything', () {
+    const recentIds = {
+      'board-1': ['rest'],
+      'board-2': ['drink'],
+    };
+
+    void expectAsOnTheFirstDay() {
+      expect(app.library.library, ReadyMadeBoards.originalLibrary());
+      expect(app.library.canUndo, isFalse);
+      expect(app.board.board, ReadyMadeBoards.originalLibrary().active);
+      expect(app.board.message, isNull);
+      expect(app.board.sessionEvents, isEmpty);
+      expect(app.preferences.preferences, Preferences.standard);
+      expect(app.settingsCode.isOn, isFalse);
+    }
+
+    test('deletes every store and starts again as on the first day', () async {
+      await start(fullLibrary(), recentIds);
+      await app.library.edit('board-2', (board) => board.withName('Other'));
+      await app.board.activate(app.board.board.byId('drink')!);
+      expect(boards.kept, isNotEmpty);
+
+      expect(await app.eraseEverything(), isTrue);
+      await pumpEventQueue();
+      expectAsOnTheFirstDay();
+      expect(boards.savedText, isNull);
+      expect(boards.kept, isEmpty);
+      expect(preferences.saved, isNull);
+      expect(code.saved, isNull);
+      expect(media.files, isEmpty);
+      expect(recent.saved, isEmpty);
+    });
+
+    test('forgets the choices of this session too', () async {
+      await start(ReadyMadeBoards.originalLibrary());
+      await app.board.activate(app.board.board.byId('food')!);
+      await app.eraseEverything();
+      await app.library.edit(
+        'board-1',
+        (board) => board.withOptions(const BoardOptions(showsRecent: true)),
+      );
+      await pumpEventQueue();
+      app.board.openPage(BoardPage.recent);
+      expect(app.board.slots, isEmpty);
+    });
+
+    test('goes on when one store fails, and says that something is '
+        'left', () async {
+      final failures = <String, void Function(Object? error)>{
+        'boards': (error) => boards.eraseError = error,
+        'preferences': (error) => preferences.eraseError = error,
+        'code': (error) => code.eraseError = error,
+        'media': (error) => media.deleteError = error,
+        'recent': (error) => recent.eraseError = error,
+      };
+      for (final MapEntry(key: failing, value: fail) in failures.entries) {
+        await start(fullLibrary(), recentIds);
+        fail(StateError('disk'));
+        expect(await app.eraseEverything(), isFalse, reason: failing);
+        await pumpEventQueue();
+        expect(
+          {
+            'boards': boards.savedText != null,
+            'preferences': preferences.saved != null,
+            'code': code.saved != null,
+            'media': media.files.isNotEmpty,
+          },
+          {
+            for (final name in ['boards', 'preferences', 'code', 'media'])
+              name: name == failing,
+          },
+          reason: failing,
+        );
+        // What is left is still shown as it is, not hidden.
+        expect(app.library.library == fullLibrary(), failing == 'boards');
+        expect(app.settingsCode.isOn, failing == 'code');
+
+        fail(null);
+        expect(await app.eraseEverything(), isTrue, reason: failing);
+        expectAsOnTheFirstDay();
+      }
+    });
+
+    test('without any store starts again all the same', () async {
+      app = CareBridge(CareBridgeServices(speech: FakeSpeechService()));
+      addTearDown(app.dispose);
+      await app.load();
+      await app.library.edit('board-1', (board) => board.withName('Other'));
+      expect(await app.eraseEverything(), isTrue);
+      expectAsOnTheFirstDay();
     });
   });
 }

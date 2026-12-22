@@ -569,6 +569,44 @@
     "description": "The safe answer before earlier or standard settings replace the present ones."
   },
   "versionConfirm": "Bring back",
+  "resetTitle": "Start over",
+  "resetIntro": "There are three ways to start over. Each changes only what it says, and asks first.",
+  "resetBoardsTitle": "Boards",
+  "resetBoardsHelp": "Replaces every board with the one CareBridge starts with: the original six choices, in English. All other settings stay as they are. The boards here now are kept as an earlier version.",
+  "resetBoards": "Bring back the original choices",
+  "resetBoardsConfirmTitle": "Bring back the original choices?",
+  "resetBoardsConfirmBody": "These boards are replaced: {boards}. They are kept as an earlier version, and you can undo this.",
+  "@resetBoardsConfirmBody": {
+    "description": "{boards} is a list of boards.",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "resetBoardsConfirm": "Replace the boards",
+  "resetPreferencesTitle": "Look, sound, and touch",
+  "resetPreferencesHelp": "Puts contrast, sizes, sound, the chosen voice, and touch timing back to standard. Boards, the settings language, and the code stay as they are.",
+  "resetPreferences": "Use standard settings",
+  "resetPreferencesConfirmTitle": "Use standard settings?",
+  "resetPreferencesConfirmBody": "Everything set for look, sound, and touch goes back to standard. You can undo this while this page is open.",
+  "resetPreferencesDone": "Look, sound, and touch are back to standard.",
+  "resetPreferencesUndone": "Look, sound, and touch are as they were before.",
+  "resetEverythingTitle": "Everything on this device",
+  "resetEverythingHelp": "Erases every board, earlier version, photograph, recording, recent choice, and setting, and the code. CareBridge is then as on its first day. This cannot be undone. To keep anything, export a board backup first, under Backup in settings. Backup files are not touched.",
+  "resetEverything": "Erase everything",
+  "resetEverythingConfirmTitle": "Erase everything?",
+  "resetEverythingConfirmBody": "This cannot be undone. Lost for good: {boards}, every earlier version, photograph, recording, and recent choice, all settings, and the code.",
+  "@resetEverythingConfirmBody": {
+    "description": "{boards} is a list of boards.",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "resetEverythingCancel": "Keep everything",
+  "resetEverythingFailed": "Not everything could be erased. Something is still on this device. Try again.",
   "codeTitle": "Protect settings",
   "codeOn": "On. A code is asked for.",
   "codeOff": "Off. No code is asked for.",

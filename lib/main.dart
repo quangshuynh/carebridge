@@ -19,6 +19,7 @@ import 'services/care_bridge_services.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final media = FileMediaStore();
+  final earlierBoard = SharedPreferencesEarlierBoard();
   runApp(
     CareBridgeApp(
       services: CareBridgeServices(
@@ -28,7 +29,8 @@ void main() {
         ),
         tactileFeedback: const PlatformTactileFeedback(),
         boards: FileBoardLibraryStore(
-          earlierBoard: SharedPreferencesEarlierBoard().read,
+          earlierBoard: earlierBoard.read,
+          eraseEarlierBoard: earlierBoard.erase,
         ),
         preferences: SharedPreferencesPreferencesStore(),
         settingsCode: SharedPreferencesSettingsCodeStore(),

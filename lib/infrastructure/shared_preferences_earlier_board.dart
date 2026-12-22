@@ -9,8 +9,9 @@ import '../domain/strict_json.dart';
 import '../domain/vocabulary/ready_made_boards.dart';
 
 /// Reads the single board CareBridge kept in key-value storage before it had
-/// several boards, folders, and photographs. The value is never changed or
-/// removed, so going back to that version finds its board again.
+/// several boards, folders, and photographs. The value is never changed, and
+/// removed only when a caregiver erases everything, so going back to that
+/// version finds its board again.
 class SharedPreferencesEarlierBoard {
   SharedPreferencesEarlierBoard({
     Future<SharedPreferences> Function()? preferences,
@@ -38,5 +39,10 @@ class SharedPreferencesEarlierBoard {
     } on FormatException catch (error) {
       throw BoardException(BoardProblem.invalidFormat, error.message);
     }
+  }
+
+  Future<void> erase() async {
+    final removed = await (await _preferences()).remove(boardKey);
+    if (!removed) throw StateError('The earlier board was not removed.');
   }
 }

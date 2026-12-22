@@ -797,6 +797,84 @@ class AppLocalizationsVi extends AppLocalizations {
   String get versionConfirm => 'Trở về';
 
   @override
+  String get resetTitle => 'Bắt đầu lại';
+
+  @override
+  String get resetIntro =>
+      'Có ba cách bắt đầu lại. Mỗi cách chỉ đổi đúng những gì được ghi, và đều hỏi trước.';
+
+  @override
+  String get resetBoardsTitle => 'Các bảng';
+
+  @override
+  String get resetBoardsHelp =>
+      'Thay tất cả các bảng bằng bảng lúc mới dùng CareBridge: sáu lựa chọn ban đầu, bằng tiếng Anh. Mọi cài đặt khác giữ nguyên. Các bảng hiện tại được giữ làm một phiên bản trước.';
+
+  @override
+  String get resetBoards => 'Trở về các lựa chọn ban đầu';
+
+  @override
+  String get resetBoardsConfirmTitle => 'Trở về các lựa chọn ban đầu?';
+
+  @override
+  String resetBoardsConfirmBody(String boards) {
+    return 'Các bảng này sẽ bị thay: $boards. Chúng được giữ làm một phiên bản trước, và vẫn có thể hoàn tác.';
+  }
+
+  @override
+  String get resetBoardsConfirm => 'Thay các bảng';
+
+  @override
+  String get resetPreferencesTitle => 'Hiển thị, âm thanh và cách bấm';
+
+  @override
+  String get resetPreferencesHelp =>
+      'Đưa độ tương phản, cỡ chữ và hình, âm thanh, giọng đọc và cách bấm về mức thông thường. Các bảng, ngôn ngữ cài đặt và mã giữ nguyên.';
+
+  @override
+  String get resetPreferences => 'Dùng cài đặt thông thường';
+
+  @override
+  String get resetPreferencesConfirmTitle => 'Dùng cài đặt thông thường?';
+
+  @override
+  String get resetPreferencesConfirmBody =>
+      'Mọi thứ đã chỉnh về hiển thị, âm thanh và cách bấm sẽ về mức thông thường. Có thể hoàn tác khi trang này còn mở.';
+
+  @override
+  String get resetPreferencesDone =>
+      'Hiển thị, âm thanh và cách bấm đã về mức thông thường.';
+
+  @override
+  String get resetPreferencesUndone =>
+      'Hiển thị, âm thanh và cách bấm đã trở lại như trước.';
+
+  @override
+  String get resetEverythingTitle => 'Tất cả trên thiết bị này';
+
+  @override
+  String get resetEverythingHelp =>
+      'Xóa mọi bảng, phiên bản trước, hình chụp, bản ghi âm, lựa chọn gần đây, cài đặt và mã. CareBridge sẽ như ngày đầu tiên. Không thể hoàn tác. Muốn giữ lại gì thì hãy xuất bản sao lưu trước, ở phần Sao lưu trong cài đặt. Các tập tin sao lưu không bị đụng tới.';
+
+  @override
+  String get resetEverything => 'Xóa hết';
+
+  @override
+  String get resetEverythingConfirmTitle => 'Xóa hết?';
+
+  @override
+  String resetEverythingConfirmBody(String boards) {
+    return 'Không thể hoàn tác. Sẽ mất hẳn: $boards, mọi phiên bản trước, hình chụp, bản ghi âm, lựa chọn gần đây, tất cả cài đặt và mã.';
+  }
+
+  @override
+  String get resetEverythingCancel => 'Giữ lại tất cả';
+
+  @override
+  String get resetEverythingFailed =>
+      'Chưa xóa được hết. Vẫn còn dữ liệu trên thiết bị này. Hãy thử lại.';
+
+  @override
   String get codeTitle => 'Bảo vệ cài đặt';
 
   @override

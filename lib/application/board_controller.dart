@@ -95,8 +95,12 @@ class BoardController extends ChangeNotifier {
   /// is cleared or changed by a caregiver.
   BoardMessage? get message => _message;
   bool get isSpeaking => _isSpeaking;
+
+  /// What was chosen since CareBridge opened. It is never saved.
   List<CommunicationEvent> get sessionEvents =>
       List.unmodifiable(_sessionEvents);
+
+  void forgetSession() => _sessionEvents.clear();
 
   BoardPage get page => _path.last.$1;
 

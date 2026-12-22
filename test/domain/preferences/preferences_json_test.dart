@@ -39,6 +39,14 @@ Map<String, Object?> json() =>
         as Map<String, Object?>;
 
 void main() {
+  test('starting over keeps nothing but the settings language', () {
+    expect(changed.startedOver, isNot(Preferences.standard));
+    expect(
+      changed.startedOver,
+      Preferences(menuLanguage: changed.menuLanguage),
+    );
+  });
+
   test('every setting survives being written and read', () {
     expect(PreferencesJson.decode(json()), changed);
     expect(PreferencesJson.decodeSaved(json()), changed);

@@ -19,9 +19,11 @@ void main() {
 
   FileBoardLibraryStore store({
     Future<BoardLibrary?> Function()? earlierBoard,
+    Future<void> Function()? eraseEarlierBoard,
   }) => FileBoardLibraryStore(
     folder: () async => folder,
     earlierBoard: earlierBoard,
+    eraseEarlierBoard: eraseEarlierBoard,
   );
 
   Future<void> keep(BoardLibrary library, int minute) => store().keepVersion(
@@ -191,5 +193,28 @@ void main() {
     expect((await store().load()).library, isNull);
     expect(await store().versions(), isEmpty);
     expect(folder.listSync(), isEmpty);
+  });
+
+  test('erasing takes the earlier board with it, which would come back '
+      'otherwise', () async {
+    BoardLibrary? earlier = other;
+    final upgraded = store(
+      earlierBoard: () async => earlier,
+      eraseEarlierBoard: () async => earlier = null,
+    );
+    await upgraded.save(small);
+    await upgraded.erase();
+    expect((await upgraded.load()).library, isNull);
+  });
+
+  test('when the earlier board cannot be erased, nothing is, so the boards '
+      'shown are still the saved ones', () async {
+    final upgraded = store(
+      earlierBoard: () async => other,
+      eraseEarlierBoard: () async => throw StateError('storage'),
+    );
+    await upgraded.save(small);
+    await expectLater(upgraded.erase(), throwsStateError);
+    expect((await upgraded.load()).library, small);
   });
 }

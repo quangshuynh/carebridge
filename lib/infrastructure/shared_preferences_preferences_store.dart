@@ -50,7 +50,10 @@ class SharedPreferencesPreferencesStore implements PreferencesStore {
   @override
   Future<void> erase() async {
     final stored = await _preferences();
-    await stored.remove(key);
-    await stored.remove(highContrastKey);
+    for (final name in const [key, highContrastKey]) {
+      if (!await stored.remove(name)) {
+        throw StateError('Preferences were not removed.');
+      }
+    }
   }
 }

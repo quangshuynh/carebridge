@@ -9,6 +9,7 @@ import 'settings/board_layout_screen.dart';
 import 'settings/boards_screen.dart';
 import 'settings/earlier_versions_screen.dart';
 import 'settings/settings_code_screen.dart';
+import 'settings/start_over_screen.dart';
 import 'widgets/caregiver_widgets.dart';
 
 /// Caregiver-facing settings, reached from the board by a deliberate hold.
@@ -137,6 +138,13 @@ class SettingsScreen extends StatelessWidget {
                       SettingsCodeScreen(settingsCode: app.settingsCode),
                 ),
               ),
+            ),
+            CaregiverLink(
+              key: const Key('settings-start-over'),
+              icon: Icons.restart_alt_rounded,
+              title: messages.resetTitle,
+              onPressed: () =>
+                  _open(context, (context) => StartOverScreen(app: app)),
             ),
           ],
         ),

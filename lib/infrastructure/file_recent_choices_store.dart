@@ -49,7 +49,10 @@ class FileRecentChoicesStore implements RecentChoicesStore {
   @override
   Future<void> erase() => _afterLastSave(() async {
     final file = await _file;
-    if (await file.exists()) await file.delete();
+    // The second is left when CareBridge was closed in the middle of a save.
+    for (final file in [file, File('${file.path}.new')]) {
+      if (await file.exists()) await file.delete();
+    }
   });
 
   Future<void> _afterLastSave(Future<void> Function() action) {

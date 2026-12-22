@@ -263,9 +263,16 @@ class BoardLibraryController extends ChangeNotifier {
     _notify();
   }
 
-  /// Deletes every board and earlier version from the device.
+  /// Deletes every board and earlier version from the device. Throws, and
+  /// keeps showing the boards, when it cannot.
   Future<void> erase() async {
-    await store?.erase();
+    if (!_canChange) throw StateError('The boards cannot be erased right now.');
+    _isSaving = true;
+    try {
+      await store?.erase();
+    } finally {
+      _isSaving = false;
+    }
     _undoSteps.clear();
     _redoSteps.clear();
     _keptThisVisit = null;

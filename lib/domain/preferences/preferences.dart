@@ -337,6 +337,9 @@ class Preferences {
   Preferences get withoutSpeech =>
       copyWith(sound: sound.copyWith(speaks: false));
 
+  /// The standard look, sound, and touch, in the same settings language.
+  Preferences get startedOver => Preferences(menuLanguage: menuLanguage);
+
   Preferences copyWith({
     DisplayPreferences? display,
     SoundPreferences? sound,

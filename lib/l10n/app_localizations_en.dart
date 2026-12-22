@@ -803,6 +803,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionConfirm => 'Bring back';
 
   @override
+  String get resetTitle => 'Start over';
+
+  @override
+  String get resetIntro =>
+      'There are three ways to start over. Each changes only what it says, and asks first.';
+
+  @override
+  String get resetBoardsTitle => 'Boards';
+
+  @override
+  String get resetBoardsHelp =>
+      'Replaces every board with the one CareBridge starts with: the original six choices, in English. All other settings stay as they are. The boards here now are kept as an earlier version.';
+
+  @override
+  String get resetBoards => 'Bring back the original choices';
+
+  @override
+  String get resetBoardsConfirmTitle => 'Bring back the original choices?';
+
+  @override
+  String resetBoardsConfirmBody(String boards) {
+    return 'These boards are replaced: $boards. They are kept as an earlier version, and you can undo this.';
+  }
+
+  @override
+  String get resetBoardsConfirm => 'Replace the boards';
+
+  @override
+  String get resetPreferencesTitle => 'Look, sound, and touch';
+
+  @override
+  String get resetPreferencesHelp =>
+      'Puts contrast, sizes, sound, the chosen voice, and touch timing back to standard. Boards, the settings language, and the code stay as they are.';
+
+  @override
+  String get resetPreferences => 'Use standard settings';
+
+  @override
+  String get resetPreferencesConfirmTitle => 'Use standard settings?';
+
+  @override
+  String get resetPreferencesConfirmBody =>
+      'Everything set for look, sound, and touch goes back to standard. You can undo this while this page is open.';
+
+  @override
+  String get resetPreferencesDone =>
+      'Look, sound, and touch are back to standard.';
+
+  @override
+  String get resetPreferencesUndone =>
+      'Look, sound, and touch are as they were before.';
+
+  @override
+  String get resetEverythingTitle => 'Everything on this device';
+
+  @override
+  String get resetEverythingHelp =>
+      'Erases every board, earlier version, photograph, recording, recent choice, and setting, and the code. CareBridge is then as on its first day. This cannot be undone. To keep anything, export a board backup first, under Backup in settings. Backup files are not touched.';
+
+  @override
+  String get resetEverything => 'Erase everything';
+
+  @override
+  String get resetEverythingConfirmTitle => 'Erase everything?';
+
+  @override
+  String resetEverythingConfirmBody(String boards) {
+    return 'This cannot be undone. Lost for good: $boards, every earlier version, photograph, recording, and recent choice, all settings, and the code.';
+  }
+
+  @override
+  String get resetEverythingCancel => 'Keep everything';
+
+  @override
+  String get resetEverythingFailed =>
+      'Not everything could be erased. Something is still on this device. Try again.';
+
+  @override
   String get codeTitle => 'Protect settings';
 
   @override

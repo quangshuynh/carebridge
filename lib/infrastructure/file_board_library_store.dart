@@ -14,6 +14,7 @@ class FileBoardLibraryStore implements BoardLibraryStore {
   FileBoardLibraryStore({
     Future<Directory> Function()? folder,
     this.earlierBoard,
+    this.eraseEarlierBoard,
   }) : _folder = folder ?? careBridgeFolder;
 
   final Future<Directory> Function() _folder;
@@ -22,6 +23,9 @@ class FileBoardLibraryStore implements BoardLibraryStore {
   /// something is saved here. It is only read: the earlier board stays where
   /// it was. Null, or a null result, when there is none.
   final Future<BoardLibrary?> Function()? earlierBoard;
+
+  /// Deletes that board, which would come back once nothing is saved here.
+  final Future<void> Function()? eraseEarlierBoard;
 
   static const format = 'carebridge.boards';
 
@@ -162,6 +166,7 @@ class FileBoardLibraryStore implements BoardLibraryStore {
 
   @override
   Future<void> erase() async {
+    await eraseEarlierBoard?.call();
     for (final name in [_fileName, '$_fileName.new', _unreadableFileName]) {
       final file = await _file(name);
       if (await file.exists()) await file.delete();

@@ -44,6 +44,15 @@ void main() {
     await recent.erase();
   });
 
+  test('erasing also deletes a save that was interrupted', () async {
+    await store().save('board-1', ['food']);
+    final interrupted = File('${file().path}.new')
+      ..writeAsStringSync('{"board-1": ["drink"');
+    await store().erase();
+    expect(interrupted.existsSync(), isFalse);
+    expect(file().existsSync(), isFalse);
+  });
+
   test('a damaged file counts as nothing and is replaced', () async {
     for (final damaged in ['', '{"board-1": ["fo', '[1]', '{"board-1": 3}']) {
       file()

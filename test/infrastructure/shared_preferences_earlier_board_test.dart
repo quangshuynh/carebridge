@@ -47,6 +47,15 @@ void main() {
     );
   });
 
+  test('is gone once it is erased', () async {
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesEarlierBoard.boardKey: savedByEarlierVersion,
+    });
+    await SharedPreferencesEarlierBoard().erase();
+    expect(await SharedPreferencesEarlierBoard().read(), isNull);
+    expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
+  });
+
   test('is refused when it is damaged', () async {
     final json = jsonDecode(savedByEarlierVersion) as Map<String, Object?>;
     for (final damaged in <Object>[

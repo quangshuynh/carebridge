@@ -113,6 +113,31 @@ class CareBridge {
     }
   }
 
+  /// Deletes everything CareBridge keeps on the device, so it is as on its
+  /// first day. What cannot be deleted never keeps the rest from it. Returns
+  /// false when something is left.
+  Future<bool> eraseEverything() async {
+    unawaited(board.clearMessage());
+    unawaited(board.forgetRecent());
+    board.forgetSession();
+    var isAllGone = true;
+    for (final erase in <Future<void>? Function()>[
+      library.erase,
+      preferences.erase,
+      settingsCode.erase,
+      () => services.media?.keepOnly(const {}),
+      // Last, after what the changes above still save.
+      () => services.recentChoices?.erase(),
+    ]) {
+      try {
+        await erase();
+      } catch (_) {
+        isAllGone = false;
+      }
+    }
+    return isAllGone;
+  }
+
   void dispose() {
     library.removeListener(_followLibrary);
     backup?.dispose();

@@ -51,5 +51,6 @@ void main() {
     await store.save(highContrast);
     await store.erase();
     expect(await store.load(), isNull);
+    expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
   });
 }

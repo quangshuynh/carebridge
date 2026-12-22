@@ -301,6 +301,27 @@ void main() {
     expect(controller.canUndo, isFalse);
   });
 
+  test('boards that cannot be erased are still shown', () async {
+    await start(fullLibrary());
+    store.eraseError = StateError('io');
+    await expectLater(controller.erase(), throwsStateError);
+    expect(controller.library, fullLibrary());
+    expect((await controller.startOver()).isSaved, isTrue);
+  });
+
+  test('nothing is erased while a change is saving, which would bring the '
+      'boards back', () async {
+    await start(fullLibrary());
+    store.pendingSave = Completer();
+    final saving = controller.startOver();
+    await expectLater(controller.erase(), throwsStateError);
+    expect(store.saved, fullLibrary());
+    store.pendingSave!.complete();
+    expect((await saving).isSaved, isTrue);
+    await controller.erase();
+    expect(store.savedText, isNull);
+  });
+
   test('without a store boards are kept in memory', () async {
     controller = BoardLibraryController();
     expect(controller.isLoaded, isTrue);
