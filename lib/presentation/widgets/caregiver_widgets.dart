@@ -11,12 +11,24 @@ import 'still_scroll_behavior.dart';
 /// Heading-sized text for caregiver screens, larger on tablets.
 TextStyle caregiverTitleStyle(BuildContext context) {
   final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-  return TextStyle(
-    color: CareBridgePalette.of(context).ink,
+  return caregiverLabelStyle(
+    context,
     fontSize: isTablet ? 28 : 24,
     fontWeight: FontWeight.w800,
-  );
+  ).copyWith(color: CareBridgePalette.of(context).ink);
 }
+
+/// The words on a button. They name their font, because a button does not
+/// take the one around it, and a phone's own font can be another one.
+TextStyle caregiverLabelStyle(
+  BuildContext context, {
+  required double fontSize,
+  FontWeight fontWeight = FontWeight.w700,
+}) => TextStyle(
+  fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+  fontSize: fontSize,
+  fontWeight: fontWeight,
+);
 
 TextStyle caregiverBodyStyle(BuildContext context) =>
     TextStyle(color: CareBridgePalette.of(context).ink, fontSize: 18);
@@ -136,7 +148,7 @@ class CaregiverSmallButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           backgroundColor: palette.surface,
           foregroundColor: palette.ink,
-          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          textStyle: caregiverLabelStyle(context, fontSize: 20),
           side: caregiverBorder(palette),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

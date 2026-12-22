@@ -281,10 +281,7 @@ class _MenuLanguageButton extends StatelessWidget {
                 ),
                 backgroundColor: palette.surface,
                 foregroundColor: palette.ink,
-                textStyle: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
+                textStyle: caregiverLabelStyle(context, fontSize: 18),
                 side: caregiverBorder(palette),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

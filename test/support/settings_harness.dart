@@ -151,8 +151,8 @@ Future<void> expectPageFits(WidgetTester tester, Key list) async {
   }
 }
 
-/// Fails when a word on screen is split over two lines, or when text is cut
-/// off or runs off the screen.
+/// Fails when a word on screen is split over two lines, when text is cut off
+/// or runs off the screen, or when its font is not the one of the app.
 void expectWholeWords(WidgetTester tester) {
   final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
   for (final paragraph in tester.renderObjectList<RenderParagraph>(
@@ -160,18 +160,18 @@ void expectWholeWords(WidgetTester tester) {
     find.descendant(of: find.byType(Text), matching: find.byType(RichText)),
   )) {
     final painter = TextPainter(
-      // Buttons name no font, which gives them one with very wide letters in
-      // tests, unlike on a device.
-      text: TextSpan(
-        style: const TextStyle(fontFamily: 'Roboto'),
-        children: [paragraph.text],
-      ),
+      text: paragraph.text,
       textAlign: paragraph.textAlign,
       textDirection: paragraph.textDirection,
       textScaler: paragraph.textScaler,
       maxLines: paragraph.softWrap ? paragraph.maxLines : 1,
     )..layout(maxWidth: paragraph.constraints.maxWidth);
     final text = painter.plainText;
+    expect(
+      paragraph.text.style?.fontFamily,
+      'Roboto',
+      reason: '"$text" has the font of the app',
+    );
     expect(
       painter.didExceedMaxLines ||
           painter.height > paragraph.constraints.maxHeight,
