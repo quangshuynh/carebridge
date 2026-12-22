@@ -111,6 +111,30 @@ void main() {
     });
   });
 
+  testWidgets('the words of buttons and links below each other line up', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CaregiverButton(
+        icon: Icons.star_rounded,
+        label: 'A button',
+        onPressed: () {},
+      ),
+      below: [
+        CaregiverLink(
+          icon: Icons.star_rounded,
+          title: 'A link',
+          onPressed: () {},
+        ),
+      ],
+    );
+    expect(
+      tester.getTopLeft(find.text('A button')).dx,
+      tester.getTopLeft(find.text('A link')).dx,
+    );
+  });
+
   group('a question', () {
     late List<bool> answers;
 

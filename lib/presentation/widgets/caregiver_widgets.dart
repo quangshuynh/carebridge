@@ -105,10 +105,9 @@ class CaregiverButton extends StatelessWidget {
               icon: Icon(icon, size: 32),
               label: _WholeWords(label),
             )
-          : OutlinedButton.icon(
+          : OutlinedButton(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(72),
-                alignment: AlignmentDirectional.centerStart,
                 padding: padding,
                 backgroundColor: palette.surface,
                 foregroundColor: palette.ink,
@@ -117,8 +116,14 @@ class CaregiverButton extends StatelessWidget {
                 shape: shape,
               ),
               onPressed: onPressed,
-              icon: Icon(icon, size: 36),
-              label: _WholeWords(label),
+              // The words start where those of a CaregiverLink do.
+              child: Row(
+                children: [
+                  Icon(icon, size: 36),
+                  const SizedBox(width: 16),
+                  Expanded(child: _WholeWords(label)),
+                ],
+              ),
             ),
     );
   }
