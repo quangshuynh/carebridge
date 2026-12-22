@@ -59,7 +59,11 @@ class _Color extends StatelessWidget {
               ),
               // The picked color is marked by more than its border.
               child: isPicked
-                  ? Icon(Icons.check_rounded, color: palette.outline, size: 32)
+                  ? Icon(
+                      Icons.check_rounded,
+                      color: palette.colorfulCard.picture,
+                      size: 32,
+                    )
                   : null,
             ),
             const SizedBox(height: 4),
