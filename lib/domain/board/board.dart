@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../choice_visual_catalog.dart';
@@ -149,14 +151,9 @@ class Board {
   /// Every choice, hidden ones and those inside folders included, in the
   /// order a caregiver would read them.
   Iterable<BoardChoice> get everyChoice sync* {
-    yield* _walk(quickAnswers);
-    yield* _walk(choices);
-  }
-
-  static Iterable<BoardChoice> _walk(List<BoardChoice> choices) sync* {
-    for (final choice in choices) {
+    for (final choice in [...quickAnswers, ...choices]) {
       yield choice;
-      if (choice.folder case final folder?) yield* _walk(folder.choices);
+      yield* choice.everyChoiceInside;
     }
   }
 
@@ -167,6 +164,42 @@ class Board {
       if (choice.id == id) return choice;
     }
     return null;
+  }
+
+  /// Every place on the board: the home page, the quick answers, and each
+  /// folder, an outer one before those inside it.
+  List<BoardPlace> get places => [
+    BoardPlace.home,
+    BoardPlace.quickAnswers,
+    for (final choice in everyChoice)
+      if (choice.opensFolder) BoardPlace.folder(choice.id),
+  ];
+
+  /// How many more choices fit in [place], where hidden ones take room too.
+  int roomIn(BoardPlace place) {
+    final here = choicesIn(place);
+    if (here == null) return 0;
+    final most = place == BoardPlace.quickAnswers
+        ? BoardLimits.maxQuickAnswers
+        : BoardLimits.maxChoicesInPlace;
+    return math.min(
+      most - here.length,
+      BoardLimits.maxChoicesOnBoard - everyChoice.length,
+    );
+  }
+
+  /// The ids of those of [others] that would look like a second copy: a
+  /// choice here has the same label in a language the board uses.
+  Set<String> alreadyHere(Iterable<BoardChoice> others) {
+    Iterable<String> labels(BoardChoice choice) => [
+      for (final language in languages.used)
+        if (choice.words[language] case final words?) words.label.toLowerCase(),
+    ];
+    final here = {for (final choice in everyChoice) ...labels(choice)};
+    return {
+      for (final other in others)
+        if (labels(other).any(here.contains)) other.id,
+    };
   }
 
   /// The choices kept in [place], shown and hidden. Null when it is a folder
@@ -378,8 +411,8 @@ class Board {
     final choice = _require(id);
     _requirePlace(place);
     final target = place.folderId;
-    if (target != null &&
-        _walk([choice]).any((inside) => inside.id == target)) {
+    if (target == id ||
+        choice.everyChoiceInside.any((inside) => inside.id == target)) {
       throw BoardException(
         BoardProblem.folderInsideItself,
         '"$id" cannot move inside itself',
@@ -402,7 +435,8 @@ class Board {
   /// Deletes a choice and everything in its folder.
   Board withRemoved(String id) {
     final gone = {
-      for (final choice in _walk([_require(id)])) choice.id,
+      id,
+      for (final inside in _require(id).everyChoiceInside) inside.id,
     };
     return _updatePlace(
         _requirePlaceOf(id),

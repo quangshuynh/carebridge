@@ -93,6 +93,21 @@ void main() {
     expect(changed.byId('board-1'), second.byId('board-1'));
   });
 
+  test('says why a change would be refused without making it', () {
+    expect(
+      second.problemWith('board-1', (board) => board.withRemoved('a')),
+      BoardProblem.noneVisible,
+    );
+    expect(
+      second.problemWith('board-2', (board) => board.withRemoved('b')),
+      isNull,
+    );
+    expect(
+      second.problemWith('board-9', (board) => board),
+      BoardProblem.unknownBoard,
+    );
+  });
+
   test('never deletes the board in use', () {
     expect(
       () => second.withRemoved('board-1'),

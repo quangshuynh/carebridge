@@ -76,6 +76,23 @@ class BoardLibrary {
     )..validate();
   }
 
+  /// Why [change] to one board would be refused, so that what cannot be done
+  /// is never offered. Null when it would go ahead.
+  BoardProblem? problemWith(
+    String boardId,
+    Board Function(Board board) change,
+  ) {
+    try {
+      // The board checks itself, and the other boards stay as they are.
+      final changed = change(_require(boardId));
+      return boardId == activeId && !changed.isUsable
+          ? BoardProblem.noneVisible
+          : null;
+    } on BoardException catch (error) {
+      return error.problem;
+    }
+  }
+
   /// Adds [board] under [nextBoardId], without switching to it.
   BoardLibrary withAdded(Board board) => BoardLibrary(
     boards: [

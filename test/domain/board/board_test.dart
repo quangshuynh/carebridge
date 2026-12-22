@@ -65,6 +65,54 @@ void main() {
       expect(board.choicesIn(const BoardPlace.folder('a')), isNull);
     });
 
+    test('lists every place, an outer folder before those inside it', () {
+      expect(board.places, [
+        BoardPlace.home,
+        BoardPlace.quickAnswers,
+        folder,
+        inner,
+      ]);
+    });
+
+    test('finds everything in a folder, however deep', () {
+      expect(
+        board.byId('folder')!.everyChoiceInside.map((choice) => choice.id),
+        ['b', 'inner', 'c'],
+      );
+      expect(board.byId('a')!.everyChoiceInside, isEmpty);
+    });
+
+    test('knows which other choices would look like a second copy', () {
+      final bilingual = boardOf(
+        [
+          englishChoice('a', label: 'Tea'),
+          englishChoice('folder', inside: [englishChoice('b', label: 'Rice')]),
+        ],
+        languages: const BoardLanguages(
+          shown: [BoardLanguage.english],
+          spoken: [BoardLanguage.vietnamese],
+        ),
+      ).withEdited('a', draft);
+      final others = [
+        englishChoice('same-word-inside-a-folder', label: 'rice'),
+        englishChoice('reworded-away', label: 'Tea'),
+        englishChoice('a', label: 'Something new'),
+      ];
+      expect(bilingual.alreadyHere(others), {'same-word-inside-a-folder'});
+      // Words in a language the board does not use are never seen on it.
+      expect(
+        bilingual
+            .withLanguages(
+              const BoardLanguages(
+                shown: [BoardLanguage.vietnamese],
+                spoken: [BoardLanguage.vietnamese],
+              ),
+            )
+            .alreadyHere(others),
+        isEmpty,
+      );
+    });
+
     test('lists the folders on the way to a page', () {
       expect(board.foldersTo(BoardPlace.home), isEmpty);
       expect(board.foldersTo(inner).map((choice) => choice.id), [
@@ -154,6 +202,32 @@ void main() {
         }
       }, throwsProblem(BoardProblem.tooManyOnBoard));
       expect(crowded.everyChoice, hasLength(BoardLimits.maxChoicesOnBoard));
+    });
+
+    test('there is room up to the limit of the place and of the board', () {
+      expect(board.roomIn(BoardPlace.home), BoardLimits.maxChoicesInPlace - 3);
+      expect(board.roomIn(folder), BoardLimits.maxChoicesInPlace - 2);
+      expect(
+        board.roomIn(BoardPlace.quickAnswers),
+        BoardLimits.maxQuickAnswers - 1,
+      );
+      expect(board.roomIn(const BoardPlace.folder('gone')), 0);
+
+      var crowded = boardOf([
+        for (var i = 0; i < 9; i++) englishChoice('folder-$i', inside: []),
+      ]);
+      const last = BoardPlace.folder('folder-8');
+      for (var i = 0; crowded.roomIn(last) > 0; i++) {
+        crowded = crowded.withAdded(
+          BoardPlace.folder('folder-${i ~/ 24}'),
+          draft,
+        );
+      }
+      expect(crowded.everyChoice, hasLength(BoardLimits.maxChoicesOnBoard));
+      expect(
+        crowded.choicesIn(last)!.length,
+        lessThan(BoardLimits.maxChoicesInPlace),
+      );
     });
 
     test('is refused in a folder that is gone', () {

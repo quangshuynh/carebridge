@@ -151,6 +151,15 @@ class BoardChoice {
   /// Whether choosing it says its phrase.
   bool get isSpoken => folder?.saysPhrase ?? true;
 
+  /// Every choice in its folder, those in folders inside it included, in the
+  /// order a caregiver would read them.
+  Iterable<BoardChoice> get everyChoiceInside sync* {
+    for (final choice in folder?.choices ?? const <BoardChoice>[]) {
+      yield choice;
+      yield* choice.everyChoiceInside;
+    }
+  }
+
   ChoiceColorOption get colorOption => ChoiceVisualCatalog.colorById(colorId)!;
 
   /// The languages to use when [wanted] are asked for: those this choice has
