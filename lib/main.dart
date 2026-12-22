@@ -7,6 +7,8 @@ import 'infrastructure/file_media_store.dart';
 import 'infrastructure/file_picker_backup_files.dart';
 import 'infrastructure/file_recent_choices_store.dart';
 import 'infrastructure/flutter_tts_voice.dart';
+import 'infrastructure/image_picker_photo_source.dart';
+import 'infrastructure/microphone_voice_recorder.dart';
 import 'infrastructure/platform_tactile_feedback.dart';
 import 'infrastructure/recording_player.dart';
 import 'infrastructure/shared_preferences_earlier_board.dart';
@@ -30,6 +32,8 @@ void main() {
         preferences: SharedPreferencesPreferencesStore(),
         recentChoices: FileRecentChoicesStore(),
         media: media,
+        photos: ImagePickerPhotoSource(),
+        recorder: MicrophoneVoiceRecorder(),
         backupFiles: const FilePickerBackupFiles(),
       ),
     ),

@@ -8,8 +8,10 @@ import 'package:carebridge/services/backup_files.dart';
 import 'package:carebridge/services/board_library_store.dart';
 import 'package:carebridge/services/care_bridge_services.dart';
 import 'package:carebridge/services/media_store.dart';
+import 'package:carebridge/services/photo_source.dart';
 import 'package:carebridge/services/preferences_store.dart';
 import 'package:carebridge/services/recent_choices_store.dart';
+import 'package:carebridge/services/voice_recorder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +31,8 @@ Future<void> pumpCareBridge(
   BoardLibraryStore? boardStore,
   RecentChoicesStore? recentStore,
   MediaStore? media,
+  PhotoSource? photos,
+  VoiceRecorder? recorder,
   DateTime Function()? now,
   bool systemHighContrast = false,
   bool disableAnimations = false,
@@ -55,6 +59,8 @@ Future<void> pumpCareBridge(
         boards: boardStore,
         recentChoices: recentStore,
         media: media,
+        photos: photos,
+        recorder: recorder,
         backupFiles: backupFiles,
       ),
       now: now,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'application/care_bridge.dart';
+import 'domain/preferences/preferences.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/care_bridge_theme.dart';
 import 'presentation/communication_board_screen.dart';
@@ -67,12 +68,14 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _app.preferences,
     builder: (context, _) {
-      final display = _app.preferences.preferences.display;
+      final Preferences(:display, :menuLanguage) = _app.preferences.preferences;
       return MaterialApp(
         title: 'CareBridge',
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        // Null follows the device.
+        locale: menuLanguage.language?.locale,
         theme: buildCareBridgeTheme(highContrast: display.highContrast),
         // Used whenever the device itself asks for more contrast (iOS
         // Increase Contrast), whatever the CareBridge setting.

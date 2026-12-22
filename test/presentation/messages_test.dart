@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:carebridge/domain/board/board_language.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/board_harness.dart';
+import '../support/fake_preferences_store.dart';
 import '../support/sdk_fonts.dart';
 
 Map<String, String> _messagesIn(BoardLanguage language) {
@@ -64,4 +66,16 @@ void main() {
       expect(find.text(back), findsOneWidget);
     });
   }
+
+  testWidgets('the language chosen for settings is used whatever the device '
+      'is set to', (tester) async {
+    await pumpCareBridge(
+      tester,
+      store: FakePreferencesStore(
+        const Preferences(menuLanguage: MenuLanguage.vietnamese),
+      ),
+    );
+    await holdSettingsButton(tester);
+    expect(find.text('Cài đặt'), findsOneWidget);
+  });
 }

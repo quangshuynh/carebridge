@@ -570,12 +570,16 @@ class CaregiverScaffold extends StatelessWidget {
     required this.children,
     this.listKey,
     this.status,
+    this.action,
     super.key,
   });
   final String title;
   final List<Widget> children;
   final Key? listKey;
   final Widget? status;
+
+  /// At the end of the title bar.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -592,6 +596,8 @@ class CaregiverScaffold extends StatelessWidget {
             backgroundColor: palette.background,
             foregroundColor: palette.ink,
             title: Text(title, style: caregiverTitleStyle(context)),
+            actions: [?action],
+            actionsPadding: const EdgeInsets.only(right: 12),
           ),
           body: SafeArea(
             child: Center(
