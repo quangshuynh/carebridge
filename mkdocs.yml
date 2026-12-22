@@ -11,6 +11,9 @@ copyright: CareBridge is licensed under the Apache License 2.0.
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - For families:
+      - Trying CareBridge at home: family-guide.md
+      - Dùng thử CareBridge ở nhà: family-guide-vi.md
   - Using CareBridge:
       - Communicator board: communicator-board.md
       - Customizing boards: customizing-choices.md
