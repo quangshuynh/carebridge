@@ -60,6 +60,7 @@ Future<void> _pump(
   FakeSpeechService? speech,
   HoldTime hold = HoldTime.none,
   RepeatPause repeatPause = RepeatPause.standard,
+  bool showsMessage = true,
 }) {
   _time = DateTime(2026);
   return pumpCareBridge(
@@ -68,6 +69,7 @@ Future<void> _pump(
     speech: speech,
     store: FakePreferencesStore(
       Preferences(
+        display: DisplayPreferences(showsMessage: showsMessage),
         touch: TouchPreferences(hold: hold, repeatPause: repeatPause),
       ),
     ),
@@ -450,6 +452,30 @@ void main() {
       expect(_phrase(tester), 'Choose what you want to say');
       expect(find.byKey(const Key('selected-check')), findsNothing);
       expect(speech.stopCount, 1);
+    });
+
+    testWidgets('tell a screen reader that the message was taken back', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final asks = find.semantics.byPredicate(
+        (node) =>
+            node.label == 'Choose what you want to say' &&
+            node.flagsCollection.isLiveRegion,
+      );
+      for (final showsMessage in [true, false]) {
+        await _pump(
+          tester,
+          _board(options: const BoardOptions(showsClear: true)),
+          showsMessage: showsMessage,
+        );
+        expect(asks, findsNothing, reason: 'nobody is told at the start');
+        await _tap(tester, choiceFinder('drink'));
+        await _tap(tester, _button('clear'));
+        expect(asks, findsOne);
+        await tester.pumpWidget(const SizedBox());
+      }
+      semantics.dispose();
     });
 
     testWidgets('that have nothing to do stay where they are, turned off', (

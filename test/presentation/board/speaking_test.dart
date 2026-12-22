@@ -131,6 +131,50 @@ void main() {
     expect(_stop, findsNothing);
   });
 
+  testWidgets('a keyboard or switch comes to it last, and stays there when '
+      'nothing is said any more', (tester) async {
+    for (final showsMessage in [true, false]) {
+      final speech = FakeSpeechService()..pendingSpeech = Completer();
+      await pumpCareBridge(
+        tester,
+        speech: speech,
+        store: FakePreferencesStore(
+          Preferences(display: DisplayPreferences(showsMessage: showsMessage)),
+        ),
+      );
+      final ring = find.byKey(const Key('stop-focus-ring'));
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        await tester.pump();
+      }
+
+      // Six choices and the settings button.
+      for (var i = 0; i < 8; i++) {
+        await press(LogicalKeyboardKey.tab);
+        expect(ring, findsNothing, reason: 'there is nothing to stop');
+      }
+      await press(LogicalKeyboardKey.enter);
+      expect(_stop, findsOneWidget);
+      for (var i = 0; i < 6; i++) {
+        await press(LogicalKeyboardKey.tab);
+        expect(ring, findsNothing);
+      }
+      await press(LogicalKeyboardKey.tab);
+      expect(ring, findsOneWidget);
+
+      await press(LogicalKeyboardKey.enter);
+      expect(speech.stopCount, 1);
+      expect(_stop, findsNothing);
+      expect(ring, findsOneWidget);
+      await press(LogicalKeyboardKey.enter);
+      expect(speech.stopCount, 1);
+      await press(LogicalKeyboardKey.tab);
+      expect(ring, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   group('without the message area', () {
     Future<void> pump(WidgetTester tester, FakeSpeechService speech) =>
         pumpCareBridge(

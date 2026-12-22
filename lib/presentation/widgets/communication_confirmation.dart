@@ -10,6 +10,7 @@ import '../messages.dart';
 import '../preferences_scope.dart';
 import 'choice_picture.dart';
 import 'choice_words.dart';
+import 'press_area.dart';
 
 /// Persistent answer to "what did I just communicate?": the chosen choice's
 /// picture beside its phrase, exactly as it was when it was chosen.
@@ -44,15 +45,12 @@ class CommunicationConfirmation extends StatelessWidget {
     final isHorizontal = direction == Axis.horizontal;
     final palette = CareBridgePalette.of(context);
     final wordScale = PreferencesScope.of(context).display.wordSize.scale;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      liveRegion: !isIdle,
-      attributedLabel: _announcement(message, phrases),
-      // While a phrase is said, a touch anywhere on it stops it.
-      child: GestureDetector(
-        onTap: onStop,
-        excludeFromSemantics: true,
+    return _Announcement(
+      message: message,
+      phrases: phrases,
+      child: _StopArea(
+        onStop: onStop,
+        focusColor: isIdle ? palette.focus : palette.onSelectedSurface,
         child: AnimatedContainer(
           key: const Key('confirmation-banner'),
           duration: MediaQuery.disableAnimationsOf(context)
@@ -164,28 +162,26 @@ class HiddenConfirmation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phrases = _phrases(message, language);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      liveRegion: message != null,
-      attributedLabel: _announcement(message, phrases),
+    return _Announcement(
+      message: message,
+      phrases: phrases,
       child: Align(
         alignment: AlignmentDirectional.topStart,
-        child: switch (onStop) {
-          null => null,
-          final onStop => GestureDetector(
-            onTap: onStop,
-            excludeFromSemantics: true,
-            child: SizedBox.square(
-              dimension: 56,
-              child: _StopMark(
+        child: SizedBox.square(
+          dimension: 56,
+          child: _StopArea(
+            onStop: onStop,
+            focusColor: CareBridgePalette.of(context).focus,
+            child: switch (onStop) {
+              null => const SizedBox.expand(),
+              final onStop => _StopMark(
                 onStop: onStop,
                 language: phrases.first.$1,
                 size: 56,
               ),
-            ),
+            },
           ),
-        },
+        ),
       ),
     );
   }
@@ -208,6 +204,98 @@ AttributedString _announcement(
     (language, boardMessages(language).boardSelected(phrase)),
     ...phrases.skip(1),
   ]);
+}
+
+/// What a screen reader says of the message: every choice as it is made, and
+/// that the message was taken back, but nothing before the first choice.
+class _Announcement extends StatefulWidget {
+  const _Announcement({
+    required this.message,
+    required this.phrases,
+    required this.child,
+  });
+  final BoardMessage? message;
+  final List<(BoardLanguage, String)> phrases;
+  final Widget child;
+
+  @override
+  State<_Announcement> createState() => _AnnouncementState();
+}
+
+class _AnnouncementState extends State<_Announcement> {
+  late bool _isLive = widget.message != null;
+
+  @override
+  void didUpdateWidget(_Announcement oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _isLive |= widget.message != null;
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    liveRegion: _isLive,
+    attributedLabel: _announcement(widget.message, widget.phrases),
+    child: widget.child,
+  );
+}
+
+/// While a phrase is said, a touch anywhere on [child] stops it, and so does
+/// a key or switch pressed on it.
+class _StopArea extends StatefulWidget {
+  const _StopArea({
+    required this.onStop,
+    required this.focusColor,
+    required this.child,
+  });
+  final VoidCallback? onStop;
+  final Color focusColor;
+  final Widget child;
+
+  @override
+  State<_StopArea> createState() => _StopAreaState();
+}
+
+class _StopAreaState extends State<_StopArea> {
+  bool _hasFocus = false;
+
+  @override
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      ActivateIntent: CallbackAction<ActivateIntent>(
+        onInvoke: (_) {
+          widget.onStop?.call();
+          return null;
+        },
+      ),
+    },
+    child: Focus(
+      // A phrase that ends keeps a keyboard or switch here instead of
+      // sending it elsewhere.
+      canRequestFocus: widget.onStop != null || _hasFocus,
+      includeSemantics: false,
+      onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
+      child: GestureDetector(
+        onTap: widget.onStop,
+        excludeFromSemantics: true,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            widget.child,
+            if (_hasFocus)
+              Positioned.fill(
+                child: InnerRing(
+                  key: const Key('stop-focus-ring'),
+                  inset: 4,
+                  color: widget.focusColor,
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _MessagePicture extends StatelessWidget {

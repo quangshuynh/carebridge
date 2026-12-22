@@ -120,22 +120,29 @@ class _BoardLayout extends StatelessWidget {
       children: [
         Positioned.fromRect(
           rect: frame.message,
-          child: showsMessage
-              ? CommunicationConfirmation(
-                  message: controller.message,
-                  language: languages.first,
-                  direction:
-                      frame.message.height < 110 ||
-                          frame.message.width > frame.message.height * 2
-                      ? Axis.horizontal
-                      : Axis.vertical,
-                  onStop: controller.isSpeaking ? controller.stopSpeech : null,
-                )
-              : HiddenConfirmation(
-                  message: controller.message,
-                  language: languages.first,
-                  onStop: controller.isSpeaking ? controller.stopSpeech : null,
-                ),
+          child: _Order(
+            5,
+            child: showsMessage
+                ? CommunicationConfirmation(
+                    message: controller.message,
+                    language: languages.first,
+                    direction:
+                        frame.message.height < 110 ||
+                            frame.message.width > frame.message.height * 2
+                        ? Axis.horizontal
+                        : Axis.vertical,
+                    onStop: controller.isSpeaking
+                        ? controller.stopSpeech
+                        : null,
+                  )
+                : HiddenConfirmation(
+                    message: controller.message,
+                    language: languages.first,
+                    onStop: controller.isSpeaking
+                        ? controller.stopSpeech
+                        : null,
+                  ),
+          ),
         ),
         Positioned.fromRect(
           rect: frame.corner,
