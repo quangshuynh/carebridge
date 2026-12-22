@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../application/board_controller.dart';
@@ -61,12 +63,7 @@ class BoardPlan {
         buttons: buttons,
         pageLayout: switch (options.choicesPerPage) {
           null => null,
-          final choices => BoardGridLayout.page(
-            choices: choices,
-            area: frame.grid.size,
-            spacing: spacing,
-            minCellExtent: minPageCellExtent,
-          ),
+          final choices => _page(choices, frame.grid.size, spacing),
         },
       );
     }
@@ -82,8 +79,26 @@ class BoardPlan {
         : plan(turns: false);
   }
 
+  static BoardGridLayout _page(int choices, Size area, double spacing) {
+    BoardGridLayout page(double minCellExtent) => BoardGridLayout.page(
+      choices: choices,
+      area: area,
+      spacing: spacing,
+      minCellExtent: minCellExtent,
+    );
+    final layout = page(minCellExtent);
+    return layout.places < math.min(choices, _enoughChoices)
+        ? page(minCellExtentOnSmallScreen)
+        : layout;
+  }
+
   /// The smallest choice on a page with a fixed number of choices.
-  static const minPageCellExtent = 96.0;
+  static const minCellExtent = 96.0;
+
+  /// The smallest on a screen that would otherwise show fewer than
+  /// [_enoughChoices]: still a large target, with fewer pages to turn.
+  static const minCellExtentOnSmallScreen = 84.0;
+  static const _enoughChoices = 6;
 
   final BoardFrame frame;
   final List<BoardButton> buttons;

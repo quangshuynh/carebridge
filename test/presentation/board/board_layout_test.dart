@@ -7,6 +7,7 @@ import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/vietnamese_self.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
+import 'package:carebridge/presentation/board/board_plan.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -178,7 +179,7 @@ Set<String> _checkPage(
     final isQuick = board.placeOf(choice.id) == BoardPlace.quickAnswers;
     expect(
       tester.getSize(card).shortestSide,
-      greaterThanOrEqualTo(isQuick ? 56 : 96),
+      greaterThanOrEqualTo(isQuick ? 56 : BoardPlan.minCellExtentOnSmallScreen),
       reason: '$where: ${choice.id}',
     );
     final label = choice.labelIn(board.languages.shown);
@@ -288,6 +289,37 @@ void main() {
       }
     });
   }
+
+  testWidgets('a page is never down to a few choices on a small phone', (
+    tester,
+  ) async {
+    for (final (size, padding, count) in const [
+      (Size(320, 568), FakeViewPadding(top: 20), 6),
+      (Size(360, 640), FakeViewPadding(top: 24, bottom: 48), 6),
+      (Size(568, 320), FakeViewPadding.zero, 6),
+      (Size(640, 360), FakeViewPadding(top: 24), 9),
+      (Size(844, 390), _phoneLandscape, 9),
+      (Size(390, 844), _phone, 12),
+    ]) {
+      for (final languages in const [BoardLanguages.english, _bothLanguages]) {
+        final board = _everyday(languages);
+        await pumpCareBridge(
+          tester,
+          size: size,
+          padding: padding,
+          boardStore: FakeBoardLibraryStore(
+            BoardLibrary(boards: [board], activeId: board.id),
+          ),
+        );
+        final shown = [
+          for (final choice in board.choices)
+            if (choiceFinder(choice.id).evaluate().isNotEmpty) choice.id,
+        ];
+        expect(shown, hasLength(count), reason: '$size, ${languages.shown}');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
 
   testWidgets('a very small window scrolls as a whole rather than shrink '
       'what must be touched', (tester) async {

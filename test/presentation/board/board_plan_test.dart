@@ -3,6 +3,7 @@ import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_page.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
+import 'package:carebridge/presentation/board/board_grid_layout.dart';
 import 'package:carebridge/presentation/board/board_plan.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,7 +134,7 @@ void main() {
           expect(layout.places, inInclusiveRange(1, wanted), reason: reason);
           expect(
             layout.cellSize.shortestSide,
-            greaterThanOrEqualTo(BoardPlan.minPageCellExtent),
+            greaterThanOrEqualTo(BoardPlan.minCellExtentOnSmallScreen),
             reason: reason,
           );
           expect(layout.scrolls, isFalse, reason: reason);
@@ -162,6 +163,26 @@ void main() {
     }
     expect(plan(12, const Size(358, 731)).pageLayout!.places, 12);
     expect(plan(24, const Size(288, 455)).pageLayout!.places, lessThan(12));
+  });
+
+  test('choices only get smaller where a page would be down to a few', () {
+    BoardGridLayout page(int choices, Size area) => _plan(
+      boardOf(_choices(24), options: BoardOptions(choicesPerPage: choices)),
+      area: area,
+    ).pageLayout!;
+    // Large enough for many, though not for all that were asked for.
+    for (final area in const [Size(398, 819), Size(718, 337)]) {
+      final layout = page(24, area);
+      expect(layout.places, inExclusiveRange(6, 24), reason: '$area');
+      expect(
+        layout.cellSize.shortestSide,
+        greaterThanOrEqualTo(BoardPlan.minCellExtent),
+        reason: '$area',
+      );
+    }
+    final small = page(24, const Size(288, 400));
+    expect(small.places, greaterThanOrEqualTo(6));
+    expect(small.cellSize.shortestSide, lessThan(BoardPlan.minCellExtent));
   });
 
   test('the grid follows from the number of places, not from how many are '
