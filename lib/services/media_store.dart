@@ -13,6 +13,7 @@ abstract interface class MediaStore {
   /// The space every kept file takes.
   Future<int> totalBytes();
 
-  /// Deletes every file that is not in [used].
-  Future<void> keepOnly(Set<MediaRef> used);
+  /// Deletes every file that is not in [used]. With [olderThan], those added
+  /// since then stay as well, because a board may be about to use them.
+  Future<void> keepOnly(Set<MediaRef> used, {DateTime? olderThan});
 }

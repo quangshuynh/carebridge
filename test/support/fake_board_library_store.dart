@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:carebridge/domain/board/board_json.dart';
 import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/services/board_library_store.dart';
 
 /// Keeps the saved text itself, so a test reads back what a restart would.
@@ -20,6 +21,7 @@ class FakeBoardLibraryStore implements BoardLibraryStore {
   /// Fails after everything else is saved, as the very last step.
   Object? replaceError;
   Object? keepError;
+  Object? mediaError;
   Object? eraseError;
 
   /// While set, loading or saving waits for it.
@@ -71,6 +73,15 @@ class FakeBoardLibraryStore implements BoardLibraryStore {
         library: library,
       ),
     );
+  }
+
+  @override
+  Future<Set<MediaRef>> mediaInUse() async {
+    if (mediaError != null) throw mediaError!;
+    return {
+      ...?saved?.media,
+      for (final version in kept) ...version.library.media,
+    };
   }
 
   @override

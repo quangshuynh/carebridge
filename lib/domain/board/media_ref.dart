@@ -40,6 +40,16 @@ class MediaRef {
     return null;
   }
 
+  static final _mention = RegExp(
+    '[0-9a-f]{32}\\.(?:${[for (final kind in MediaKind.values) kind.extension].join('|')})',
+  );
+
+  /// Every file named anywhere in [text], whatever else it is, so also in
+  /// saved boards that are damaged or from a newer CareBridge.
+  static Set<MediaRef> mentionedIn(String text) => {
+    for (final match in _mention.allMatches(text)) ?parse(match[0]!),
+  };
+
   bool matches(List<int> bytes) => _digestOf(bytes) == digest;
 
   static String _digestOf(List<int> bytes) =>

@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/board_problem.dart';
+import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/infrastructure/file_board_library_store.dart';
 import 'package:carebridge/services/board_library_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -285,5 +287,43 @@ void main() {
     await upgraded.save(small);
     await expectLater(upgraded.erase(), throwsStateError);
     expect((await upgraded.load()).library, small);
+  });
+
+  group('names the photographs and recordings in use', () {
+    BoardLibrary withPhoto(MediaRef photo) => libraryOf([
+      englishChoice('a', picture: PhotoPicture(photo, showsWhole: false)),
+    ]);
+    MediaRef photo(int number) => MediaRef.of(MediaKind.photo, [number]);
+
+    test('by the boards and by every earlier version', () async {
+      expect(await store().mediaInUse(), isEmpty);
+      expect(folder.existsSync(), isFalse, reason: 'reading writes nothing');
+      await store().save(fullLibrary());
+      await keep(withPhoto(photo(1)), 1);
+      await keep(withPhoto(photo(2)), 2);
+      expect(await store().mediaInUse(), {
+        samplePhoto,
+        sampleRecording,
+        photo(1),
+        photo(2),
+      });
+    });
+
+    test('by boards and versions that cannot be read', () async {
+      await store().save(withPhoto(photo(1)));
+      await keep(withPhoto(photo(2)), 1);
+      for (final file in [
+        saved,
+        ...Directory('${folder.path}/versions').listSync().cast<File>(),
+      ]) {
+        final text = await file.readAsString();
+        await file.writeAsString(text.substring(0, text.length - 5));
+      }
+      expect((await store().load()).condition, LibraryCondition.unreadable);
+      expect(await store().mediaInUse(), {photo(1), photo(2)});
+      // The first save after that puts a copy of the damaged boards aside.
+      await store().save(small);
+      expect(await store().mediaInUse(), {photo(1), photo(2)});
+    });
   });
 }

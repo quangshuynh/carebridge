@@ -48,12 +48,16 @@ class FileMediaStore implements MediaStore {
   }
 
   @override
-  Future<void> keepOnly(Set<MediaRef> used) async {
+  Future<void> keepOnly(Set<MediaRef> used, {DateTime? olderThan}) async {
     final folder = await _media;
     if (!await folder.exists()) return;
     final names = {for (final ref in used) ref.name};
     await for (final entry in folder.list()) {
-      if (entry is File && !names.contains(entry.uri.pathSegments.last)) {
+      if (entry is! File || names.contains(entry.uri.pathSegments.last)) {
+        continue;
+      }
+      if (olderThan == null ||
+          (await entry.lastModified()).isBefore(olderThan)) {
         await entry.delete();
       }
     }

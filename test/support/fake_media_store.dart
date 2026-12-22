@@ -29,6 +29,6 @@ class FakeMediaStore implements MediaStore {
       files.values.fold<int>(0, (total, bytes) => total + bytes.length);
 
   @override
-  Future<void> keepOnly(Set<MediaRef> used) async =>
+  Future<void> keepOnly(Set<MediaRef> used, {DateTime? olderThan}) async =>
       files.removeWhere((ref, _) => !used.contains(ref));
 }

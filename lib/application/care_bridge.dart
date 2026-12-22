@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../domain/board/board.dart';
 import '../domain/board/board_library.dart';
+import '../services/board_library_store.dart';
 import '../services/care_bridge_services.dart';
 import 'board_backup_controller.dart';
 import 'board_controller.dart';
@@ -61,13 +62,37 @@ class CareBridge {
   late BoardLibrary _boards;
 
   /// Reads everything saved on the device. Never fails: what cannot be read
-  /// is replaced by what CareBridge starts with.
-  Future<void> load() => Future.wait([
-    preferences.load(),
-    settingsCode.load(),
-    library.load(),
-    board.loadRecent(),
-  ]);
+  /// is replaced by what CareBridge starts with. Nobody waits for the
+  /// clearing up that follows.
+  Future<void> load() async {
+    final startedAt = (_now ?? DateTime.now)();
+    await Future.wait([
+      preferences.load(),
+      settingsCode.load(),
+      library.load(),
+      board.loadRecent(),
+    ]);
+    unawaited(_clearUnusedMedia(startedAt));
+  }
+
+  /// Deletes photographs and recordings that neither the boards nor an
+  /// earlier version use: ones that were tried and not saved, or whose last
+  /// version is gone. Only at startup, because undoing may need any other.
+  Future<void> _clearUnusedMedia(DateTime startedAt) async {
+    final (boards, media) = (services.boards, services.media);
+    if (boards == null || media == null) return;
+    // Damaged boards may name what is needed once they are recovered.
+    if (library.condition != LibraryCondition.fine) return;
+    try {
+      await media.keepOnly(
+        await boards.mediaInUse(),
+        // Some devices keep the time of a file only roughly.
+        olderThan: startedAt.subtract(const Duration(minutes: 1)),
+      );
+    } catch (_) {
+      // They only take up space. The next start tries again.
+    }
+  }
 
   /// [board] as the communicator would use it, to try out: what is chosen on
   /// it is not remembered. Whoever asked for it disposes of it. Unless

@@ -1,4 +1,5 @@
 // Three separate ways to start over, each asking first.
+import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
@@ -35,7 +36,10 @@ const _standard = Preferences(menuLanguage: MenuLanguage.english);
 final _boards = BoardLibrary(
   activeId: 'board-1',
   boards: [
-    boardOf([englishChoice('swing'), englishChoice('bus')], name: 'Home'),
+    boardOf([
+      englishChoice('swing', picture: PhotoPicture(samplePhoto)),
+      englishChoice('bus'),
+    ], name: 'Home'),
     boardOf([englishChoice('rest')], id: 'board-2', name: 'School'),
   ],
 );

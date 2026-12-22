@@ -31,4 +31,17 @@ void main() {
       expect(MediaRef.parse(name), isNull, reason: '"$name"');
     }
   });
+
+  test('finds every name in a text that is not complete', () {
+    final photo = MediaRef.of(MediaKind.photo, [1]);
+    final recording = MediaRef.of(MediaKind.recording, [1]);
+    expect(
+      MediaRef.mentionedIn(
+        '{"file":"${photo.name}"},{"recording":"${recording.name}","fil'
+        '"${photo.name}" "${photo.digest}.png" "${'0' * 31}.jpg"',
+      ),
+      {photo, recording},
+    );
+    expect(MediaRef.mentionedIn(''), isEmpty);
+  });
 }

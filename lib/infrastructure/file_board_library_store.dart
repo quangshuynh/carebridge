@@ -4,6 +4,7 @@ import 'dart:io';
 import '../domain/board/board_json.dart';
 import '../domain/board/board_library.dart';
 import '../domain/board/board_problem.dart';
+import '../domain/board/media_ref.dart';
 import '../domain/strict_json.dart';
 import '../services/board_library_store.dart';
 import 'app_folder.dart';
@@ -178,6 +179,24 @@ class FileBoardLibraryStore implements BoardLibraryStore {
         if (entry is File && _versionName.hasMatch(entry.uri.pathSegments.last))
           entry.uri.pathSegments.last,
   ]..sort();
+
+  /// Looks for names instead of reading boards, so whatever may still be
+  /// recovered by hand keeps its photographs and recordings.
+  @override
+  Future<Set<MediaRef>> mediaInUse() async {
+    final versions = await _versionsFolder;
+    final files = [
+      for (final name in [_fileName, _unreadableFileName]) await _file(name),
+      if (await versions.exists())
+        await for (final entry in versions.list())
+          if (entry is File) entry,
+    ];
+    return {
+      for (final file in files)
+        if (await file.exists())
+          ...MediaRef.mentionedIn(latin1.decode(await file.readAsBytes())),
+    };
+  }
 
   @override
   Future<void> erase() async {

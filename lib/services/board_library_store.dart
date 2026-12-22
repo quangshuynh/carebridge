@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/board/board_library.dart';
+import '../domain/board/media_ref.dart';
 
 /// How the saved boards were found when CareBridge opened.
 enum LibraryCondition {
@@ -75,6 +76,11 @@ abstract interface class BoardLibraryStore {
     required VersionReason reason,
     required DateTime at,
   });
+
+  /// Every photograph and recording that the saved boards or an earlier
+  /// version name, also those that cannot be read. Throws when it cannot
+  /// tell.
+  Future<Set<MediaRef>> mediaInUse();
 
   /// Deletes the boards and every earlier version.
   Future<void> erase();

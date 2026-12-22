@@ -7,6 +7,7 @@ import 'package:carebridge/domain/board/board_page.dart';
 import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
+import 'package:carebridge/services/board_library_store.dart';
 import 'package:carebridge/services/care_bridge_services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,9 +36,9 @@ class _Media extends FakeMediaStore {
   Object? deleteError;
 
   @override
-  Future<void> keepOnly(Set<MediaRef> used) async {
+  Future<void> keepOnly(Set<MediaRef> used, {DateTime? olderThan}) async {
     if (deleteError != null) throw deleteError!;
-    await super.keepOnly(used);
+    await super.keepOnly(used, olderThan: olderThan);
   }
 }
 
@@ -190,6 +191,54 @@ void main() {
       await pumpEventQueue();
       expect(result.isSaved, isTrue);
       expect(app.library.library.boards, hasLength(1));
+    });
+  });
+
+  group('photographs and recordings', () {
+    /// CareBridge opened again with everything it saved.
+    Future<void> openAgain() async {
+      final next = CareBridge(app.services);
+      addTearDown(next.dispose);
+      await next.load();
+      await pumpEventQueue();
+    }
+
+    test('stay as long as a board or an earlier version uses them', () async {
+      await start(fullLibrary());
+      await pumpEventQueue();
+      expect(media.files, hasLength(2));
+
+      await app.library.startOver();
+      expect(boards.saved!.media, isEmpty);
+      await openAgain();
+      expect(media.files, hasLength(2), reason: 'the version still has them');
+
+      boards.kept.clear();
+      expect(media.files, hasLength(2), reason: 'undoing may need them');
+      await openAgain();
+      expect(media.files, isEmpty);
+    });
+
+    test('stay when it is not certain what is in use', () async {
+      await start(fullLibrary());
+      boards
+        ..savedText = null
+        ..mediaError = StateError('io');
+      await openAgain();
+      expect(media.files, hasLength(2));
+
+      boards
+        ..mediaError = null
+        ..condition = LibraryCondition.unreadable;
+      await openAgain();
+      expect(media.files, hasLength(2));
+    });
+
+    test('that cannot be deleted never keep CareBridge from opening', () async {
+      await start(fullLibrary());
+      media.deleteError = StateError('io');
+      await openAgain();
+      expect(media.files, hasLength(2));
     });
   });
 

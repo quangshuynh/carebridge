@@ -43,6 +43,17 @@ void main() {
     expect(await store.totalBytes(), 0);
   });
 
+  test('can leave files alone that were only just added', () async {
+    final photo = await store.add(MediaKind.photo, samplePhotoBytes);
+    final old = await store.add(MediaKind.recording, sampleRecordingBytes);
+    final start = DateTime.now().subtract(const Duration(minutes: 1));
+    await (await store.fileOf(old))
+        .setLastModified(start.subtract(const Duration(seconds: 2)));
+    await store.keepOnly({}, olderThan: start);
+    expect(await store.read(photo), samplePhotoBytes);
+    expect(await store.read(old), isNull);
+  });
+
   test('a failed write leaves no half-written file to find', () async {
     final file = await store.fileOf(samplePhoto);
     await Directory('${file.path}.new').create(recursive: true);
