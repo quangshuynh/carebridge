@@ -6,6 +6,7 @@ import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/fitted_text.dart';
+import '../widgets/touch_gate.dart';
 import 'board_grid_layout.dart';
 
 /// The choices on the open page.
@@ -16,13 +17,15 @@ class ChoiceGrid extends StatefulWidget {
     required this.languages,
     required this.selectedId,
     required this.spacing,
+    required this.isSettling,
     required this.onActivate,
     required this.whenEmpty,
     this.layout,
     super.key,
   });
 
-  /// Tells one page, or one part of it, from another.
+  /// Tells one page, or one part of it, from another. Where it was scrolled
+  /// to is remembered with it.
   final Object page;
 
   /// Null is an empty place.
@@ -30,6 +33,10 @@ class ChoiceGrid extends StatefulWidget {
   final List<BoardLanguage> languages;
   final String? selectedId;
   final double spacing;
+
+  /// Whether the page only just opened. A touch that begins meanwhile can
+  /// scroll it, but not choose.
+  final ValueGetter<bool> isSettling;
   final void Function(BoardChoice choice) onActivate;
 
   /// Shown when the page has nothing to choose.
@@ -94,7 +101,7 @@ class _ChoiceGridState extends State<ChoiceGrid> {
     focusNode: _focus,
     includeSemantics: false,
     child: KeyedSubtree(
-      key: ValueKey(widget.page),
+      key: PageStorageKey(widget.page),
       child: widget.slots.every((choice) => choice == null)
           ? _EmptyPage(widget.whenEmpty)
           : LayoutBuilder(builder: _buildGrid),
@@ -126,7 +133,9 @@ class _ChoiceGridState extends State<ChoiceGrid> {
       itemCount: widget.slots.length,
       itemBuilder: (context, index) {
         final choice = widget.slots[index];
-        return choice == null ? const SizedBox() : _card(choice);
+        return choice == null
+            ? const SizedBox()
+            : TouchGate(isClosed: widget.isSettling, child: _card(choice));
       },
     );
   }

@@ -4,12 +4,14 @@ import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/board_harness.dart';
 import '../../support/fake_board_library_store.dart';
+import '../../support/fake_preferences_store.dart';
 import '../../support/fake_speech_service.dart';
 import '../../support/sample_boards.dart';
 import '../../support/sdk_fonts.dart';
@@ -56,12 +58,19 @@ Future<void> _pump(
   Board board, {
   Size size = const Size(390, 844),
   FakeSpeechService? speech,
+  HoldTime hold = HoldTime.none,
+  RepeatPause repeatPause = RepeatPause.standard,
 }) {
   _time = DateTime(2026);
   return pumpCareBridge(
     tester,
     size: size,
     speech: speech,
+    store: FakePreferencesStore(
+      Preferences(
+        touch: TouchPreferences(hold: hold, repeatPause: repeatPause),
+      ),
+    ),
     boardStore: FakeBoardLibraryStore(
       BoardLibrary(boards: [board], activeId: board.id),
     ),
@@ -185,6 +194,91 @@ void main() {
       await tester.tapAt(spot);
       await tester.pump();
       expect(_phrase(tester), 'I want Rice.');
+    });
+
+    testWidgets('nor does one that comes down early and is lifted late', (
+      tester,
+    ) async {
+      for (final hold in [HoldTime.none, HoldTime.short]) {
+        final speech = FakeSpeechService();
+        await _pump(tester, _board(), speech: speech, hold: hold);
+        Future<void> wait(int milliseconds) async {
+          _time = _time.add(Duration(milliseconds: milliseconds));
+          await tester.pump(Duration(milliseconds: milliseconds));
+        }
+
+        final spot = tester.getCenter(choiceFinder('food'));
+        Future<void> touch() async {
+          final finger = await tester.startGesture(spot);
+          await wait(320);
+          await finger.up();
+          await tester.pump();
+        }
+
+        await wait(2000);
+        await touch();
+        expect(_place(tester), 'Food');
+        await wait(hold == HoldTime.none ? 200 : 100);
+        await touch();
+        expect(speech.requests, hasLength(1), reason: hold.name);
+
+        await wait(400);
+        await touch();
+        expect(_phrase(tester), 'I want Rice.');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('opens again right after Back, however long a repeat waits', (
+      tester,
+    ) async {
+      await _pump(tester, _board(), repeatPause: RepeatPause.five);
+      await _tap(tester, choiceFinder('food'));
+      for (final button in [_button('back'), choiceFinder('food')]) {
+        _time = _time.add(const Duration(milliseconds: 500));
+        await tester.tap(button);
+        await tester.pump();
+      }
+      expect(_place(tester), 'Food');
+      expect(choiceFinder('rice'), findsOneWidget);
+    });
+
+    testWidgets('that is scrolled to is still there after Back, and each '
+        'folder begins at its top', (tester) async {
+      await _pump(
+        tester,
+        _board(
+          choices: [
+            for (var i = 1; i <= 23; i++) englishChoice('choice$i'),
+            englishChoice(
+              'last',
+              inside: [for (var i = 1; i <= 24; i++) englishChoice('in$i')],
+            ),
+          ],
+        ),
+      );
+      final grid = find.byKey(const Key('communication-grid'));
+      ScrollPosition position() => tester
+          .state<ScrollableState>(
+            find.descendant(of: grid, matching: find.byType(Scrollable)),
+          )
+          .position;
+      Future<void> scrollDown() async {
+        await tester.drag(grid, const Offset(0, -900));
+        await tester.pumpAndSettle();
+        expect(position().pixels, position().maxScrollExtent);
+      }
+
+      await scrollDown();
+      final before = position().pixels;
+      expect(before, greaterThan(0));
+      for (var visit = 0; visit < 2; visit++) {
+        await _tap(tester, choiceFinder('last'));
+        expect(position().pixels, 0);
+        await scrollDown();
+        await _tap(tester, _button('back'));
+        expect(position().pixels, before);
+      }
     });
 
     testWidgets('leaves the quick answers in reach at once', (tester) async {

@@ -9,6 +9,7 @@ import 'presentation/care_bridge_theme.dart';
 import 'presentation/communication_board_screen.dart';
 import 'presentation/preferences_scope.dart';
 import 'presentation/widgets/choice_picture.dart';
+import 'presentation/widgets/touch_gate.dart';
 import 'services/care_bridge_services.dart';
 
 class CareBridgeApp extends StatefulWidget {
@@ -44,8 +45,17 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
     // The launch screen stays until the saved boards are read, so nobody
     // sees, or taps, other choices than their own first.
     WidgetsBinding.instance.deferFirstFrame();
-    _launch = Timer(CareBridgeApp.longestLaunch, _finishLaunch);
+    _launch = Timer(CareBridgeApp.longestLaunch, () {
+      _finishLaunch();
+      // Saved boards that come only now change what someone is looking at.
+      _app.library.addListener(_onLateBoards);
+    });
     unawaited(_app.load().whenComplete(_finishLaunch));
+  }
+
+  void _onLateBoards() {
+    _app.library.removeListener(_onLateBoards);
+    _app.board.settle();
   }
 
   void _finishLaunch() {
@@ -99,7 +109,11 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
               .copyWith(disableAnimations: reducesMotion),
           child: PreferencesScope(
             preferences: preferences,
-            child: MediaScope(store: widget.services.media, child: child!),
+            child: MediaScope(
+              store: widget.services.media,
+              // Behind the launch screen are choices nobody can see.
+              child: TouchGate(isClosed: () => _launch != null, child: child),
+            ),
           ),
         ),
         home: CommunicationBoardScreen(app: _app),

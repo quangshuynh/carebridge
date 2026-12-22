@@ -36,6 +36,9 @@ class BoardMessage {
   }
 }
 
+/// A page that is open. [visit] tells one time it was opened from another.
+typedef _OpenPage = ({BoardPage page, int turnedTo, int visit});
+
 /// The communicator's side of the app: what was chosen, which page is open,
 /// and whether it is being said.
 class BoardController extends ChangeNotifier {
@@ -79,9 +82,9 @@ class BoardController extends ChangeNotifier {
   bool _isDisposed = false;
   final List<CommunicationEvent> _sessionEvents = [];
 
-  /// The open pages from the home page to the one shown, each with the
-  /// position its choices are turned to.
-  List<(BoardPage, int)> _path = const [(BoardPage.home, 0)];
+  /// From the home page to the one shown.
+  List<_OpenPage> _path = const [(page: BoardPage.home, turnedTo: 0, visit: 0)];
+  int _visits = 0;
   List<String> _recentIds = const [];
 
   /// The recent choices as they were when their page was opened, so
@@ -102,11 +105,18 @@ class BoardController extends ChangeNotifier {
 
   void forgetSession() => _sessionEvents.clear();
 
-  BoardPage get page => _path.last.$1;
+  BoardPage get page => _path.last.page;
 
   /// Which group of choices the page is turned to, from 0.
-  int get turnedTo => _path.last.$2;
+  int get turnedTo => _path.last.turnedTo;
+
+  /// Goes with the open page as long as it can be gone back to. Opening the
+  /// same page again is another visit.
+  int get visit => _path.last.visit;
   bool get canGoBack => _path.length > 1;
+
+  /// Whether the page only just opened, so that nothing on it counts yet.
+  bool get isSettling => _isWithin(pageSettleTime, since: _pageOpenedAt);
 
   /// The places on the open page, in order. Null is an empty place.
   List<BoardChoice?> get slots =>
@@ -121,9 +131,9 @@ class BoardController extends ChangeNotifier {
         choice.id == _lastActivatedChoiceId &&
         _isWithin(touch.repeatPause.duration, since: _lastActivatedAt);
     // The quick answers are in the same place on every page.
-    final isSettling =
-        _isSettling && _board.placeOf(choice.id) != BoardPlace.quickAnswers;
-    if (isRepeat || isSettling) return false;
+    final isTooEarly =
+        isSettling && _board.placeOf(choice.id) != BoardPlace.quickAnswers;
+    if (isRepeat || isTooEarly) return false;
 
     final activatedAt = _now();
     _lastActivatedChoiceId = choice.id;
@@ -137,8 +147,6 @@ class BoardController extends ChangeNotifier {
     if (isSaid) await _say(phrasesOf(choice), sound);
     return true;
   }
-
-  bool get _isSettling => _isWithin(pageSettleTime, since: _pageOpenedAt);
 
   /// Only elapsed time counts: a clock that moved backwards (for example an
   /// automatic time correction) never blocks anything.
@@ -236,36 +244,48 @@ class BoardController extends ChangeNotifier {
 
   // Pages.
 
+  /// Gives the communicator a moment to see that other choices are shown.
+  void settle() => _pageOpenedAt = _now();
+
   void _open(BoardPage page) {
-    _path = [..._path, (page, 0)];
-    _pageOpenedAt = _now();
+    _path = [..._path, (page: page, turnedTo: 0, visit: ++_visits)];
+    settle();
+  }
+
+  /// Another page is shown because the communicator asked for it, so
+  /// choosing the same as before is no accident.
+  void _moveOn() {
+    settle();
+    _forgetLastActivation();
+    notifyListeners();
   }
 
   /// Opens the favorites or recent page from wherever the communicator is;
   /// going back from there leads home.
   void openPage(BoardPage page) {
-    if (_isDisposed || _isSettling) return;
+    if (_isDisposed || isSettling) return;
     if (page == this.page || !page.isOpenOn(_board)) return;
     if (page == BoardPage.recent) _openRecentIds = _recentIds;
     _path = [_path.first];
     _open(page);
-    notifyListeners();
+    _moveOn();
   }
 
   /// Goes to the page this one was opened from.
   void goBack() {
-    if (_isDisposed || _isSettling || !canGoBack) return;
+    if (_isDisposed || isSettling || !canGoBack) return;
     _path = _path.sublist(0, _path.length - 1);
-    _pageOpenedAt = _now();
-    notifyListeners();
+    _moveOn();
   }
 
   /// Turns the open page to another group of its choices.
   void turnTo(int index) {
-    if (_isDisposed || _isSettling || index == turnedTo || index < 0) return;
-    _path = [..._path.take(_path.length - 1), (page, index)];
-    _pageOpenedAt = _now();
-    notifyListeners();
+    if (_isDisposed || isSettling || index == turnedTo || index < 0) return;
+    _path = [
+      ..._path.take(_path.length - 1),
+      (page: page, turnedTo: index, visit: visit),
+    ];
+    _moveOn();
   }
 
   // Changes by the caregiver.
@@ -283,10 +303,12 @@ class BoardController extends ChangeNotifier {
       _forgetLastActivation();
     }
     if (board.id != before.id) {
-      _path = const [(BoardPage.home, 0)];
+      _path = [(page: BoardPage.home, turnedTo: 0, visit: ++_visits)];
       _recentIds = _openRecentIds = const [];
     } else {
-      final open = _path.takeWhile((step) => step.$1.isOpenOn(board)).toList();
+      final open = _path
+          .takeWhile((open) => open.page.isOpenOn(board))
+          .toList();
       if (open.length < _path.length) _path = open;
     }
     notifyListeners();

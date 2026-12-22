@@ -14,6 +14,7 @@ import '../messages.dart';
 import '../preferences_scope.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/communication_confirmation.dart';
+import '../widgets/touch_gate.dart';
 import 'board_buttons.dart';
 import 'board_plan.dart';
 import 'choice_grid.dart';
@@ -113,6 +114,7 @@ class _BoardLayout extends StatelessWidget {
     final turns = math.max(1, (slots.length / places).ceil());
     final turn = math.min(controller.turnedTo, turns - 1);
     final quickAnswers = board.slotsIn(BoardPlace.quickAnswers);
+    bool isSettling() => controller.isSettling;
 
     final parts = Stack(
       children: [
@@ -144,11 +146,12 @@ class _BoardLayout extends StatelessWidget {
           child: _Order(
             1,
             child: ChoiceGrid(
-              page: (controller.page, turn),
+              page: (controller.visit, turn),
               slots: slots.skip(turn * places).take(places).toList(),
               languages: languages,
               selectedId: selectedId,
               spacing: spacing,
+              isSettling: isSettling,
               onActivate: controller.activate,
               whenEmpty: (
                 languages.first,
@@ -178,11 +181,17 @@ class _BoardLayout extends StatelessWidget {
             rect: frame.buttons[i],
             child: _Order(
               3,
-              child: BoardButtonView(
-                button: button,
-                controller: controller,
-                turn: turn,
-                turns: turns,
+              child: TouchGate(
+                // Clearing the message is no part of the page.
+                isClosed: button == BoardButton.clear
+                    ? () => false
+                    : isSettling,
+                child: BoardButtonView(
+                  button: button,
+                  controller: controller,
+                  turn: turn,
+                  turns: turns,
+                ),
               ),
             ),
           ),

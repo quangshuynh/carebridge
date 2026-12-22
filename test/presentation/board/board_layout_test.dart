@@ -223,9 +223,10 @@ void main() {
     testWidgets('on $name', (tester) async {
       var time = DateTime(2026);
       Future<void> tap(Finder finder) async {
-        time = time.add(const Duration(seconds: 2));
         await tester.tap(finder);
         await tester.pump();
+        // Until what is on the page can be chosen.
+        time = time.add(const Duration(seconds: 2));
       }
 
       for (final MapEntry(key: boardName, value: board) in _boards.entries) {

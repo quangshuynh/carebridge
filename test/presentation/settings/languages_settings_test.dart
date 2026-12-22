@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:ui' show LocaleStringAttribute;
 
+import 'package:carebridge/app.dart';
 import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
@@ -281,6 +282,7 @@ void main() {
       boards = FakeBoardLibraryStore(originalIn(both))
         ..pendingLoad = Completer();
       await pumpCareBridge(tester, store: store, boardStore: boards);
+      await tester.pump(CareBridgeApp.longestLaunch);
       await open(tester);
       final option = find.byKey(const Key('shown-vi'));
       expect(tester.getSemantics(option), isSemantics(isEnabled: false));
