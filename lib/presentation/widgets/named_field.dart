@@ -4,6 +4,16 @@ import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import 'caregiver_widgets.dart';
 
+/// Puts the keyboard on the screen away, so that it does not hide what
+/// happens next. With another keyboard or a switch nothing changes: it would
+/// lose its place on the page.
+void closeKeyboard() {
+  final focus = FocusManager.instance;
+  if (focus.highlightMode == FocusHighlightMode.touch) {
+    focus.primaryFocus?.unfocus();
+  }
+}
+
 /// How many characters are typed in a field, and how many fit.
 typedef FieldLength = ({int typed, int most});
 

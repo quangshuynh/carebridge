@@ -77,6 +77,7 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
 
   Future<void> _save() async {
     if (_isSaving) return;
+    closeKeyboard();
     final name = _typedName;
     final problem = BoardText.boardNameProblem(name);
     setState(() {

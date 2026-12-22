@@ -12,6 +12,7 @@ import '../../services/speech_service.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/named_field.dart';
 import 'form/choice_preview.dart';
 import 'form/color_section.dart';
 import 'form/form_questions.dart';
@@ -103,7 +104,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
   Future<void> _record(WordsDraft words) async {
     final recorder = _recorder!;
     final phrase = words.typedPhrase;
-    _closeKeyboard();
+    closeKeyboard();
     final recording = recorder.record(words.language);
     setState(() {
       words.hasBegunRecording = true;
@@ -137,7 +138,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     // The camera or the photo library is open already.
     if (_picture.isWaitingForPhoto) return;
     unawaited(_recorder?.cancel());
-    _closeKeyboard();
+    closeKeyboard();
     setState(() {
       _picture.expectPhoto();
       _status = null;
@@ -172,15 +173,6 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
   void _noticePicture() =>
       _isPictureMissing = _isPictureMissing && _picture.picture == null;
 
-  /// So that it does not hide what happens next. Only one on the screen: a
-  /// keyboard or switch would lose its place on the page.
-  void _closeKeyboard() {
-    final focus = FocusManager.instance;
-    if (focus.highlightMode == FocusHighlightMode.touch) {
-      focus.primaryFocus?.unfocus();
-    }
-  }
-
   Future<void> _save() async {
     if (_isSaving || _isLeft) return;
     if (_recorder case final recorder? when recorder.language != null) {
@@ -188,6 +180,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
       recorder.stop();
       return;
     }
+    closeKeyboard();
     final messages = context.messages;
     if (_picture.isWaitingForPhoto && _picture.kind == PictureKind.photo) {
       setState(() => _status = FormStatus.notSaved(messages.photoNotReady));
