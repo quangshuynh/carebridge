@@ -60,7 +60,7 @@ Trong phần **Các bảng**, nút **Thêm bảng** có sẵn vài bảng để 
 - [ ] Bấm **Dùng thử bảng** rồi thử hết từng lựa chọn. Những gì chọn ở đó không được lưu lại.
 - [ ] Nghe từng câu. Người dùng bảng có muốn câu đó được nói thay cho mình không?
 - [ ] Nếu bảng đọc tiếng Việt, giọng đọc nghe có quen tai với gia đình không? Thiết bị không cho biết giọng đọc nói giọng vùng nào, nên chỉ có tai mình mới biết được. Cũng có thể ghi âm giọng của người quen.
-- [ ] Trong phần **Sao lưu**, xuất một bản và cất ở chỗ an toàn.
+- [ ] Trong phần **Sao lưu**, tạo một bản sao lưu và cất ở chỗ an toàn.
 
 ## Bắt đầu từ từ
 
@@ -149,7 +149,7 @@ Những điều này chỉ kiểm tra được trên chính điện thoại ho�
 - [ ] Xoay ngang máy vẫn thấy đủ các lựa chọn, cái nào cũng đủ lớn.
 - [ ] Sau khi sửa một lựa chọn, bấm **Hoàn tác** thì trở lại như cũ.
 - [ ] Khóa máy trong lúc đang đọc thì tiếng ngưng.
-- [ ] Bản sao lưu đã xuất có thể nhập lại, trên một thiết bị khác nếu có.
+- [ ] Khôi phục được từ bản sao lưu đã tạo, trên một thiết bị khác nếu có.
 
 Danh sách đầy đủ ở trang [Device validation](device-validation.md) (tiếng Anh).
 

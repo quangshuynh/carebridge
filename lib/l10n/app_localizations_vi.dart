@@ -61,20 +61,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupBody =>
-      'Lưu các bảng và cài đặt vào một tập tin để giữ, hoặc thay chúng bằng một tập tin sao lưu của CareBridge. Bản sao lưu đám mây của thiết bị không bao giờ có chúng, nên hãy lưu một tập tin mới sau khi thay đổi nhiều.';
+      'Lưu các bảng và cài đặt vào một tập tin để giữ, hoặc thay bằng những gì có trong một tập tin sao lưu của CareBridge. Bản sao lưu đám mây của thiết bị không bao giờ có các bảng, nên hãy lưu một tập tin mới sau khi thay đổi nhiều.';
 
   @override
-  String get backupExport => 'Xuất bản sao lưu';
+  String get backupExport => 'Tạo bản sao lưu';
 
   @override
-  String get backupImport => 'Nhập bản sao lưu';
+  String get backupImport => 'Khôi phục từ bản sao lưu';
 
   @override
   String get backupExported => 'Đã lưu bản sao lưu. Cài đặt không thay đổi.';
 
   @override
-  String get backupExportCancelled =>
-      'Đã hủy xuất. Không có tập tin nào được lưu.';
+  String get backupExportCancelled => 'Đã hủy. Không có tập tin nào được lưu.';
 
   @override
   String get backupExportFailed =>
@@ -82,10 +81,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupImported =>
-      'Đã nhập bản sao lưu. Cài đặt và lựa chọn đã được thay.';
+      'Đã khôi phục từ bản sao lưu. Cài đặt và lựa chọn đã được thay.';
 
   @override
-  String get backupImportCancelled => 'Đã hủy nhập. Không có gì thay đổi.';
+  String get backupImportCancelled => 'Đã hủy. Không có gì thay đổi.';
 
   @override
   String get backupImportUnreadable =>
@@ -93,11 +92,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupImportFailed =>
-      'Không dùng được bản sao lưu này. Các cài đặt trước đó vẫn được giữ.';
+      'Không lưu được nội dung bản sao lưu vào thiết bị này. Không có gì thay đổi. Hãy thử lại.';
 
   @override
   String get backupTooLarge =>
-      'Tập tin đó quá lớn để là bản sao lưu của CareBridge. Không có gì thay đổi.';
+      'Tập tin đó lớn quá, không phải là bản sao lưu của CareBridge. Không có gì thay đổi.';
 
   @override
   String get backupNewerVersion =>
@@ -116,21 +115,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get importBody =>
-      'Các cài đặt trên thiết bị này sẽ được thay bằng cài đặt trong bản sao lưu.';
+      'Các cài đặt trong CareBridge sẽ được thay bằng cài đặt trong bản sao lưu này.';
 
   @override
   String importHighContrast(String now, String after) {
-    return 'Tương phản cao: hiện tại $now, sau khi nhập $after.';
+    return 'Tương phản cao: hiện tại $now, sau khi khôi phục $after.';
   }
 
   @override
   String importChoicesAfter(String choices) {
-    return 'Lựa chọn sau khi nhập: $choices.';
+    return 'Lựa chọn sau khi khôi phục: $choices.';
   }
 
   @override
   String importChoicesNow(String choices) {
-    return 'Chúng thay các lựa chọn đang có trên bảng: $choices.';
+    return 'Thay cho các lựa chọn đang có trên bảng: $choices.';
   }
 
   @override
@@ -143,10 +142,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get importCancel => 'Giữ cài đặt hiện tại';
+  String get importCancel => 'Giữ như hiện tại';
 
   @override
-  String get importConfirm => 'Thay cài đặt';
+  String get importConfirm => 'Dùng bản sao lưu';
 
   @override
   String get editSaved => 'Đã lưu. Bảng đã theo thay đổi này.';
@@ -187,7 +186,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get restoreCancel => 'Giữ lựa chọn của tôi';
+  String get restoreCancel => 'Giữ các lựa chọn hiện tại';
 
   @override
   String get restoreConfirm => 'Khôi phục';
@@ -198,7 +197,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get choicesLoadProblem =>
-      'Không đọc được các bảng đã lưu, nên đang hiện các lựa chọn ban đầu. Nếu có bản sao lưu, hãy nhập lại trong phần cài đặt.';
+      'Không đọc được các bảng đã lưu, nên đang hiện các lựa chọn ban đầu. Nếu có bản sao lưu, có thể lấy lại các bảng từ đó trong phần Sao lưu của cài đặt.';
 
   @override
   String get choicesAdd => 'Thêm lựa chọn';
@@ -355,17 +354,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get importAllSettings =>
-      'Các cài đặt về hiển thị, cảm ứng, âm thanh và ngôn ngữ cũng được thay.';
-
-  @override
   String importBoardsAfter(String boards) {
-    return 'Các bảng sau khi nhập: $boards.';
+    return 'Các bảng sau khi khôi phục: $boards.';
   }
 
   @override
   String importBoardsNow(String boards) {
-    return 'Chúng thay các bảng đang có ở đây: $boards.';
+    return 'Thay cho các bảng đang có: $boards.';
   }
 
   @override
@@ -380,7 +375,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String importMedia(int photos, int recordings) {
-    return 'Hình chụp trong bản sao lưu này: $photos. Bản ghi âm: $recordings.';
+    return 'Hình chụp: $photos. Bản ghi âm: $recordings.';
   }
 
   @override
@@ -730,7 +725,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String versionIntro(int count) {
-    return 'CareBridge giữ lại các bảng như trước lần thay đổi đầu tiên của mỗi lần mở cài đặt, và trước khi nhập bản sao lưu, trở về phiên bản trước hoặc bắt đầu lại. $count phiên bản mới nhất được giữ.';
+    return 'Mỗi lần mở cài đặt và sửa bảng, CareBridge giữ lại các bảng như trước khi sửa. Trước khi khôi phục từ bản sao lưu, trở về phiên bản trước hoặc bắt đầu lại cũng vậy. $count phiên bản mới nhất được giữ.';
   }
 
   @override
@@ -755,7 +750,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get versionReasonChanges => 'Trước khi thay đổi trong cài đặt';
 
   @override
-  String get versionReasonImport => 'Trước khi nhập bản sao lưu';
+  String get versionReasonImport => 'Trước khi khôi phục từ bản sao lưu';
 
   @override
   String get versionReasonRestore => 'Trước khi trở về một phiên bản trước';
@@ -794,7 +789,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get resetCancel => 'Giữ nguyên';
 
   @override
-  String get versionConfirm => 'Trở về';
+  String get versionConfirm => 'Thay các bảng';
 
   @override
   String get resetTitle => 'Bắt đầu lại';
@@ -829,38 +824,38 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get resetPreferencesHelp =>
-      'Đưa độ tương phản, cỡ chữ và hình, âm thanh, giọng đọc và cách bấm về mức thông thường. Các bảng, ngôn ngữ cài đặt và mã giữ nguyên.';
+      'Đưa độ tương phản, cỡ chữ và hình, âm thanh, giọng đọc và cách bấm về như ban đầu. Các bảng, ngôn ngữ cài đặt và mã giữ nguyên.';
 
   @override
-  String get resetPreferences => 'Dùng cài đặt thông thường';
+  String get resetPreferences => 'Dùng cài đặt ban đầu';
 
   @override
-  String get resetPreferencesConfirmTitle => 'Dùng cài đặt thông thường?';
+  String get resetPreferencesConfirmTitle => 'Dùng cài đặt ban đầu?';
 
   @override
   String get resetPreferencesConfirmBody =>
-      'Mọi thứ đã chỉnh về hiển thị, âm thanh và cách bấm sẽ về mức thông thường. Có thể hoàn tác khi trang này còn mở.';
+      'Mọi thứ đã chỉnh về hiển thị, âm thanh và cách bấm sẽ về như ban đầu. Có thể hoàn tác khi trang này còn mở.';
 
   @override
   String get resetPreferencesDone =>
-      'Hiển thị, âm thanh và cách bấm đã về mức thông thường.';
+      'Hiển thị, âm thanh và cách bấm đã về như ban đầu.';
 
   @override
   String get resetPreferencesUndone =>
       'Hiển thị, âm thanh và cách bấm đã trở lại như trước.';
 
   @override
-  String get resetEverythingTitle => 'Tất cả trên thiết bị này';
+  String get resetEverythingTitle => 'Tất cả trong CareBridge';
 
   @override
   String get resetEverythingHelp =>
-      'Xóa mọi bảng, phiên bản trước, hình chụp, bản ghi âm, lựa chọn gần đây, cài đặt và mã. CareBridge sẽ như ngày đầu tiên. Không thể hoàn tác. Muốn giữ lại gì thì hãy xuất bản sao lưu trước, ở phần Sao lưu trong cài đặt. Các tập tin sao lưu không bị đụng tới.';
+      'Xóa mọi bảng, phiên bản trước, hình chụp, bản ghi âm, lựa chọn gần đây, cài đặt và mã. CareBridge sẽ như ngày đầu tiên. Không thể hoàn tác. Muốn giữ lại gì thì trước hết hãy tạo một bản sao lưu, trong phần Sao lưu của cài đặt. Các tập tin sao lưu không bị đụng tới.';
 
   @override
   String get resetEverything => 'Xóa hết';
 
   @override
-  String get resetEverythingConfirmTitle => 'Xóa hết?';
+  String get resetEverythingConfirmTitle => 'Xóa hết trong CareBridge?';
 
   @override
   String resetEverythingConfirmBody(String boards) {
@@ -987,7 +982,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get settingsStandard => 'Thông thường';
+  String get settingsStandard => 'Bình thường';
 
   @override
   String get settingsInLanguage => 'Hiện cài đặt bằng tiếng Việt';
@@ -1652,14 +1647,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupImportedWithoutChoices =>
-      'Đã nhập bản sao lưu. Tương phản cao giờ giống như trong bản sao lưu. Các lựa chọn giữ nguyên.';
+      'Đã khôi phục từ bản sao lưu. Tương phản cao giờ giống như trong bản sao lưu. Các lựa chọn giữ nguyên.';
 
   @override
-  String get backupUndoImport => 'Hoàn tác lần nhập này';
+  String get backupUndoImport => 'Hoàn tác lần khôi phục này';
 
   @override
   String get backupImportUndone =>
-      'Đã hoàn tác lần nhập. Cài đặt và lựa chọn trở lại như trước đó.';
+      'Đã hoàn tác lần khôi phục. Cài đặt và lựa chọn trở lại như trước đó.';
 
   @override
   String formUseSuggestion(String words) {
@@ -1847,4 +1842,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String choicesRecovered(String page) {
     return 'Không đọc được các bảng đã lưu, nên đang dùng phiên bản trước đó gần nhất. Những phiên bản khác nằm trong “$page”.';
   }
+
+  @override
+  String get importBoardsTitle => 'Thay các bảng và cài đặt?';
+
+  @override
+  String get importBoardsBody =>
+      'Những gì đang có trong CareBridge sẽ được thay bằng bản sao lưu này.';
 }

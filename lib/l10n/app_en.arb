@@ -36,7 +36,7 @@
   "settingsChoicesBody": "Add choices, change their words, pictures, and order, or hide them from the board.",
   "editChoices": "Edit choices",
   "backupTitle": "Backup",
-  "backupBody": "Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. They are never part of the device’s own cloud backup, so save a new file after bigger changes.",
+  "backupBody": "Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. The boards are never part of the device’s own cloud backup, so save a new file after bigger changes.",
   "backupExport": "Export board backup",
   "backupImport": "Import board backup",
   "backupExported": "Backup saved. Your settings are unchanged.",
@@ -45,13 +45,13 @@
   "backupImported": "Backup imported. Your settings and choices were replaced.",
   "backupImportCancelled": "Import cancelled. Nothing was changed.",
   "backupImportUnreadable": "That file could not be opened. Nothing was changed.",
-  "backupImportFailed": "The backup could not be applied. Your previous settings are kept.",
+  "backupImportFailed": "What is in the backup could not be saved on this device. Nothing was changed. Try again.",
   "backupTooLarge": "That file is too large to be a CareBridge backup. Nothing was changed.",
   "backupNewerVersion": "That backup is from a newer version of CareBridge. Update CareBridge, then try again. Nothing was changed.",
   "backupDamaged": "That backup is damaged or has settings CareBridge does not support. Nothing was changed.",
   "backupNotBackup": "That file is not a CareBridge backup. Nothing was changed.",
   "importTitle": "Replace current settings?",
-  "importBody": "The settings on this device will be replaced by the ones in this backup.",
+  "importBody": "The settings in CareBridge will be replaced by the ones in this backup.",
   "importHighContrast": "High contrast: {now} now, {after} after import.",
   "@importHighContrast": {
     "description": "{now} and {after} are \"On\" or \"Off\".",
@@ -90,8 +90,8 @@
       }
     }
   },
-  "importCancel": "Keep current settings",
-  "importConfirm": "Replace settings",
+  "importCancel": "Keep what is here now",
+  "importConfirm": "Use the backup",
   "editSaved": "Saved. The board shows this change.",
   "editSaveFailed": "This change could not be saved. Nothing changed. Try again.",
   "editNoneVisible": "At least one choice must stay on the board. Nothing changed.",
@@ -114,7 +114,7 @@
       }
     }
   },
-  "restoreCancel": "Keep my choices",
+  "restoreCancel": "Keep the choices here now",
   "restoreConfirm": "Restore original",
   "choicesIntro": "Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.",
   "choicesLoadProblem": "The saved boards could not be read, so the original choices are shown. If you have a backup, you can import it in settings.",
@@ -237,7 +237,6 @@
       }
     }
   },
-  "importAllSettings": "The look, touch, sound, and language settings are replaced too.",
   "importBoardsAfter": "Boards after import: {boards}.",
   "@importBoardsAfter": {
     "placeholders": {
@@ -266,7 +265,7 @@
       }
     }
   },
-  "importMedia": "Photographs in this backup: {photos}. Recordings: {recordings}.",
+  "importMedia": "Photographs: {photos}. Recordings: {recordings}.",
   "@importMedia": {
     "placeholders": {
       "photos": {
@@ -530,7 +529,7 @@
   "resetSectionTitle": "Protect and start over",
   "resetSectionHelp": "Bring back earlier boards, ask for a code before settings open, or start over.",
   "versionListTitle": "Earlier versions",
-  "versionIntro": "CareBridge keeps the boards as they were before the first change of each visit to settings, and before boards are imported, brought back, or started over. It keeps the last {count} versions.",
+  "versionIntro": "Each time settings are opened, CareBridge keeps the boards as they were before the first change. It also keeps them before a backup is imported, an earlier version is brought back, or the boards start over. The last {count} versions are kept.",
   "@versionIntro": {
     "placeholders": {
       "count": {
@@ -596,10 +595,10 @@
   "resetPreferencesConfirmBody": "Everything set for look, sound, and touch goes back to standard. You can undo this while this page is open.",
   "resetPreferencesDone": "Look, sound, and touch are back to standard.",
   "resetPreferencesUndone": "Look, sound, and touch are as they were before.",
-  "resetEverythingTitle": "Everything on this device",
+  "resetEverythingTitle": "Everything in CareBridge",
   "resetEverythingHelp": "Erases every board, earlier version, photograph, recording, recent choice, and setting, and the code. CareBridge is then as on its first day. This cannot be undone. To keep anything, export a board backup first, under Backup in settings. Backup files are not touched.",
   "resetEverything": "Erase everything",
-  "resetEverythingConfirmTitle": "Erase everything?",
+  "resetEverythingConfirmTitle": "Erase everything in CareBridge?",
   "resetEverythingConfirmBody": "This cannot be undone. Lost for good: {boards}, every earlier version, photograph, recording, and recent choice, all settings, and the code.",
   "@resetEverythingConfirmBody": {
     "description": "{boards} is a list of boards.",
@@ -1330,5 +1329,13 @@
         "type": "String"
       }
     }
+  },
+  "importBoardsTitle": "Replace boards and settings?",
+  "@importBoardsTitle": {
+    "description": "Title of the question before a backup with boards replaces the ones here."
+  },
+  "importBoardsBody": "What is in CareBridge now will be replaced by what is in this backup.",
+  "@importBoardsBody": {
+    "description": "What replaces what, in the question before a backup with boards is imported. The boards are named below it."
   }
 }

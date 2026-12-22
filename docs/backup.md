@@ -7,7 +7,7 @@ Caregivers can save everything CareBridge is set up with to one file, and bring 
 Open **Settings** (hold the settings button until its ring is full), then scroll to **Backup**, the last section.
 
 - **Export board backup** opens the device's save dialog. Choose a place such as Files, Downloads, or a USB drive. The suggested name is `carebridge-backup-YYYY-MM-DD.zip`. Exporting never changes anything.
-- **Import board backup** opens the device's file picker. It shows every kind of file, because devices do not agree on what kind a backup is. CareBridge checks the whole file first. If it is valid, a confirmation names the boards in the file, how many photographs and recordings it has, and the boards they would replace. **Replace settings** applies it; **Keep current settings** changes nothing.
+- **Import board backup** opens the device's file picker. It shows every kind of file, because devices do not agree on what kind a backup is. CareBridge checks the whole file first. If it is valid, a confirmation names the boards in the file, how many photographs and recordings it has, and the boards they would replace. **Use the backup** applies it; **Keep what is here now** changes nothing.
 
 A message under the buttons reports every result: saved, cancelled, could not be saved, imported, not a backup, from a newer version, damaged, too large, or could not be applied. Every failure leaves everything as it was.
 

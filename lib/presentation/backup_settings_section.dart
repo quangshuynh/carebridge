@@ -271,29 +271,32 @@ class ImportQuestion extends StatelessWidget {
     final after = incoming.preferencesOver(preferences).display;
     final hasOneBoard =
         library.boards.length == 1 && incoming.library?.boards.length == 1;
+    final hasBoards = incoming.library != null;
     return CaregiverQuestion(
       dialogKey: const Key('import-confirmation'),
-      title: messages.importTitle,
+      title: hasBoards ? messages.importBoardsTitle : messages.importTitle,
       cancelLabel: messages.importCancel,
       confirmLabel: messages.importConfirm,
       cancelKey: const Key('import-cancel'),
       confirmKey: const Key('import-confirm'),
       children: [
-        CaregiverQuestionText(messages.importBody),
-        const SizedBox(height: 16),
         CaregiverQuestionText(
-          messages.importHighContrast(
-            _onOff(messages, now.highContrast),
-            _onOff(messages, after.highContrast),
-          ),
-          key: const Key('import-summary-high-contrast'),
-          isBold: true,
+          hasBoards ? messages.importBoardsBody : messages.importBody,
         ),
-        if (incoming.hasAllPreferences) ...[
-          const SizedBox(height: 8),
-          CaregiverQuestionText(messages.importAllSettings),
-        ],
         const SizedBox(height: 16),
+        // The one setting that changes how everything looks at once. Without
+        // boards it is all there is in the backup.
+        if (!hasBoards || now.highContrast != after.highContrast) ...[
+          CaregiverQuestionText(
+            messages.importHighContrast(
+              _onOff(messages, now.highContrast),
+              _onOff(messages, after.highContrast),
+            ),
+            key: const Key('import-summary-high-contrast'),
+            isBold: true,
+          ),
+          const SizedBox(height: 16),
+        ],
         if (incoming.library case final boards?) ...[
           CaregiverQuestionText(
             hasOneBoard

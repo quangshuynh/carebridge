@@ -16,8 +16,10 @@ import 'package:material_ui/material_ui.dart';
 import '../support/board_harness.dart';
 import '../support/editor_harness.dart';
 import '../support/fake_backup_files.dart';
+import '../support/fake_board_library_store.dart';
 import '../support/fake_preferences_store.dart';
 import '../support/fake_speech_service.dart';
+import '../support/sample_boards.dart';
 import '../support/sdk_fonts.dart';
 import '../support/settings_harness.dart';
 
@@ -165,7 +167,7 @@ void main() {
       await _tapInSettings(tester, _import);
 
       expect(find.byKey(_dialog), findsOneWidget);
-      expect(find.text('Replace current settings?'), findsOneWidget);
+      expect(find.text('Replace boards and settings?'), findsOneWidget);
       expect(
         find.text('High contrast: Off now, On after import.'),
         findsOneWidget,
@@ -295,7 +297,8 @@ void main() {
 
       expect(
         _status(tester),
-        'The backup could not be applied. Your previous settings are kept.',
+        'What is in the backup could not be saved on this device. '
+        'Nothing was changed. Try again.',
       );
       expect(
         store.saved,
@@ -306,6 +309,42 @@ void main() {
       await returnToBoard(tester);
       expect(paletteOnBoard(tester).isHighContrast, isFalse);
     });
+  });
+
+  group('both answers to an import are in view at once', () {
+    for (final size in const [Size(360, 800), Size(390, 844)]) {
+      for (final language in [MenuLanguage.english, MenuLanguage.vietnamese]) {
+        testWidgets('on a phone of ${size.width} by ${size.height} points, in '
+            '${language.name}', (tester) async {
+          store.saved = Preferences(menuLanguage: language);
+          files.fileToOpen = BackupFormat.encode(
+            Backup(
+              preferences: const Preferences(
+                display: DisplayPreferences(highContrast: true),
+              ),
+              library: fullLibrary(),
+              media: {
+                samplePhoto: samplePhotoBytes,
+                sampleRecording: sampleRecordingBytes,
+              },
+            ),
+          );
+          await pumpCareBridge(
+            tester,
+            size: size,
+            store: store,
+            boardStore: FakeBoardLibraryStore(fullLibrary()),
+            backupFiles: files,
+          );
+          await holdSettingsButton(tester);
+          await _tapInSettings(tester, _import);
+          for (final key in ['import-cancel', 'import-confirm']) {
+            final answer = tester.getRect(find.byKey(Key(key)));
+            expect(answer.bottom, lessThan(size.height - 24), reason: key);
+          }
+        });
+      }
+    }
   });
 
   testWidgets('an import can be undone where it was made', (tester) async {
@@ -455,7 +494,7 @@ void main() {
       }
 
       await _tapInSettings(tester, _import);
-      for (final label in ['Keep current settings', 'Replace settings']) {
+      for (final label in ['Keep what is here now', 'Use the backup']) {
         expect(
           tester.getSemantics(find.bySemanticsLabel(label)),
           isSemantics(label: label, isButton: true, hasTapAction: true),
@@ -555,7 +594,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await _tapInSettings(tester, _import);
         expect(tester.takeException(), isNull);
-        expect(find.text('Replace current settings?'), findsOneWidget);
+        expect(find.text('Replace boards and settings?'), findsOneWidget);
         expectWholeWords(tester);
         await tester.ensureVisible(find.byKey(const Key('import-confirm')));
         await tester.pumpAndSettle();

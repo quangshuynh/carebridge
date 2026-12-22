@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupBody =>
-      'Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. They are never part of the device’s own cloud backup, so save a new file after bigger changes.';
+      'Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. The boards are never part of the device’s own cloud backup, so save a new file after bigger changes.';
 
   @override
   String get backupExport => 'Export board backup';
@@ -92,7 +92,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupImportFailed =>
-      'The backup could not be applied. Your previous settings are kept.';
+      'What is in the backup could not be saved on this device. Nothing was changed. Try again.';
 
   @override
   String get backupTooLarge =>
@@ -115,7 +115,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importBody =>
-      'The settings on this device will be replaced by the ones in this backup.';
+      'The settings in CareBridge will be replaced by the ones in this backup.';
 
   @override
   String importHighContrast(String now, String after) {
@@ -142,10 +142,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importCancel => 'Keep current settings';
+  String get importCancel => 'Keep what is here now';
 
   @override
-  String get importConfirm => 'Replace settings';
+  String get importConfirm => 'Use the backup';
 
   @override
   String get editSaved => 'Saved. The board shows this change.';
@@ -186,7 +186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get restoreCancel => 'Keep my choices';
+  String get restoreCancel => 'Keep the choices here now';
 
   @override
   String get restoreConfirm => 'Restore original';
@@ -355,10 +355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importAllSettings =>
-      'The look, touch, sound, and language settings are replaced too.';
-
-  @override
   String importBoardsAfter(String boards) {
     return 'Boards after import: $boards.';
   }
@@ -381,7 +377,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importMedia(int photos, int recordings) {
-    return 'Photographs in this backup: $photos. Recordings: $recordings.';
+    return 'Photographs: $photos. Recordings: $recordings.';
   }
 
   @override
@@ -735,7 +731,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String versionIntro(int count) {
-    return 'CareBridge keeps the boards as they were before the first change of each visit to settings, and before boards are imported, brought back, or started over. It keeps the last $count versions.';
+    return 'Each time settings are opened, CareBridge keeps the boards as they were before the first change. It also keeps them before a backup is imported, an earlier version is brought back, or the boards start over. The last $count versions are kept.';
   }
 
   @override
@@ -856,7 +852,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Look, sound, and touch are as they were before.';
 
   @override
-  String get resetEverythingTitle => 'Everything on this device';
+  String get resetEverythingTitle => 'Everything in CareBridge';
 
   @override
   String get resetEverythingHelp =>
@@ -866,7 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetEverything => 'Erase everything';
 
   @override
-  String get resetEverythingConfirmTitle => 'Erase everything?';
+  String get resetEverythingConfirmTitle => 'Erase everything in CareBridge?';
 
   @override
   String resetEverythingConfirmBody(String boards) {
@@ -1877,4 +1873,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String choicesRecovered(String page) {
     return 'The saved boards could not be read, so the newest earlier version is used. Others are under “$page”.';
   }
+
+  @override
+  String get importBoardsTitle => 'Replace boards and settings?';
+
+  @override
+  String get importBoardsBody =>
+      'What is in CareBridge now will be replaced by what is in this backup.';
 }

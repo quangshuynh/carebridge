@@ -654,9 +654,10 @@ class CaregiverQuestion extends StatelessWidget {
       child: AlertDialog(
         key: dialogKey,
         scrollable: true,
-        // Large text needs the width of a narrow screen for whole words.
+        // On a phone it needs all the width there is, for whole words in large
+        // text and to show both answers at once.
         insetPadding: EdgeInsets.symmetric(
-          horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 40,
+          horizontal: MediaQuery.sizeOf(context).width < 600 ? 16 : 40,
           vertical: 24,
         ),
         // A width of its own, so that a long name in the title is made

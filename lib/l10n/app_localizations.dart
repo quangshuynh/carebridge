@@ -186,7 +186,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupBody.
   ///
   /// In en, this message translates to:
-  /// **'Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. They are never part of the device’s own cloud backup, so save a new file after bigger changes.'**
+  /// **'Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. The boards are never part of the device’s own cloud backup, so save a new file after bigger changes.'**
   String get backupBody;
 
   /// No description provided for @backupExport.
@@ -240,7 +240,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportFailed.
   ///
   /// In en, this message translates to:
-  /// **'The backup could not be applied. Your previous settings are kept.'**
+  /// **'What is in the backup could not be saved on this device. Nothing was changed. Try again.'**
   String get backupImportFailed;
 
   /// No description provided for @backupTooLarge.
@@ -276,7 +276,7 @@ abstract class AppLocalizations {
   /// No description provided for @importBody.
   ///
   /// In en, this message translates to:
-  /// **'The settings on this device will be replaced by the ones in this backup.'**
+  /// **'The settings in CareBridge will be replaced by the ones in this backup.'**
   String get importBody;
 
   /// {now} and {after} are "On" or "Off".
@@ -312,13 +312,13 @@ abstract class AppLocalizations {
   /// No description provided for @importCancel.
   ///
   /// In en, this message translates to:
-  /// **'Keep current settings'**
+  /// **'Keep what is here now'**
   String get importCancel;
 
   /// No description provided for @importConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Replace settings'**
+  /// **'Use the backup'**
   String get importConfirm;
 
   /// No description provided for @editSaved.
@@ -372,7 +372,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreCancel.
   ///
   /// In en, this message translates to:
-  /// **'Keep my choices'**
+  /// **'Keep the choices here now'**
   String get restoreCancel;
 
   /// No description provided for @restoreConfirm.
@@ -651,12 +651,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 photograph or recording is no longer on this device, so it is not in the backup.} other{{count} photographs or recordings are no longer on this device, so they are not in the backup.}}'**
   String backupLeftOut(int count);
 
-  /// No description provided for @importAllSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'The look, touch, sound, and language settings are replaced too.'**
-  String get importAllSettings;
-
   /// No description provided for @importBoardsAfter.
   ///
   /// In en, this message translates to:
@@ -678,7 +672,7 @@ abstract class AppLocalizations {
   /// No description provided for @importMedia.
   ///
   /// In en, this message translates to:
-  /// **'Photographs in this backup: {photos}. Recordings: {recordings}.'**
+  /// **'Photographs: {photos}. Recordings: {recordings}.'**
   String importMedia(int photos, int recordings);
 
   /// No description provided for @editUndo.
@@ -1236,7 +1230,7 @@ abstract class AppLocalizations {
   /// No description provided for @versionIntro.
   ///
   /// In en, this message translates to:
-  /// **'CareBridge keeps the boards as they were before the first change of each visit to settings, and before boards are imported, brought back, or started over. It keeps the last {count} versions.'**
+  /// **'Each time settings are opened, CareBridge keeps the boards as they were before the first change. It also keeps them before a backup is imported, an earlier version is brought back, or the boards start over. The last {count} versions are kept.'**
   String versionIntro(int count);
 
   /// No description provided for @versionReading.
@@ -1446,7 +1440,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetEverythingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Everything on this device'**
+  /// **'Everything in CareBridge'**
   String get resetEverythingTitle;
 
   /// No description provided for @resetEverythingHelp.
@@ -1464,7 +1458,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetEverythingConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Erase everything?'**
+  /// **'Erase everything in CareBridge?'**
   String get resetEverythingConfirmTitle;
 
   /// {boards} is a list of boards.
@@ -3038,6 +3032,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The saved boards could not be read, so the newest earlier version is used. Others are under “{page}”.'**
   String choicesRecovered(String page);
+
+  /// Title of the question before a backup with boards replaces the ones here.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace boards and settings?'**
+  String get importBoardsTitle;
+
+  /// What replaces what, in the question before a backup with boards is imported. The boards are named below it.
+  ///
+  /// In en, this message translates to:
+  /// **'What is in CareBridge now will be replaced by what is in this backup.'**
+  String get importBoardsBody;
 }
 
 class _AppLocalizationsDelegate
