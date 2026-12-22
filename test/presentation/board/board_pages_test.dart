@@ -5,6 +5,7 @@ import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import '../../support/fake_preferences_store.dart';
 import '../../support/fake_speech_service.dart';
 import '../../support/sample_boards.dart';
 import '../../support/sdk_fonts.dart';
+import '../../support/settings_harness.dart';
 
 var _time = DateTime(2026);
 
@@ -526,6 +528,66 @@ void main() {
       expect(find.text('Trang chính'), findsOneWidget);
       expect(find.text('Bỏ chọn'), findsOneWidget);
     });
+  });
+
+  testWidgets('the sign shows the whole name of a folder, in the language '
+      'it was written in', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final size in const [Size(390, 844), Size(844, 390)]) {
+      await _pump(
+        tester,
+        _board(
+          choices: [
+            englishChoice('toys', label: 'Things to do', inside: const []),
+            englishChoice(
+              'family',
+              label: 'Grandmother and Grandpa',
+              inside: const [],
+            ),
+          ],
+          options: const BoardOptions(
+            showsFavorites: true,
+            showsRecent: true,
+            showsClear: true,
+          ),
+          languages: const BoardLanguages(
+            shown: [BoardLanguage.vietnamese, BoardLanguage.english],
+            spoken: [BoardLanguage.vietnamese],
+          ),
+        ),
+        size: size,
+      );
+      void check(String name, BoardLanguage language) {
+        final words = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: _button('place'),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is RichText && widget.text.toPlainText() == name,
+            ),
+          ),
+        );
+        expect(words.didExceedMaxLines, isFalse, reason: '$size: $name');
+        expect(words.text.style!.locale, language.locale);
+        final label = tester.getSemantics(_button('place')).attributedLabel;
+        expect(label.string, name);
+        expect(
+          (label.attributes.single as LocaleStringAttribute).locale,
+          language.locale,
+        );
+      }
+
+      check('Trang chính', BoardLanguage.vietnamese);
+      await _tap(tester, choiceFinder('toys'));
+      check('Things to do', BoardLanguage.english);
+      expectWholeWords(tester);
+      await _tap(tester, _button('back'));
+      await _tap(tester, choiceFinder('family'));
+      check('Grandmother and Grandpa', BoardLanguage.english);
+      expectWholeWords(tester);
+      await tester.pumpWidget(const SizedBox());
+    }
+    semantics.dispose();
   });
 
   testWidgets('a screen reader hears which page opened and which part of it', (

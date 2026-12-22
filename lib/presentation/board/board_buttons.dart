@@ -6,6 +6,7 @@ import '../../domain/board/board_page.dart';
 import '../care_bridge_theme.dart';
 import '../messages.dart';
 import '../widgets/choice_picture.dart';
+import '../widgets/choice_words.dart';
 import '../widgets/fitted_text.dart';
 import '../widgets/press_area.dart';
 import 'board_plan.dart';
@@ -193,17 +194,22 @@ class _PlaceSign extends StatelessWidget {
     final folder = page.folderId == null
         ? null
         : controller.board.byId(page.folderId!);
-    final name = switch (page.kind) {
-      BoardPageKind.home => messages.boardMainPage,
-      BoardPageKind.folder => folder!.labelIn(controller.board.languages.shown),
-      BoardPageKind.favorites => messages.boardFavorites,
-      BoardPageKind.recent => messages.boardRecent,
+    final (nameLanguage, name) = switch (page.kind) {
+      BoardPageKind.home => (language, messages.boardMainPage),
+      // A folder may have a name in only one of the board's languages.
+      BoardPageKind.folder => wordsIn(
+        folder!,
+        controller.board.languages.shown,
+        labelOf,
+      ).first,
+      BoardPageKind.favorites => (language, messages.boardFavorites),
+      BoardPageKind.recent => (language, messages.boardRecent),
     };
     return Semantics(
       container: true,
       liveRegion: true,
       attributedLabel: spokenText([
-        (language, name),
+        (nameLanguage, name),
         if (turns > 1) (language, messages.boardPart(turn + 1, turns)),
       ], separator: '. '),
       excludeSemantics: true,
@@ -217,8 +223,9 @@ class _PlaceSign extends StatelessWidget {
               }, color: palette.outline)
             : ChoiceSwatch(choice: folder, size: 40),
         word: turns > 1 ? '${turn + 1} / $turns' : name,
-        language: language,
+        language: nameLanguage,
         color: palette.outline,
+        isName: true,
       ),
     );
   }
@@ -230,6 +237,7 @@ class _IconAndWord extends StatelessWidget {
     required this.word,
     required this.language,
     required this.color,
+    this.isName = false,
     super.key,
   });
   final Widget icon;
@@ -237,22 +245,26 @@ class _IconAndWord extends StatelessWidget {
   final BoardLanguage language;
   final Color color;
 
+  /// Whether [word] is a name, which may be as long as a caregiver made it.
+  /// It gets a second line and more of the width.
+  final bool isName;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: isName ? 0 : 5, vertical: 6),
       child: Column(
         children: [
           Expanded(child: FittedBox(child: icon)),
           const SizedBox(height: 1),
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: constraints.maxHeight * 0.36,
+              maxHeight: constraints.maxHeight * (isName ? 0.44 : 0.36),
             ),
             child: FittedText(
               word,
-              maxLines: 1,
-              minFontSize: 11,
+              maxLines: isName ? 2 : 1,
+              minFontSize: isName ? 10 : 11,
               style: TextStyle(
                 locale: language.locale,
                 color: color,
