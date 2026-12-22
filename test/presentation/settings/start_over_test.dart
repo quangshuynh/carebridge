@@ -130,8 +130,7 @@ void main() {
     testWidgets('can be undone', (tester) async {
       await openStartOver(tester);
       await startOver(tester, 'reset-boards');
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
       expect(boards.saved, _boards);
       await tapIn(tester, _startOver, const Key('start-over-back-to-board'));
       expect(boardOrder(tester), ['swing', 'bus']);
@@ -195,8 +194,7 @@ void main() {
     await startOver(tester, 'reset-preferences');
     await startOver(tester, 'reset-boards');
     expect(find.byKey(_undoPreferences), findsNothing);
-    await tester.tap(find.byKey(const Key('edit-undo')));
-    await tester.pumpAndSettle();
+    await undo(tester);
     expect(boards.saved, _boards);
     expect(preferences.saved, _standard);
   });

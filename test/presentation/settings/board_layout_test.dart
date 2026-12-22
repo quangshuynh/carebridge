@@ -60,8 +60,7 @@ void main() {
       tester.getSemantics(find.byKey(const Key('layout-page-size-4'))),
       isSemantics(label: '4', isSelected: true),
     );
-    await tester.tap(find.byKey(const Key('edit-undo')));
-    await tester.pumpAndSettle();
+    await undo(tester);
     expect(saved(), const BoardOptions());
     semantics.dispose();
   });

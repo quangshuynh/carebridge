@@ -140,8 +140,7 @@ void main() {
     testWidgets('can be undone', (tester) async {
       await openBoard(tester, 'board-2');
       await tapIn(tester, _board, const Key('board-use'));
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
       expect(store.saved!.activeId, 'board-1');
       expect(find.byKey(const Key('board-use')).hitTestable(), findsOneWidget);
     });
@@ -246,8 +245,7 @@ void main() {
       await openForm(tester);
       await tapIn(tester, _form, const Key('board-save'));
       expect(names(), ['Home', 'School', 'Trips', 'Original choices']);
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
       expect(names(), ['Home', 'School', 'Trips']);
     });
 
@@ -330,8 +328,7 @@ void main() {
         statusOf(tester, const Key('board-status')),
         'This board is now called “Day center”.',
       );
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
       expect(store.saved, before);
     });
 
@@ -423,8 +420,7 @@ void main() {
         statusOf(tester, const Key('boards-status')),
         '“School” was deleted.',
       );
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
       expect(store.saved, before);
       expect(find.byKey(const Key('boards-row-board-2')), findsOneWidget);
     });
@@ -451,8 +447,7 @@ void main() {
     await tester.enterText(find.byKey(_nameField), 'Day center');
     await tapIn(tester, _form, const Key('board-save'));
     for (var step = 0; step < 2; step++) {
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
     }
     expect(find.byKey(const Key('board-gone')), findsOneWidget);
     expect(find.byKey(const Key('board-use')), findsNothing);

@@ -1,4 +1,5 @@
 import 'package:carebridge/domain/board/board_choice.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/presentation/choices/choice_detail_screen.dart';
 import 'package:carebridge/presentation/choices/choices_editor_screen.dart';
 import 'package:carebridge/presentation/widgets/communication_choice_card.dart';
@@ -94,13 +95,16 @@ String statusText(WidgetTester tester, Key key) => tester
     .properties
     .label!;
 
-Future<void> undo(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('edit-undo')));
-  await tester.pumpAndSettle();
-}
+Future<void> undo(WidgetTester tester) =>
+    _tapInStatus(tester, const Key('edit-undo'));
 
-Future<void> redo(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('edit-redo')));
+Future<void> redo(WidgetTester tester) =>
+    _tapInStatus(tester, const Key('edit-redo'));
+
+Future<void> _tapInStatus(WidgetTester tester, Key key) async {
+  // Right after it came up, a touch counts as an accident.
+  await tester.pump(RepeatPause.standard.duration);
+  await tester.tap(find.byKey(key));
   await tester.pumpAndSettle();
 }
 

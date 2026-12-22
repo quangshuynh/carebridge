@@ -191,8 +191,7 @@ void main() {
         statusOf(tester, const Key('versions-status')),
         startsWith('The earlier version is back.'),
       );
-      await tester.tap(find.byKey(const Key('edit-undo')));
-      await tester.pumpAndSettle();
+      await undo(tester);
       expect(store.saved, _now);
       await tapIn(tester, _versions, const Key('versions-back-to-board'));
       expect(boardOrder(tester), ['food', 'drink']);

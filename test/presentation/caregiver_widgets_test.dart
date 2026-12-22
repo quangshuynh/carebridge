@@ -423,17 +423,49 @@ void main() {
     expect(store.saved!.active.byId('food')!.isVisible, isFalse);
     final list = tester.getRect(find.byKey(detailList));
 
-    await tester.tap(find.byKey(const Key('edit-undo')));
-    await tester.pumpAndSettle();
+    await undo(tester);
     expect(store.saved!.active.byId('food')!.isVisible, isTrue);
     expect(find.textContaining('Undone.'), findsOneWidget);
-    expect(find.byKey(const Key('edit-undo')), findsNothing);
+    expect(isEnabled(tester, const Key('edit-undo')), isFalse);
     // The bar stays as tall, so the list above does not move.
     expect(tester.getRect(find.byKey(detailList)), list);
 
-    await tester.tap(find.byKey(const Key('edit-redo')));
-    await tester.pumpAndSettle();
+    await redo(tester);
     expect(store.saved!.active.byId('food')!.isVisible, isFalse);
+  });
+
+  testWidgets('a double tap never reaches an Undo or Redo that has just come '
+      'up under the finger', (tester) async {
+    final store = FakeBoardLibraryStore();
+    await pumpCareBridge(tester, boardStore: store);
+    await openEditor(tester);
+    await openChoice(tester, 'food');
+    await tapIn(tester, detailList, const Key('choice-visibility'));
+    bool isVisible() => store.saved!.active.byId('food')!.isVisible;
+    Future<void> tapUndoAndRedo() async {
+      for (final key in ['edit-undo', 'edit-redo']) {
+        await tester.tap(find.byKey(Key(key)), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    final places = [
+      for (final key in ['edit-undo', 'edit-redo'])
+        tester.getRect(find.byKey(Key(key))),
+    ];
+    await tapUndoAndRedo();
+    expect(isVisible(), isFalse);
+
+    // Neither moves into the place of the other when it is used.
+    await undo(tester);
+    expect(isVisible(), isTrue);
+    expect([
+      for (final key in ['edit-undo', 'edit-redo'])
+        tester.getRect(find.byKey(Key(key))),
+    ], places);
+    await tester.tapAt(places.first.center);
+    await tester.pumpAndSettle();
+    expect(isVisible(), isTrue);
   });
 
   testWidgets('large text on a small phone keeps its words whole, and a '

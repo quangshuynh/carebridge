@@ -6,6 +6,7 @@ import '../../domain/board/board_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../messages.dart';
 import 'caregiver_widgets.dart';
+import 'touch_guard.dart';
 
 /// The outcome of a change to the boards in plain words. Null when there is
 /// nothing to say.
@@ -62,25 +63,27 @@ Widget? boardEditStatus(
       ),
       if (library.canUndo || library.canRedo) ...[
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            if (library.canUndo)
+        // They may come up just where a finger is changing something. Both
+        // stay, so that neither takes the place of the other under it.
+        TouchGuard(
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
               CaregiverSmallButton(
                 key: const Key('edit-undo'),
                 icon: Icons.undo_rounded,
                 label: messages.editUndo,
-                onPressed: library.undo,
+                onPressed: library.canUndo ? library.undo : null,
               ),
-            if (library.canRedo)
               CaregiverSmallButton(
                 key: const Key('edit-redo'),
                 icon: Icons.redo_rounded,
                 label: messages.editRedo,
-                onPressed: library.redo,
+                onPressed: library.canRedo ? library.redo : null,
               ),
-          ],
+            ],
+          ),
         ),
       ],
     ],
