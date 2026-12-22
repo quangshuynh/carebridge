@@ -173,12 +173,7 @@ void main() {
       // The first control outside the app bar is the first option.
       final ring = find.descendant(
         of: find.byKey(const Key('word-size-standard')),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is DecoratedBox &&
-              widget.position == DecorationPosition.foreground &&
-              (widget.decoration as BoxDecoration).border != null,
-        ),
+        matching: find.byKey(const Key('focus-ring')),
       );
       expect(ring, findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);

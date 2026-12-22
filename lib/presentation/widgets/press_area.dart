@@ -12,7 +12,6 @@ class PressArea extends StatefulWidget {
   const PressArea({
     required this.onPressed,
     required this.color,
-    required this.focusRing,
     required this.child,
     this.canRequestFocus = true,
     this.inkKey,
@@ -23,8 +22,6 @@ class PressArea extends StatefulWidget {
   /// Fills the button from below, faintly, while a finger is held on it.
   final Color color;
 
-  /// Drawn over [child] while a keyboard or switch is on it.
-  final Widget focusRing;
   final Widget child;
   final bool canRequestFocus;
   final Key? inkKey;
@@ -34,8 +31,6 @@ class PressArea extends StatefulWidget {
 }
 
 class _PressAreaState extends State<PressArea> {
-  bool _hasFocus = false;
-
   /// Whether the press about to be reported comes from a finger rather than
   /// a key.
   bool _isTouched = false;
@@ -81,15 +76,11 @@ class _PressAreaState extends State<PressArea> {
     onTap: onTap,
     onTapDown: (_) => _isTouched = true,
     onTapCancel: () => _isTouched = false,
-    onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
     // While holding, the fill is the only sign, so a short touch does not
     // look like it did something.
     splashFactory: overlay == null ? null : NoSplash.splashFactory,
     highlightColor: overlay == null ? null : Colors.transparent,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [widget.child, ?overlay, if (_hasFocus) widget.focusRing],
-    ),
+    child: Stack(fit: StackFit.expand, children: [widget.child, ?overlay]),
   );
 }
 

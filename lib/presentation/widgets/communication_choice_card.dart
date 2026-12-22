@@ -11,6 +11,7 @@ import '../messages.dart';
 import '../preferences_scope.dart';
 import 'choice_picture.dart';
 import 'choice_words.dart';
+import 'focus_ring.dart';
 import 'press_area.dart';
 
 /// One choice on the board: its picture and words as one large button.
@@ -42,99 +43,98 @@ class CommunicationChoiceCard extends StatelessWidget {
       attributedHint: _hint(),
       onTap: onActivate,
       excludeSemantics: true,
-      child: Material(
-        color: colors.background,
-        // Selection appears at once rather than easing in.
-        animationDuration: Duration.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(
-            color: isSelected ? palette.outline : palette.idleBorder,
-            width: isSelected
-                ? palette.selectedBorderWidth
-                : palette.idleBorderWidth,
+      child: FocusRing(
+        radius: _radius,
+        ringKey: const Key('choice-focus-ring'),
+        child: Material(
+          color: colors.background,
+          // Selection appears at once rather than easing in.
+          animationDuration: Duration.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_radius),
+            side: BorderSide(
+              color: isSelected ? palette.outline : palette.idleBorder,
+              width: isSelected
+                  ? palette.selectedBorderWidth
+                  : palette.idleBorderWidth,
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: PressArea(
-          inkKey: Key('choice-${choice.id}'),
-          onPressed: onActivate,
-          color: colors.ink,
-          // An inset ring, distinct in shape from the selected border and
-          // mark, shows where keyboard or switch focus is.
-          focusRing: InnerRing(
-            key: const Key('choice-focus-ring'),
-            inset: palette.selectedBorderWidth + 2,
-            color: colors.focus,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final size = constraints.biggest;
-              final isWide = _isWide(size);
-              final markSize = (size.shortestSide * 0.2).clamp(
-                math.min<double>(34, size.shortestSide * 0.3),
-                52.0,
-              );
-              final markInset = markSize < 34 ? 5.0 : 8.0;
-              final markExtent = markInset + markSize;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  _CardFace(
-                    choice: choice,
-                    labels: labels,
-                    colors: colors,
-                    size: size,
-                    isWide: isWide,
-                    marks: isWide
-                        ? EdgeInsets.only(left: markExtent)
-                        : EdgeInsets.only(top: markExtent),
-                  ),
-                  // The light border of a dark board would run into a light
-                  // card without a line between them.
-                  if (isSelected && palette.isDark)
-                    InnerRing(
-                      inset: palette.selectedBorderWidth,
-                      color: palette.background,
-                      width: 3,
+          clipBehavior: Clip.antiAlias,
+          child: PressArea(
+            inkKey: Key('choice-${choice.id}'),
+            onPressed: onActivate,
+            color: colors.ink,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final size = constraints.biggest;
+                final isWide = _isWide(size);
+                final markSize = (size.shortestSide * 0.2).clamp(
+                  math.min<double>(34, size.shortestSide * 0.3),
+                  52.0,
+                );
+                final markInset = markSize < 34 ? 5.0 : 8.0;
+                final markExtent = markInset + markSize;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _CardFace(
+                      choice: choice,
+                      labels: labels,
+                      colors: colors,
+                      size: size,
+                      isWide: isWide,
+                      marks: isWide
+                          ? EdgeInsets.only(left: markExtent)
+                          : EdgeInsets.only(top: markExtent),
                     ),
-                  if (choice.opensFolder)
-                    Positioned(
-                      left: 6,
-                      top: 6,
-                      child: _CardMark(
-                        key: const Key('folder-mark'),
-                        icon: Icons.grid_view_rounded,
-                        // Smaller, because it is always there and must leave
-                        // the picture clear.
-                        size: markSize * 0.7,
-                        colors: colors,
-                        shape: BoxShape.rectangle,
+                    // The light border of a dark board would run into a light
+                    // card without a line between them.
+                    if (isSelected && palette.isDark)
+                      InnerRing(
+                        inset: palette.selectedBorderWidth,
+                        color: palette.background,
+                        width: 3,
                       ),
-                    ),
-                  if (isSelected)
-                    // Never over the words.
-                    Positioned(
-                      right: isWide ? null : markInset,
-                      top: isWide ? null : markInset,
-                      left: isWide ? markInset : null,
-                      bottom: isWide ? markInset : null,
-                      child: _CardMark(
-                        icon: Icons.check_rounded,
-                        iconKey: const Key('selected-check'),
-                        size: markSize,
-                        colors: colors,
-                        shape: BoxShape.circle,
+                    if (choice.opensFolder)
+                      Positioned(
+                        left: 6,
+                        top: 6,
+                        child: _CardMark(
+                          key: const Key('folder-mark'),
+                          icon: Icons.grid_view_rounded,
+                          // Smaller, because it is always there and must leave
+                          // the picture clear.
+                          size: markSize * 0.7,
+                          colors: colors,
+                          shape: BoxShape.rectangle,
+                        ),
                       ),
-                    ),
-                ],
-              );
-            },
+                    if (isSelected)
+                      // Never over the words.
+                      Positioned(
+                        right: isWide ? null : markInset,
+                        top: isWide ? null : markInset,
+                        left: isWide ? markInset : null,
+                        bottom: isWide ? markInset : null,
+                        child: _CardMark(
+                          icon: Icons.check_rounded,
+                          iconKey: const Key('selected-check'),
+                          size: markSize,
+                          colors: colors,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
+
+  static const _radius = 24.0;
 
   /// Wide cards, such as quick answers on a tablet, have their words beside
   /// the picture instead of below it, and so do cards too low for both.

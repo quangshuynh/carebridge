@@ -22,7 +22,6 @@ class CardColors {
     required this.ink,
     required this.picture,
     required this.onPicture,
-    required this.focus,
   });
 
   /// For the choice as the caregiver wants cards to look: on its own color,
@@ -45,15 +44,11 @@ class CardColors {
   /// The sign inside such a mark.
   final Color onPicture;
 
-  /// The keyboard and switch-access focus ring.
-  final Color focus;
-
   CardColors on(Color background) => CardColors(
     background: background,
     ink: ink,
     picture: picture,
     onPicture: onPicture,
-    focus: focus,
   );
 }
 
@@ -146,7 +141,6 @@ class CareBridgePalette extends ThemeExtension<CareBridgePalette> {
       ink: Color(0xFFE9F2F0),
       picture: Color(0xFFCFE3E0),
       onPicture: Color(0xFF101A19),
-      focus: Color(0xFF8FD3CB),
     ),
   );
 
@@ -172,7 +166,6 @@ class CareBridgePalette extends ThemeExtension<CareBridgePalette> {
       ink: Colors.white,
       picture: Colors.white,
       onPicture: Colors.black,
-      focus: Colors.white,
     ),
   );
 
@@ -191,14 +184,12 @@ class CareBridgePalette extends ThemeExtension<CareBridgePalette> {
     ink: CareBridgeColors.ink,
     picture: CareBridgeColors.outline,
     onPicture: CareBridgeColors.surface,
-    focus: CareBridgeColors.brand,
   );
   static const _blackOnWhiteCard = CardColors(
     background: Colors.white,
     ink: Colors.black,
     picture: Colors.black,
     onPicture: Colors.white,
-    focus: Colors.black,
   );
 
   final bool isHighContrast;
@@ -224,7 +215,7 @@ class CareBridgePalette extends ThemeExtension<CareBridgePalette> {
   final double confirmationBorderWidth;
   final Color idleVisual;
 
-  /// The keyboard and switch-access focus ring outside cards.
+  /// The ring around what a keyboard or switch is on.
   final Color focus;
 
   /// Cards on their choice's own color, which is light on every background.

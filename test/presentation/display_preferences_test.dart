@@ -68,8 +68,8 @@ void main() {
       ('dark', CareBridgePalette.dark),
       ('dark high contrast', CareBridgePalette.darkHighContrast),
     ]) {
-      test('$name text, pictures, and focus stand out on every card and '
-          'surface', () {
+      test('$name text and pictures stand out on every card and surface, '
+          'and so does the ring of a keyboard', () {
         final cards = [
           palette.plainCard,
           for (final option in ChoiceVisualCatalog.colors)
@@ -85,10 +85,6 @@ void main() {
           expect(
             contrastBetween(card.onPicture, card.picture),
             greaterThanOrEqualTo(7),
-          );
-          expect(
-            contrastBetween(card.focus, card.background),
-            greaterThanOrEqualTo(3),
           );
         }
         for (final surface in [palette.background, palette.surface]) {

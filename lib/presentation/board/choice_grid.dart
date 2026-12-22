@@ -6,6 +6,7 @@ import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/fitted_text.dart';
+import '../widgets/focus_ring.dart';
 import '../widgets/touch_gate.dart';
 import 'board_grid_layout.dart';
 
@@ -117,9 +118,10 @@ class _ChoiceGridState extends State<ChoiceGrid> {
           spacing: widget.spacing,
           minCellExtent: ChoiceGrid.minCellExtent,
         );
-    return GridView.builder(
+    final grid = GridView.builder(
       key: const Key('communication-grid'),
       padding: EdgeInsets.zero,
+      clipBehavior: Clip.none,
       // A board that fits never scrolls, so a drag cannot shift targets.
       physics: layout.scrolls
           ? const ClampingScrollPhysics()
@@ -138,6 +140,7 @@ class _ChoiceGridState extends State<ChoiceGrid> {
             : TouchGate(isClosed: widget.isSettling, child: _card(choice));
       },
     );
+    return RingClip(child: grid);
   }
 }
 

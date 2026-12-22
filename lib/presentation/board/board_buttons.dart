@@ -8,6 +8,7 @@ import '../messages.dart';
 import '../widgets/choice_picture.dart';
 import '../widgets/choice_words.dart';
 import '../widgets/fitted_text.dart';
+import '../widgets/focus_ring.dart';
 import '../widgets/press_area.dart';
 import 'board_plan.dart';
 
@@ -136,34 +137,32 @@ class _ButtonState extends State<_Button> {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
-        child: Material(
-          color: palette.surface,
-          animationDuration: Duration.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color: widget.isOpen ? palette.outline : palette.idleBorder,
-              width: widget.isOpen
-                  ? palette.idleBorderWidth + 2
-                  : palette.idleBorderWidth,
+        child: FocusRing(
+          child: Material(
+            color: palette.surface,
+            animationDuration: Duration.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(
+                color: widget.isOpen ? palette.outline : palette.idleBorder,
+                width: widget.isOpen
+                    ? palette.idleBorderWidth + 2
+                    : palette.idleBorderWidth,
+              ),
             ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: PressArea(
-            // A button that was just pressed for the last time keeps a
-            // keyboard or switch on it instead of sending it elsewhere.
-            canRequestFocus: isEnabled || _hasFocus,
-            onPressed: widget.onPressed ?? () {},
-            color: palette.ink,
-            focusRing: InnerRing(
-              inset: palette.idleBorderWidth + 1,
-              color: palette.focus,
-            ),
-            child: _IconAndWord(
-              icon: Icon(widget.icon, color: color),
-              word: widget.label,
-              language: widget.language,
-              color: color,
+            clipBehavior: Clip.antiAlias,
+            child: PressArea(
+              // A button that was just pressed for the last time keeps a
+              // keyboard or switch on it instead of sending it elsewhere.
+              canRequestFocus: isEnabled || _hasFocus,
+              onPressed: widget.onPressed ?? () {},
+              color: palette.ink,
+              child: _IconAndWord(
+                icon: Icon(widget.icon, color: color),
+                word: widget.label,
+                language: widget.language,
+                color: color,
+              ),
             ),
           ),
         ),

@@ -14,6 +14,7 @@ import '../messages.dart';
 import '../preferences_scope.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/communication_confirmation.dart';
+import '../widgets/focus_ring.dart';
 import '../widgets/touch_gate.dart';
 import 'board_buttons.dart';
 import 'board_plan.dart';
@@ -209,9 +210,12 @@ class _BoardLayout extends StatelessWidget {
       child: parts,
     );
     if (frame.size.height <= area.height + 0.5) return content;
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: SizedBox.fromSize(size: frame.size, child: content),
+    return RingClip(
+      child: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        clipBehavior: Clip.none,
+        child: SizedBox.fromSize(size: frame.size, child: content),
+      ),
     );
   }
 
