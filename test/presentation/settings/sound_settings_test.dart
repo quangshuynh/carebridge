@@ -208,7 +208,7 @@ void main() {
       expect(speech.requests.single, [
         const SpokenPhrase('I would like a drink.', BoardLanguage.english),
         SpokenPhrase(
-          'Muốn uống nước.',
+          'Muốn uống gì đó.',
           BoardLanguage.vietnamese,
           recording: sampleRecording,
         ),

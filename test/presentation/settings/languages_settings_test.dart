@@ -542,7 +542,7 @@ void main() {
         'can be undone', (tester) async {
       final recorded = const ChoiceWords(
         label: 'Đồ uống',
-        phrase: 'Muốn uống nước.',
+        phrase: 'Muốn uống gì đó.',
       ).withRecording(sampleRecording);
       await start(
         tester,

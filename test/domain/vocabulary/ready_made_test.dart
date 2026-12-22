@@ -61,6 +61,21 @@ void main() {
       expect(vietnamese(board, 'help'), 'Giúp với.');
     });
 
+    test('leaves a whole sentence behind when it is left out', () {
+      String phraseOf(String id) =>
+          ReadyMadeChoices.byId(id)
+              .wordsIn(BoardLanguage.vietnamese, VietnameseSelf.omitted)
+              .phrase;
+      expect(phraseOf('drink'), 'Muốn uống gì đó.');
+      // Dropping the word alone would leave "Chở đi chơi", "Ôm đi", or
+      // "Để tự chọn", which nobody says.
+      expect(phraseOf('drive'), 'Muốn đi chơi bằng xe.');
+      expect(phraseOf('hug'), 'Ôm một cái đi.');
+      expect(phraseOf('stay-with-me'), 'Ở lại đây đi.');
+      expect(phraseOf('let-me-choose'), 'Muốn tự chọn.');
+      expect(phraseOf('by-myself'), 'Muốn tự làm.');
+    });
+
     test('is used in every suggested phrase, politely to someone older', () {
       final board = ReadyMadeBoards.build(
         ReadyMadeBoard.everyday,

@@ -174,7 +174,7 @@ void main() {
       expect(chosenIn(tester), 'drink');
       expect(messageInPreview(), findsOneWidget);
       expect(find.text('I would like a drink.'), findsOneWidget);
-      expect(find.text('Muốn uống nước.'), findsOneWidget);
+      expect(find.text('Muốn uống gì đó.'), findsOneWidget);
     });
 
     testWidgets('never marks a folder that says nothing', (tester) async {

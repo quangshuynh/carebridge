@@ -77,7 +77,7 @@ class ReadyMadeChoice {
 /// one's mind, and asking for something that is not on the board as well as
 /// asking for things, and never tell anyone what to do.
 ///
-/// The Vietnamese follows Southern usage (chén, tô, banh, coi, mền, bệnh)
+/// The Vietnamese follows Southern usage (coi, banh, mền, trái cây, ngưng)
 /// and should be checked by the family who will hear it.
 abstract final class ReadyMadeChoices {
   static const byTopic = <VocabularyTopic, List<ReadyMadeChoice>>{
@@ -303,8 +303,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('drink'),
         'blue',
         english: ('Drink', 'I would like a drink.'),
-        vietnamese: ('Đồ uống', '{self} muốn uống.'),
-        vietnameseWithoutSelf: 'Muốn uống nước.',
+        vietnamese: ('Đồ uống', '{self} muốn uống gì đó.'),
       ),
       ReadyMadeChoice(
         'water',
@@ -348,7 +347,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('toy'),
         'green',
         english: ('Things to do', 'I want to do something.'),
-        vietnamese: ('Vui chơi', '{self} muốn đi chơi.'),
+        vietnamese: ('Vui chơi', '{self} muốn làm gì đó cho vui.'),
       ),
       ReadyMadeChoice(
         'drive',
@@ -356,6 +355,7 @@ abstract final class ReadyMadeChoices {
         'green',
         english: ('Drive', 'I want to go for a drive.'),
         vietnamese: ('Đi xe', 'Chở {self} đi chơi.'),
+        vietnameseWithoutSelf: 'Muốn đi chơi bằng xe.',
       ),
       ReadyMadeChoice(
         'walk',
@@ -383,7 +383,8 @@ abstract final class ReadyMadeChoices {
         IconPicture('tv'),
         'blue',
         english: ('TV', 'I want to watch TV.'),
-        vietnamese: ('Coi TV', '{self} muốn coi TV.'),
+        // Spelled the way it is said, because a voice may spell out "TV".
+        vietnamese: ('Coi ti vi', '{self} muốn coi ti vi.'),
       ),
       ReadyMadeChoice(
         'tablet',
@@ -498,6 +499,7 @@ abstract final class ReadyMadeChoices {
         'pink',
         english: ('Hug', 'I want a hug.'),
         vietnamese: ('Ôm', 'Ôm {self} đi.'),
+        vietnameseWithoutSelf: 'Ôm một cái đi.',
       ),
       ReadyMadeChoice(
         'stay-with-me',
@@ -521,7 +523,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('neutral'),
         'yellow',
         english: ('Feelings', 'I want to say how I feel.'),
-        vietnamese: ('Cảm xúc', '{self} muốn nói cảm xúc của mình.'),
+        vietnamese: ('Cảm xúc', '{self} muốn nói về cảm xúc của mình.'),
       ),
       ReadyMadeChoice(
         'happy',
@@ -593,7 +595,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('star'),
         'purple',
         english: ('What I like', 'I want to say what I like.'),
-        vietnamese: ('Sở thích', '{self} muốn nói sở thích của mình.'),
+        vietnamese: ('Sở thích', '{self} muốn nói về sở thích của mình.'),
       ),
       ReadyMadeChoice(
         'like',
@@ -622,6 +624,7 @@ abstract final class ReadyMadeChoices {
         'teal',
         english: ('Let me choose', 'I want to choose for myself.'),
         vietnamese: ('Tự chọn', 'Để {self} tự chọn.'),
+        vietnameseWithoutSelf: 'Muốn tự chọn.',
       ),
       ReadyMadeChoice(
         'by-myself',
@@ -629,6 +632,7 @@ abstract final class ReadyMadeChoices {
         'blue',
         english: ('By myself', 'I want to do it myself.'),
         vietnamese: ('Tự làm', 'Để {self} tự làm.'),
+        vietnameseWithoutSelf: 'Muốn tự làm.',
       ),
       ReadyMadeChoice(
         'again',
