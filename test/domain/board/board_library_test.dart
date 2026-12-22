@@ -35,6 +35,56 @@ void main() {
     expect(copied.byId('board-3')!.choices, library.active.choices);
   });
 
+  group('a name for one more board', () {
+    BoardLibrary named(List<String> names) => BoardLibrary(
+      activeId: 'board-1',
+      boards: [
+        for (final (index, name) in names.indexed)
+          boardOf([englishChoice('a')], id: 'board-${index + 1}', name: name),
+      ],
+    );
+    String copyOf(String name) => '$name (copy)';
+
+    test('is the wanted one until another board has it', () {
+      expect(named(['Home']).availableName('School'), 'School');
+      expect(named(['Home']).availableName('Home'), 'Home 2');
+      expect(named(['Home', 'Home 2']).availableName('Home'), 'Home 3');
+    });
+
+    test('of a copy says that it is one', () {
+      expect(
+        named(['Home']).availableName('Home', write: copyOf),
+        'Home (copy)',
+      );
+      expect(
+        named(['Home', 'Home (copy)']).availableName('Home', write: copyOf),
+        'Home (copy) 2',
+      );
+    });
+
+    test('is cut so that it is always valid', () {
+      const limit = BoardLimits.maxBoardNameLength;
+      for (final name in [
+        'x' * limit,
+        '${'x' * (limit - 8)} yz abcd',
+        '🏖️' * limit,
+        'ế' * limit,
+      ]) {
+        var library = named([name]);
+        for (var i = 0; i < 11; i++) {
+          final copy = library.availableName(name, write: copyOf);
+          expect(BoardText.boardNameProblem(copy), isNull, reason: copy);
+          expect(copy, contains('(copy)'));
+          expect(
+            library.boards.map((board) => board.name),
+            isNot(contains(copy)),
+          );
+          library = library.withCopy('board-1', name: copy);
+        }
+      }
+    });
+  });
+
   test('changing one board leaves the others alone', () {
     final changed = second.withBoard(
       second.byId('board-2')!.withName('Renamed'),

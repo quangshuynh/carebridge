@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 import 'board.dart';
 import 'board_problem.dart';
@@ -43,6 +44,26 @@ class BoardLibrary {
     }
     return '$_idPrefix${highest + 1}';
   }
+
+  /// A valid name for one more board: [name] as [write] puts it, cut when it
+  /// is too long and numbered when another board is already called that.
+  String availableName(
+    String name, {
+    String Function(String name) write = _asItIs,
+  }) {
+    final taken = {for (final board in boards) board.name};
+    for (var number = 1; ; number++) {
+      final ending = number == 1 ? '' : ' $number';
+      var characters = name.characters;
+      String written() => BoardText.normalize('${write('$characters')}$ending');
+      while (BoardText.length(written()) > BoardLimits.maxBoardNameLength) {
+        characters = characters.skipLast(1);
+      }
+      if (!taken.contains(written())) return written();
+    }
+  }
+
+  static String _asItIs(String name) => name;
 
   /// Replaces the board with the same id.
   BoardLibrary withBoard(Board board) {

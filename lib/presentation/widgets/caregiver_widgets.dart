@@ -329,13 +329,22 @@ class CaregiverSwitch extends StatelessWidget {
 /// One of the values in [CaregiverOptions].
 @immutable
 class CaregiverOption<T> {
-  const CaregiverOption(this.value, this.label, {this.help, this.id});
+  const CaregiverOption(
+    this.value,
+    this.label, {
+    this.help,
+    this.id,
+    this.pictures,
+  });
   final T value;
   final String label;
   final String? help;
 
   /// Names the option in its key. A [SavedOption] is named by its own id.
   final String? id;
+
+  /// Below the words, for the eye only.
+  final Widget? pictures;
 }
 
 /// One of a few values, all in view. The current one is marked by its fill
@@ -424,6 +433,10 @@ class _OptionButton extends StatelessWidget {
         ),
         if (option.help case final help?)
           Text(help, style: caregiverBodyStyle(context).copyWith(color: ink)),
+        if (option.pictures case final pictures?) ...[
+          const SizedBox(height: 8),
+          pictures,
+        ],
       ],
     );
     return Semantics(

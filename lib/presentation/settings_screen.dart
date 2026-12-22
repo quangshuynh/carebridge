@@ -5,6 +5,8 @@ import 'backup_settings_section.dart';
 import 'caregiver_route.dart';
 import 'choices/choices_editor_screen.dart';
 import 'messages.dart';
+import 'settings/board_layout_screen.dart';
+import 'settings/boards_screen.dart';
 import 'settings/settings_code_screen.dart';
 import 'widgets/caregiver_widgets.dart';
 
@@ -70,6 +72,39 @@ class SettingsScreen extends StatelessWidget {
                   app: app,
                   boardId: app.library.active.id,
                 ),
+              ),
+            ),
+            ListenableBuilder(
+              listenable: app.library,
+              builder: (context, _) => CaregiverLink(
+                key: const Key('settings-boards'),
+                icon: Icons.dashboard_rounded,
+                title: messages.boardListTitle,
+                value: messages.boardListValue(
+                  app.library.active.name,
+                  app.library.library.boards.length,
+                ),
+                onPressed: app.library.isLoaded
+                    ? () => _open(context, (context) => BoardsScreen(app: app))
+                    : null,
+              ),
+            ),
+            ListenableBuilder(
+              listenable: app.library,
+              builder: (context, _) => CaregiverLink(
+                key: const Key('settings-layout'),
+                icon: Icons.dashboard_customize_rounded,
+                title: messages.layoutTitle,
+                value: layoutSummary(messages, app.library.active.options),
+                onPressed: app.library.isLoaded
+                    ? () => _open(
+                        context,
+                        (context) => BoardLayoutScreen(
+                          app: app,
+                          boardId: app.library.active.id,
+                        ),
+                      )
+                    : null,
               ),
             ),
           ],

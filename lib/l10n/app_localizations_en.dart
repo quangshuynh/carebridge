@@ -498,6 +498,232 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get boardListTitle => 'Boards';
+
+  @override
+  String boardListValue(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count boards',
+      one: '1 board',
+    );
+    return 'In use: $name. $_temp0.';
+  }
+
+  @override
+  String get boardListIntro =>
+      'A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and it changes only here.';
+
+  @override
+  String boardChoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choices',
+      one: '1 choice',
+      zero: 'No choices yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardInUse => 'In use';
+
+  @override
+  String get boardAdd => 'Add a board';
+
+  @override
+  String boardLimit(int count) {
+    return 'CareBridge keeps at most $count boards. Delete one to add another.';
+  }
+
+  @override
+  String boardAdded(String name) {
+    return '“$name” was added. It is not in use yet.';
+  }
+
+  @override
+  String boardDeleted(String name) {
+    return '“$name” was deleted.';
+  }
+
+  @override
+  String get boardTitle => 'Board';
+
+  @override
+  String get boardUse => 'Use this board';
+
+  @override
+  String get boardNotUsable =>
+      'This board cannot be used yet, because its first page has nothing to choose. Add or show a choice there first.';
+
+  @override
+  String boardNowInUse(String name) {
+    return '“$name” is in use now.';
+  }
+
+  @override
+  String get boardRename => 'Rename';
+
+  @override
+  String get boardCopy => 'Make a copy';
+
+  @override
+  String boardCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get boardDelete => 'Delete this board';
+
+  @override
+  String get boardDeleteInUse =>
+      'The board in use cannot be deleted. Use another board first.';
+
+  @override
+  String get boardDeleteTitle => 'Delete this board?';
+
+  @override
+  String boardDeleteBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' with its $count choices',
+      one: ' with its 1 choice',
+      zero: '. It has no choices',
+    );
+    return '“$name” is deleted$_temp0. Other boards stay as they are. You can undo this.';
+  }
+
+  @override
+  String get boardDeleteCancel => 'Keep this board';
+
+  @override
+  String get boardDeleteConfirm => 'Delete board';
+
+  @override
+  String get boardGone => 'This board is no longer here.';
+
+  @override
+  String get boardSavedNotInUse =>
+      'Saved. The change shows once this board is in use.';
+
+  @override
+  String get boardNewTitle => 'New board';
+
+  @override
+  String get boardStartFrom => 'Start from';
+
+  @override
+  String get boardNewNote =>
+      'The new board has the same languages as the board in use. Adding it does not change which board is in use.';
+
+  @override
+  String get boardStartOriginal => 'Original choices';
+
+  @override
+  String get boardStartOriginalHelp =>
+      'The six choices CareBridge starts with.';
+
+  @override
+  String get boardStartEveryday => 'Everyday';
+
+  @override
+  String get boardStartEverydayHelp =>
+      'Quick answers, words used often, and folders such as food, things to do, and feelings.';
+
+  @override
+  String get boardStartFour => 'Four large choices';
+
+  @override
+  String get boardStartFourHelp => 'More, Finished, Help, and Stop.';
+
+  @override
+  String get boardStartYesNo => 'Yes and no';
+
+  @override
+  String get boardStartYesNoHelp =>
+      'Two choices, as large as the screen allows.';
+
+  @override
+  String get boardStartEmpty => 'Empty board';
+
+  @override
+  String get boardStartEmptyHelp => 'No choices yet. Add some before using it.';
+
+  @override
+  String get boardAddThis => 'Add this board';
+
+  @override
+  String get boardName => 'Name of the board';
+
+  @override
+  String get boardNameHelp => 'Only shown in settings, never on the board.';
+
+  @override
+  String get boardNameBlank => 'Enter a name for the board.';
+
+  @override
+  String boardRenamed(String name) {
+    return 'This board is now called “$name”.';
+  }
+
+  @override
+  String get layoutTitle => 'Board layout';
+
+  @override
+  String layoutOf(String name) {
+    return 'Board: $name';
+  }
+
+  @override
+  String get layoutPageTitle => 'Choices on one page';
+
+  @override
+  String get layoutPageHelp =>
+      '“All at once” shows every choice, as large as they fit. With a number, each choice keeps its size and place when others are added after it, and more choices go to further pages.';
+
+  @override
+  String get layoutAllAtOnce => 'All at once';
+
+  @override
+  String layoutOnOnePage(int count) {
+    return '$count on one page';
+  }
+
+  @override
+  String get layoutKeepPlaces => 'Keep places';
+
+  @override
+  String get layoutKeepPlacesHelp =>
+      'A hidden choice leaves its place empty, so the others do not move.';
+
+  @override
+  String get layoutButtonsTitle => 'Buttons on the board';
+
+  @override
+  String get layoutFavorites => 'Favorites';
+
+  @override
+  String get layoutFavoritesHelp =>
+      'Opens a page with the choices marked as favorites.';
+
+  @override
+  String get layoutRecent => 'Recent';
+
+  @override
+  String get layoutRecentHelp =>
+      'Opens a page with the last choices made. They are kept only on this device, and turning this off forgets them.';
+
+  @override
+  String get layoutClear => 'Clear';
+
+  @override
+  String get layoutClearHelp =>
+      'Takes the message back, so nothing stays chosen and speaking stops.';
+
+  @override
   String get resetSectionTitle => 'Protect and start over';
 
   @override

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import '../domain/board/board.dart';
+import '../domain/board/board_library.dart';
 import '../services/care_bridge_services.dart';
 import 'board_backup_controller.dart';
 import 'board_controller.dart';
@@ -32,7 +35,8 @@ class CareBridge {
         now: now,
       ),
     };
-    library.addListener(_showActiveBoard);
+    _boards = library.library;
+    library.addListener(_followLibrary);
   }
 
   final CareBridgeServices services;
@@ -50,6 +54,9 @@ class CareBridge {
 
   /// Export and import. Null when the device cannot keep files.
   late final BoardBackupController? backup;
+
+  /// The boards as they were when they last changed.
+  late BoardLibrary _boards;
 
   /// Reads everything saved on the device. Never fails: what cannot be read
   /// is replaced by what CareBridge starts with.
@@ -74,10 +81,40 @@ class CareBridge {
         now: _now,
       );
 
-  void _showActiveBoard() => board.showBoard(library.active);
+  void _followLibrary() {
+    final before = _boards;
+    final after = _boards = library.library;
+    if (identical(after, before)) return;
+    board.showBoard(after.active);
+    unawaited(_forgetRecent(before, after));
+  }
+
+  /// Forgets the recent choices of a board that is gone or no longer shows
+  /// them, and those that were deleted from it. A board that stays in use
+  /// looks after its own.
+  Future<void> _forgetRecent(BoardLibrary before, BoardLibrary after) async {
+    final store = services.recentChoices;
+    if (store == null) return;
+    for (final Board(:id, :options) in before.boards) {
+      final staysInUse = id == before.activeId && id == after.activeId;
+      if (staysInUse || !options.showsRecent) continue;
+      final now = after.byId(id);
+      try {
+        final saved = await store.load(id);
+        final kept = [
+          if (now != null && now.options.showsRecent)
+            for (final choiceId in saved)
+              if (now.byId(choiceId) != null) choiceId,
+        ];
+        if (kept.length < saved.length) await store.save(id, kept);
+      } catch (_) {
+        // Recent choices are a convenience; the boards are what matters.
+      }
+    }
+  }
 
   void dispose() {
-    library.removeListener(_showActiveBoard);
+    library.removeListener(_followLibrary);
     backup?.dispose();
     board.dispose();
     library.dispose();

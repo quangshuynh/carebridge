@@ -495,6 +495,230 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get boardListTitle => 'Các bảng';
+
+  @override
+  String boardListValue(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bảng',
+    );
+    return 'Đang dùng: $name. Có $_temp0.';
+  }
+
+  @override
+  String get boardListIntro =>
+      'Mỗi bảng là một bộ lựa chọn đầy đủ, có ngôn ngữ và cách xếp riêng. Có thể giữ nhiều bảng, ví dụ một bảng ở nhà và một bảng ở trường. Mỗi lúc chỉ dùng một bảng, và chỉ đổi bảng ở đây.';
+
+  @override
+  String boardChoiceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lựa chọn',
+      zero: 'Chưa có lựa chọn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardInUse => 'Đang dùng';
+
+  @override
+  String get boardAdd => 'Thêm bảng';
+
+  @override
+  String boardLimit(int count) {
+    return 'CareBridge giữ tối đa $count bảng. Muốn thêm thì xóa bớt một bảng.';
+  }
+
+  @override
+  String boardAdded(String name) {
+    return 'Đã thêm “$name”. Bảng này chưa được dùng.';
+  }
+
+  @override
+  String boardDeleted(String name) {
+    return 'Đã xóa “$name”.';
+  }
+
+  @override
+  String get boardTitle => 'Bảng';
+
+  @override
+  String get boardUse => 'Dùng bảng này';
+
+  @override
+  String get boardNotUsable =>
+      'Chưa dùng được bảng này vì trang đầu chưa có gì để chọn. Hãy thêm hoặc hiện một lựa chọn ở đó trước.';
+
+  @override
+  String boardNowInUse(String name) {
+    return 'Giờ đang dùng “$name”.';
+  }
+
+  @override
+  String get boardRename => 'Đổi tên';
+
+  @override
+  String get boardCopy => 'Chép thành bảng mới';
+
+  @override
+  String boardCopyName(String name) {
+    return '$name (bản sao)';
+  }
+
+  @override
+  String get boardDelete => 'Xóa bảng này';
+
+  @override
+  String get boardDeleteInUse =>
+      'Không xóa được bảng đang dùng. Hãy dùng một bảng khác trước.';
+
+  @override
+  String get boardDeleteTitle => 'Xóa bảng này?';
+
+  @override
+  String boardDeleteBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' cùng $count lựa chọn trong bảng',
+      zero: '. Bảng này chưa có lựa chọn nào',
+    );
+    return 'Sẽ xóa “$name”$_temp0. Các bảng khác giữ nguyên. Vẫn có thể hoàn tác.';
+  }
+
+  @override
+  String get boardDeleteCancel => 'Giữ bảng này';
+
+  @override
+  String get boardDeleteConfirm => 'Xóa bảng';
+
+  @override
+  String get boardGone => 'Bảng này không còn nữa.';
+
+  @override
+  String get boardSavedNotInUse =>
+      'Đã lưu. Khi dùng bảng này sẽ thấy thay đổi.';
+
+  @override
+  String get boardNewTitle => 'Bảng mới';
+
+  @override
+  String get boardStartFrom => 'Bắt đầu từ';
+
+  @override
+  String get boardNewNote =>
+      'Bảng mới có cùng ngôn ngữ với bảng đang dùng. Thêm bảng mới không đổi bảng đang dùng.';
+
+  @override
+  String get boardStartOriginal => 'Lựa chọn ban đầu';
+
+  @override
+  String get boardStartOriginalHelp =>
+      'Sáu lựa chọn có sẵn khi mới dùng CareBridge.';
+
+  @override
+  String get boardStartEveryday => 'Hằng ngày';
+
+  @override
+  String get boardStartEverydayHelp =>
+      'Câu trả lời nhanh, những từ hay dùng, và các nhóm như đồ ăn, vui chơi, cảm xúc.';
+
+  @override
+  String get boardStartFour => 'Bốn lựa chọn lớn';
+
+  @override
+  String get boardStartFourHelp => 'Thêm nữa, Xong rồi, Giúp và Ngưng lại.';
+
+  @override
+  String get boardStartYesNo => 'Có và không';
+
+  @override
+  String get boardStartYesNoHelp =>
+      'Hai lựa chọn, lớn hết mức màn hình cho phép.';
+
+  @override
+  String get boardStartEmpty => 'Bảng trống';
+
+  @override
+  String get boardStartEmptyHelp =>
+      'Chưa có lựa chọn nào. Hãy thêm lựa chọn trước khi dùng.';
+
+  @override
+  String get boardAddThis => 'Thêm bảng này';
+
+  @override
+  String get boardName => 'Tên bảng';
+
+  @override
+  String get boardNameHelp => 'Chỉ hiện trong cài đặt, không hiện trên bảng.';
+
+  @override
+  String get boardNameBlank => 'Hãy nhập tên cho bảng.';
+
+  @override
+  String boardRenamed(String name) {
+    return 'Giờ bảng này tên là “$name”.';
+  }
+
+  @override
+  String get layoutTitle => 'Cách xếp bảng';
+
+  @override
+  String layoutOf(String name) {
+    return 'Bảng: $name';
+  }
+
+  @override
+  String get layoutPageTitle => 'Số lựa chọn trên một trang';
+
+  @override
+  String get layoutPageHelp =>
+      '“Tất cả cùng lúc” hiện hết các lựa chọn, lớn hết mức có thể. Khi chọn một con số, mỗi lựa chọn giữ nguyên cỡ và chỗ khi thêm lựa chọn khác ở phía sau, và phần nhiều hơn nằm ở các trang sau.';
+
+  @override
+  String get layoutAllAtOnce => 'Tất cả cùng lúc';
+
+  @override
+  String layoutOnOnePage(int count) {
+    return '$count trên một trang';
+  }
+
+  @override
+  String get layoutKeepPlaces => 'Giữ nguyên chỗ';
+
+  @override
+  String get layoutKeepPlacesHelp =>
+      'Lựa chọn bị ẩn để trống chỗ của nó, nên các lựa chọn khác không bị dời chỗ.';
+
+  @override
+  String get layoutButtonsTitle => 'Các nút trên bảng';
+
+  @override
+  String get layoutFavorites => 'Yêu thích';
+
+  @override
+  String get layoutFavoritesHelp =>
+      'Mở trang có các lựa chọn được đánh dấu yêu thích.';
+
+  @override
+  String get layoutRecent => 'Gần đây';
+
+  @override
+  String get layoutRecentHelp =>
+      'Mở trang có những lựa chọn vừa dùng. Chỉ được giữ trên thiết bị này, và khi tắt thì không còn giữ nữa.';
+
+  @override
+  String get layoutClear => 'Bỏ chọn';
+
+  @override
+  String get layoutClearHelp =>
+      'Bỏ điều vừa chọn, nên không còn lựa chọn nào được đánh dấu và không đọc nữa.';
+
+  @override
   String get resetSectionTitle => 'Bảo vệ và bắt đầu lại';
 
   @override

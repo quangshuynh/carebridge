@@ -373,6 +373,156 @@
       }
     }
   },
+  "boardListTitle": "Boards",
+  "boardListValue": "In use: {name}. {count, plural, =1{1 board} other{{count} boards}}.",
+  "@boardListValue": {
+    "description": "The value of the link to the boards in settings.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardListIntro": "A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and it changes only here.",
+  "boardChoiceCount": "{count, plural, =0{No choices yet} =1{1 choice} other{{count} choices}}",
+  "@boardChoiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardInUse": "In use",
+  "@boardInUse": {
+    "description": "Marks the one board the communicator sees."
+  },
+  "boardAdd": "Add a board",
+  "boardLimit": "CareBridge keeps at most {count} boards. Delete one to add another.",
+  "@boardLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardAdded": "“{name}” was added. It is not in use yet.",
+  "@boardAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDeleted": "“{name}” was deleted.",
+  "@boardDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardTitle": "Board",
+  "boardUse": "Use this board",
+  "boardNotUsable": "This board cannot be used yet, because its first page has nothing to choose. Add or show a choice there first.",
+  "boardNowInUse": "“{name}” is in use now.",
+  "@boardNowInUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardRename": "Rename",
+  "boardCopy": "Make a copy",
+  "boardCopyName": "{name} (copy)",
+  "@boardCopyName": {
+    "description": "The name of a copy of a board.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDelete": "Delete this board",
+  "boardDeleteInUse": "The board in use cannot be deleted. Use another board first.",
+  "boardDeleteTitle": "Delete this board?",
+  "boardDeleteBody": "“{name}” is deleted{count, plural, =0{. It has no choices} =1{ with its 1 choice} other{ with its {count} choices}}. Other boards stay as they are. You can undo this.",
+  "@boardDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardDeleteCancel": "Keep this board",
+  "boardDeleteConfirm": "Delete board",
+  "boardGone": "This board is no longer here.",
+  "boardSavedNotInUse": "Saved. The change shows once this board is in use.",
+  "@boardSavedNotInUse": {
+    "description": "After a change to a board other than the one in use."
+  },
+  "boardNewTitle": "New board",
+  "boardStartFrom": "Start from",
+  "boardNewNote": "The new board has the same languages as the board in use. Adding it does not change which board is in use.",
+  "boardStartOriginal": "Original choices",
+  "boardStartOriginalHelp": "The six choices CareBridge starts with.",
+  "boardStartEveryday": "Everyday",
+  "boardStartEverydayHelp": "Quick answers, words used often, and folders such as food, things to do, and feelings.",
+  "boardStartFour": "Four large choices",
+  "boardStartFourHelp": "More, Finished, Help, and Stop.",
+  "boardStartYesNo": "Yes and no",
+  "boardStartYesNoHelp": "Two choices, as large as the screen allows.",
+  "boardStartEmpty": "Empty board",
+  "boardStartEmptyHelp": "No choices yet. Add some before using it.",
+  "boardAddThis": "Add this board",
+  "boardName": "Name of the board",
+  "boardNameHelp": "Only shown in settings, never on the board.",
+  "boardNameBlank": "Enter a name for the board.",
+  "boardRenamed": "This board is now called “{name}”.",
+  "@boardRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutTitle": "Board layout",
+  "layoutOf": "Board: {name}",
+  "@layoutOf": {
+    "description": "At the top of the page when there are several boards.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutPageTitle": "Choices on one page",
+  "layoutPageHelp": "“All at once” shows every choice, as large as they fit. With a number, each choice keeps its size and place when others are added after it, and more choices go to further pages.",
+  "layoutAllAtOnce": "All at once",
+  "layoutOnOnePage": "{count} on one page",
+  "@layoutOnOnePage": {
+    "description": "The value of the link to the board layout.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "layoutKeepPlaces": "Keep places",
+  "layoutKeepPlacesHelp": "A hidden choice leaves its place empty, so the others do not move.",
+  "layoutButtonsTitle": "Buttons on the board",
+  "layoutFavorites": "Favorites",
+  "layoutFavoritesHelp": "Opens a page with the choices marked as favorites.",
+  "layoutRecent": "Recent",
+  "layoutRecentHelp": "Opens a page with the last choices made. They are kept only on this device, and turning this off forgets them.",
+  "layoutClear": "Clear",
+  "layoutClearHelp": "Takes the message back, so nothing stays chosen and speaking stops.",
   "resetSectionTitle": "Protect and start over",
   "resetSectionHelp": "Bring back earlier boards, ask for a code before settings open, or start over.",
   "codeTitle": "Protect settings",

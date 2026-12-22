@@ -1,5 +1,7 @@
-// What connects the parts: what a backup leaves out.
+// What connects the parts: what a backup leaves out, and which recent choices
+// are forgotten with a board.
 import 'package:carebridge/application/care_bridge.dart';
+import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/domain/preferences/preferences.dart';
@@ -72,5 +74,87 @@ void main() {
     await app.backup!.export();
     final [withCode, without] = backups.savedFiles;
     expect(withCode, without);
+  });
+
+  group('recent choices', () {
+    const showsRecent = BoardOptions(showsRecent: true);
+    final library = BoardLibrary(
+      activeId: 'board-1',
+      boards: [
+        for (final id in ['board-1', 'board-2'])
+          boardOf(
+            [
+              englishChoice('food'),
+              englishChoice('drink'),
+              englishChoice('custom-1'),
+            ],
+            id: id,
+            options: showsRecent,
+          ),
+      ],
+    );
+    const saved = {
+      'board-1': ['drink'],
+      'board-2': ['food', 'custom-1'],
+    };
+
+    test('stay with a board while another one is used', () async {
+      await start(library, saved);
+      await app.library.change((library) => library.withActive('board-2'));
+      await app.library.change((library) => library.withActive('board-1'));
+      await pumpEventQueue();
+      expect(recent.saved, saved);
+    });
+
+    test('are forgotten when they are turned off on any board', () async {
+      for (final id in ['board-1', 'board-2']) {
+        await start(library, saved);
+        await app.library.edit(
+          id,
+          (board) => board.withOptions(const BoardOptions()),
+        );
+        await pumpEventQueue();
+        expect(recent.saved.keys, isNot(contains(id)));
+        expect(recent.saved, hasLength(1));
+      }
+    });
+
+    test('are forgotten with a deleted board, whose id a new one may '
+        'get', () async {
+      await start(library, saved);
+      await app.library.change((library) => library.withRemoved('board-2'));
+      await pumpEventQueue();
+      expect(recent.saved, {
+        'board-1': ['drink'],
+      });
+    });
+
+    test('are forgotten when a replaced board no longer shows them', () async {
+      await start(library.withActive('board-2'), saved);
+      await app.library.startOver();
+      await pumpEventQueue();
+      expect(recent.saved, isEmpty);
+    });
+
+    test('forget a choice deleted from a board that is not in use', () async {
+      await start(library, saved);
+      await app.library.edit(
+        'board-2',
+        (board) => board.withRemoved('custom-1'),
+      );
+      await pumpEventQueue();
+      expect(recent.saved['board-2'], ['food']);
+    });
+
+    test('that cannot be forgotten never stop a change', () async {
+      await start(library, saved);
+      recent.error = StateError('io');
+      final result = await app.library.change(
+        (library) => library.withRemoved('board-2'),
+      );
+      await pumpEventQueue();
+      expect(result.isSaved, isTrue);
+      expect(app.library.library.boards, hasLength(1));
+    });
   });
 }

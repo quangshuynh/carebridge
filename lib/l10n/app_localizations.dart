@@ -873,6 +873,348 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Not chosen yet} =1{Chosen once} other{Chosen {count} times}}'**
   String touchTried(int count);
 
+  /// No description provided for @boardListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards'**
+  String get boardListTitle;
+
+  /// The value of the link to the boards in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'In use: {name}. {count, plural, =1{1 board} other{{count} boards}}.'**
+  String boardListValue(String name, int count);
+
+  /// No description provided for @boardListIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and it changes only here.'**
+  String get boardListIntro;
+
+  /// No description provided for @boardChoiceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No choices yet} =1{1 choice} other{{count} choices}}'**
+  String boardChoiceCount(int count);
+
+  /// Marks the one board the communicator sees.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get boardInUse;
+
+  /// No description provided for @boardAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a board'**
+  String get boardAdd;
+
+  /// No description provided for @boardLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'CareBridge keeps at most {count} boards. Delete one to add another.'**
+  String boardLimit(int count);
+
+  /// No description provided for @boardAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was added. It is not in use yet.'**
+  String boardAdded(String name);
+
+  /// No description provided for @boardDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was deleted.'**
+  String boardDeleted(String name);
+
+  /// No description provided for @boardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get boardTitle;
+
+  /// No description provided for @boardUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this board'**
+  String get boardUse;
+
+  /// No description provided for @boardNotUsable.
+  ///
+  /// In en, this message translates to:
+  /// **'This board cannot be used yet, because its first page has nothing to choose. Add or show a choice there first.'**
+  String get boardNotUsable;
+
+  /// No description provided for @boardNowInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is in use now.'**
+  String boardNowInUse(String name);
+
+  /// No description provided for @boardRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get boardRename;
+
+  /// No description provided for @boardCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a copy'**
+  String get boardCopy;
+
+  /// The name of a copy of a board.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String boardCopyName(String name);
+
+  /// No description provided for @boardDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this board'**
+  String get boardDelete;
+
+  /// No description provided for @boardDeleteInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The board in use cannot be deleted. Use another board first.'**
+  String get boardDeleteInUse;
+
+  /// No description provided for @boardDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this board?'**
+  String get boardDeleteTitle;
+
+  /// No description provided for @boardDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is deleted{count, plural, =0{. It has no choices} =1{ with its 1 choice} other{ with its {count} choices}}. Other boards stay as they are. You can undo this.'**
+  String boardDeleteBody(String name, int count);
+
+  /// No description provided for @boardDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this board'**
+  String get boardDeleteCancel;
+
+  /// No description provided for @boardDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete board'**
+  String get boardDeleteConfirm;
+
+  /// No description provided for @boardGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is no longer here.'**
+  String get boardGone;
+
+  /// After a change to a board other than the one in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. The change shows once this board is in use.'**
+  String get boardSavedNotInUse;
+
+  /// No description provided for @boardNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New board'**
+  String get boardNewTitle;
+
+  /// No description provided for @boardStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from'**
+  String get boardStartFrom;
+
+  /// No description provided for @boardNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The new board has the same languages as the board in use. Adding it does not change which board is in use.'**
+  String get boardNewNote;
+
+  /// No description provided for @boardStartOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original choices'**
+  String get boardStartOriginal;
+
+  /// No description provided for @boardStartOriginalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The six choices CareBridge starts with.'**
+  String get boardStartOriginalHelp;
+
+  /// No description provided for @boardStartEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday'**
+  String get boardStartEveryday;
+
+  /// No description provided for @boardStartEverydayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick answers, words used often, and folders such as food, things to do, and feelings.'**
+  String get boardStartEverydayHelp;
+
+  /// No description provided for @boardStartFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Four large choices'**
+  String get boardStartFour;
+
+  /// No description provided for @boardStartFourHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'More, Finished, Help, and Stop.'**
+  String get boardStartFourHelp;
+
+  /// No description provided for @boardStartYesNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes and no'**
+  String get boardStartYesNo;
+
+  /// No description provided for @boardStartYesNoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Two choices, as large as the screen allows.'**
+  String get boardStartYesNoHelp;
+
+  /// No description provided for @boardStartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty board'**
+  String get boardStartEmpty;
+
+  /// No description provided for @boardStartEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No choices yet. Add some before using it.'**
+  String get boardStartEmptyHelp;
+
+  /// No description provided for @boardAddThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this board'**
+  String get boardAddThis;
+
+  /// No description provided for @boardName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the board'**
+  String get boardName;
+
+  /// No description provided for @boardNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only shown in settings, never on the board.'**
+  String get boardNameHelp;
+
+  /// No description provided for @boardNameBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the board.'**
+  String get boardNameBlank;
+
+  /// No description provided for @boardRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is now called “{name}”.'**
+  String boardRenamed(String name);
+
+  /// No description provided for @layoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Board layout'**
+  String get layoutTitle;
+
+  /// At the top of the page when there are several boards.
+  ///
+  /// In en, this message translates to:
+  /// **'Board: {name}'**
+  String layoutOf(String name);
+
+  /// No description provided for @layoutPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices on one page'**
+  String get layoutPageTitle;
+
+  /// No description provided for @layoutPageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'“All at once” shows every choice, as large as they fit. With a number, each choice keeps its size and place when others are added after it, and more choices go to further pages.'**
+  String get layoutPageHelp;
+
+  /// No description provided for @layoutAllAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'All at once'**
+  String get layoutAllAtOnce;
+
+  /// The value of the link to the board layout.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on one page'**
+  String layoutOnOnePage(int count);
+
+  /// No description provided for @layoutKeepPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep places'**
+  String get layoutKeepPlaces;
+
+  /// No description provided for @layoutKeepPlacesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A hidden choice leaves its place empty, so the others do not move.'**
+  String get layoutKeepPlacesHelp;
+
+  /// No description provided for @layoutButtonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons on the board'**
+  String get layoutButtonsTitle;
+
+  /// No description provided for @layoutFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get layoutFavorites;
+
+  /// No description provided for @layoutFavoritesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a page with the choices marked as favorites.'**
+  String get layoutFavoritesHelp;
+
+  /// No description provided for @layoutRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get layoutRecent;
+
+  /// No description provided for @layoutRecentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a page with the last choices made. They are kept only on this device, and turning this off forgets them.'**
+  String get layoutRecentHelp;
+
+  /// No description provided for @layoutClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get layoutClear;
+
+  /// No description provided for @layoutClearHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes the message back, so nothing stays chosen and speaking stops.'**
+  String get layoutClearHelp;
+
   /// No description provided for @resetSectionTitle.
   ///
   /// In en, this message translates to:
