@@ -218,7 +218,11 @@ void main() {
         await openForm(tester);
         await typeWords(tester, label: _notHere.label, phrase: 'What');
         final field = find.byKey(const Key('choice-phrase-field'));
-        final suggestion = find.byKey(const Key('choice-suggestion-vi'));
+        // Above the top of the screen.
+        final suggestion = find.byKey(
+          const Key('choice-suggestion-vi'),
+          skipOffstage: false,
+        );
         await show(tester, field);
         expect(suggestion, findsNothing);
         final place = tester.getTopLeft(field);

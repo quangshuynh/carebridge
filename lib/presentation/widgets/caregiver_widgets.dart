@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/preferences/preferences.dart';
@@ -6,6 +7,7 @@ import '../caregiver_route.dart';
 import '../messages.dart';
 import 'fitted_text.dart';
 import 'focus_ring.dart';
+import 'still_scroll_behavior.dart';
 
 /// Heading-sized text for caregiver screens, larger on tablets.
 TextStyle caregiverTitleStyle(BuildContext context) {
@@ -655,6 +657,9 @@ Future<bool> confirmCaregiverAction(
 /// it. The status is always on screen, so it is seen and announced however
 /// far the list is scrolled, and it appearing never moves the list. It takes
 /// at most half the screen.
+///
+/// The whole list is always there: a keyboard or a switch could not go on to
+/// what is yet to be made, such as a button after a long text.
 class CaregiverScaffold extends StatelessWidget {
   const CaregiverScaffold({
     required this.title,
@@ -707,10 +712,14 @@ class CaregiverScaffold extends StatelessWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  key: listKey,
-                  padding: EdgeInsets.all(isTablet ? 24 : 16),
-                  children: children,
+                child: ScrollConfiguration(
+                  behavior: const StillScrollBehavior(),
+                  child: ListView(
+                    key: listKey,
+                    padding: EdgeInsets.all(isTablet ? 24 : 16),
+                    scrollCacheExtent: const ScrollCacheExtent.viewport(1000),
+                    children: children,
+                  ),
                 ),
               ),
             ),

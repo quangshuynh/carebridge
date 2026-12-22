@@ -549,6 +549,7 @@ void main() {
     expect(buttonText(tester, 'recording-button'), 'Stop');
     expect(status(tester), isNull);
     await press(tester, 'recording-button');
+    await show(tester, find.byKey(const Key('recording-button-vi')));
     expectNothingRecorded(tester, language: '-vi');
     expect(
       buttonText(tester, 'recording-button-vi'),

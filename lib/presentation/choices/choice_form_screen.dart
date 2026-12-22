@@ -21,7 +21,6 @@ import 'form/phrase_recorder.dart';
 import 'form/picture_draft.dart';
 import 'form/picture_section.dart';
 import 'form/recording_section.dart';
-import 'form/still_scroll_behavior.dart';
 import 'form/words_draft.dart';
 import 'form/words_section.dart';
 
@@ -255,70 +254,59 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
         _isLeft = didPop;
         if (!didPop) _confirmLeave();
       },
-      child: ScrollConfiguration(
-        behavior: const StillScrollBehavior(),
-        child: CaregiverScaffold(
-          title: isNew ? messages.formNewTitle : messages.formEditTitle,
-          listKey: const Key('choice-form-list'),
-          status: status == null
-              ? null
-              : CaregiverStatus(
-                  key: Key(status.name),
-                  message: status.message,
-                  isProblem: status.isProblem,
-                ),
-          children: [
-            // Always laid out as a whole, so that a keyboard or a switch can
-            // go on to what is still far below.
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: SizedBox.square(
-                    key: const Key('choice-form-preview'),
-                    dimension: 160,
-                    child: _preview(_picture.picture),
-                  ),
-                ),
-                for (final words in _words.inEach) ...[
-                  const SizedBox(height: 24),
-                  _wordsSection(words),
-                ],
-                const SizedBox(height: 24),
-                PictureSection(
-                  draft: _picture,
-                  isMissing: _isPictureMissing,
-                  canPickPhotos:
-                      services.photos != null && services.media != null,
-                  previewOf: _preview,
-                  onPickKind: _pickKind,
-                  onPickPhoto: _pickPhoto,
-                  onChanged: () => _change(_noticePicture),
-                ),
-                const SizedBox(height: 24),
-                ColorSection(
-                  colorId: _colorId,
-                  onPick: (colorId) => _change(() => _colorId = colorId),
-                ),
-                const SizedBox(height: 32),
-                CaregiverButton(
-                  key: const Key('choice-save'),
-                  icon: Icons.check_rounded,
-                  label: isNew ? messages.formAdd : messages.formSave,
-                  filled: true,
-                  onPressed: _save,
-                ),
-                const SizedBox(height: 12),
-                CaregiverButton(
-                  key: const Key('choice-cancel'),
-                  icon: Icons.close_rounded,
-                  label: messages.cancel,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-              ],
+      child: CaregiverScaffold(
+        title: isNew ? messages.formNewTitle : messages.formEditTitle,
+        listKey: const Key('choice-form-list'),
+        status: status == null
+            ? null
+            : CaregiverStatus(
+                key: Key(status.name),
+                message: status.message,
+                isProblem: status.isProblem,
+              ),
+        children: [
+          Center(
+            child: SizedBox.square(
+              key: const Key('choice-form-preview'),
+              dimension: 160,
+              child: _preview(_picture.picture),
             ),
+          ),
+          for (final words in _words.inEach) ...[
+            const SizedBox(height: 24),
+            _wordsSection(words),
           ],
-        ),
+          const SizedBox(height: 24),
+          PictureSection(
+            draft: _picture,
+            isMissing: _isPictureMissing,
+            canPickPhotos: services.photos != null && services.media != null,
+            previewOf: _preview,
+            onPickKind: _pickKind,
+            onPickPhoto: _pickPhoto,
+            onChanged: () => _change(_noticePicture),
+          ),
+          const SizedBox(height: 24),
+          ColorSection(
+            colorId: _colorId,
+            onPick: (colorId) => _change(() => _colorId = colorId),
+          ),
+          const SizedBox(height: 32),
+          CaregiverButton(
+            key: const Key('choice-save'),
+            icon: Icons.check_rounded,
+            label: isNew ? messages.formAdd : messages.formSave,
+            filled: true,
+            onPressed: _save,
+          ),
+          const SizedBox(height: 12),
+          CaregiverButton(
+            key: const Key('choice-cancel'),
+            icon: Icons.close_rounded,
+            label: messages.cancel,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ],
       ),
     );
   }

@@ -26,12 +26,17 @@ Future<void> _pump(
   bool highContrast = false,
   String title = 'Test',
   Widget? status,
+  List<Widget> below = const [],
 }) => tester.pumpWidget(
   MaterialApp(
     theme: buildCareBridgeTheme(highContrast: highContrast),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: CaregiverScaffold(title: title, status: status, children: [child]),
+    home: CaregiverScaffold(
+      title: title,
+      status: status,
+      children: [child, ...below],
+    ),
   ),
 );
 
@@ -46,6 +51,63 @@ void _useLargeText(WidgetTester tester, {Size size = const Size(320, 568)}) {
 
 void main() {
   setUpAll(loadSdkFonts);
+
+  group('a page', () {
+    testWidgets('lets a keyboard or switch go on past text longer than the '
+        'screen', (tester) async {
+      CaregiverSmallButton button(String name) => CaregiverSmallButton(
+        key: Key(name),
+        icon: Icons.star_rounded,
+        label: name,
+        onPressed: () {},
+      );
+      await _pump(
+        tester,
+        button('first'),
+        below: [const SizedBox(height: 3000), button('last')],
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      expect(hasFocus(tester, const Key('first')), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(hasFocus(tester, const Key('last')), isTrue);
+      expect(find.byKey(const Key('last')).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('that gets shorter stays where it is under the finger', (
+      tester,
+    ) async {
+      var isLong = true;
+      await _pump(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => Column(
+            children: [
+              const SizedBox(height: 2000),
+              CaregiverSmallButton(
+                key: const Key('shorten'),
+                icon: Icons.star_rounded,
+                label: 'Shorten',
+                onPressed: () => setState(() => isLong = !isLong),
+              ),
+              if (isLong) const SizedBox(height: 300),
+            ],
+          ),
+        ),
+      );
+      final shorten = find.byKey(const Key('shorten'));
+      final page = tester.state<ScrollableState>(find.byType(Scrollable));
+      page.position.jumpTo(page.position.maxScrollExtent);
+      await tester.pump();
+      final place = tester.getRect(shorten);
+      for (var press = 0; press < 3; press++) {
+        await tester.tapAt(place.center);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(shorten), place);
+      }
+      expect(isLong, isFalse);
+    });
+  });
 
   group('options', () {
     Future<List<WordSize>> pumpOptions(

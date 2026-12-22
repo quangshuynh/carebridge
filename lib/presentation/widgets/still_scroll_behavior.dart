@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class StillScrollBehavior extends MaterialScrollBehavior {
   const StillScrollBehavior();
 
-  // A keyboard would hide half of the pictures below the words.
+  // A keyboard on the screen would go on hiding half of the page.
   @override
   ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
     BuildContext context,
