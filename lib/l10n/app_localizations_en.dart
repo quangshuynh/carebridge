@@ -475,4 +475,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previewPicture => 'How the board looks on this device';
+
+  @override
+  String get touchTry => 'Try it here';
+
+  @override
+  String get touchTryHelp =>
+      'This choice follows the settings above. It says nothing, and nothing is remembered.';
+
+  @override
+  String touchTried(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chosen $count times',
+      one: 'Chosen once',
+      zero: 'Not chosen yet',
+    );
+    return '$_temp0';
+  }
 }

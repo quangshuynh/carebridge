@@ -124,5 +124,8 @@
   "previewTry": "Dùng thử bảng",
   "previewTitle": "Đang dùng thử bảng. Những gì chọn ở đây không được lưu lại.",
   "previewClose": "Về cài đặt",
-  "previewPicture": "Hình bảng trên máy này"
+  "previewPicture": "Hình bảng trên máy này",
+  "touchTry": "Thử ở đây",
+  "touchTryHelp": "Lựa chọn này làm theo cài đặt ở trên. Nó không nói gì và không lưu lại gì.",
+  "touchTried": "{count, plural, =0{Chưa chọn lần nào} other{Đã chọn {count} lần}}"
 }

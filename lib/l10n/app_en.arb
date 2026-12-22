@@ -358,5 +358,19 @@
   "previewPicture": "How the board looks on this device",
   "@previewPicture": {
     "description": "Read by a screen reader for a small picture of the board."
+  },
+  "touchTry": "Try it here",
+  "touchTryHelp": "This choice follows the settings above. It says nothing, and nothing is remembered.",
+  "@touchTryHelp": {
+    "description": "Below the heading \"Try it here\", above one choice that can be tapped."
+  },
+  "touchTried": "{count, plural, =0{Not chosen yet} =1{Chosen once} other{Chosen {count} times}}",
+  "@touchTried": {
+    "description": "How often the choice above was chosen while trying it out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

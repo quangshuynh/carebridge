@@ -853,6 +853,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How the board looks on this device'**
   String get previewPicture;
+
+  /// No description provided for @touchTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it here'**
+  String get touchTry;
+
+  /// Below the heading "Try it here", above one choice that can be tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'This choice follows the settings above. It says nothing, and nothing is remembered.'**
+  String get touchTryHelp;
+
+  /// How often the choice above was chosen while trying it out.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not chosen yet} =1{Chosen once} other{Chosen {count} times}}'**
+  String touchTried(int count);
 }
 
 class _AppLocalizationsDelegate

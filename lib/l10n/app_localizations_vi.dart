@@ -473,4 +473,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get previewPicture => 'Hình bảng trên máy này';
+
+  @override
+  String get touchTry => 'Thử ở đây';
+
+  @override
+  String get touchTryHelp =>
+      'Lựa chọn này làm theo cài đặt ở trên. Nó không nói gì và không lưu lại gì.';
+
+  @override
+  String touchTried(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã chọn $count lần',
+      zero: 'Chưa chọn lần nào',
+    );
+    return '$_temp0';
+  }
 }

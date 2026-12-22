@@ -52,14 +52,18 @@ class CareBridge {
       Future.wait([preferences.load(), library.load(), board.loadRecent()]);
 
   /// [board] as the communicator would use it, to try out: what is chosen on
-  /// it is not remembered. Whoever asked for it disposes of it.
-  BoardController previewOf(Board board) => BoardController(
-    speechService: services.speech,
-    board: board,
-    tactileFeedback: services.tactileFeedback,
-    preferences: () => preferences.preferences,
-    now: _now,
-  );
+  /// it is not remembered. Whoever asked for it disposes of it. Unless
+  /// [speaks], nothing is said.
+  BoardController previewOf(Board board, {bool speaks = true}) =>
+      BoardController(
+        speechService: services.speech,
+        board: board,
+        tactileFeedback: services.tactileFeedback,
+        preferences: () => speaks
+            ? preferences.preferences
+            : preferences.preferences.withoutSpeech,
+        now: _now,
+      );
 
   void _showActiveBoard() => board.showBoard(library.active);
 

@@ -333,6 +333,10 @@ class Preferences {
   final TouchPreferences touch;
   final MenuLanguage menuLanguage;
 
+  /// The same, but choices say nothing.
+  Preferences get withoutSpeech =>
+      copyWith(sound: sound.copyWith(speaks: false));
+
   Preferences copyWith({
     DisplayPreferences? display,
     SoundPreferences? sound,
