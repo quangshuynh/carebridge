@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../application/board_backup_controller.dart';
-import '../domain/board_backup.dart';
-import '../domain/board_choices.dart';
-import '../domain/display_preferences.dart';
+import '../domain/backup/backup.dart';
+import '../domain/board/board.dart';
+import '../domain/board/board_library.dart';
+import '../domain/board/media_ref.dart';
+import '../domain/preferences/preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'care_bridge_theme.dart';
 import 'messages.dart';
@@ -12,16 +14,21 @@ import 'messages.dart';
 /// changed, because nothing does.
 String backupOutcomeMessage(
   AppLocalizations messages,
-  BackupOutcome outcome,
-  BoardBackupProblem? problem,
-) {
+  BackupOutcome outcome, {
+  BackupProblem? problem,
+  int leftOut = 0,
+}) {
   switch (outcome) {
     case BackupOutcome.exported:
-      return messages.backupExported;
+      return leftOut == 0
+          ? messages.backupExported
+          : '${messages.backupExported} ${messages.backupLeftOut(leftOut)}';
     case BackupOutcome.exportCancelled:
       return messages.backupExportCancelled;
     case BackupOutcome.exportFailed:
       return messages.backupExportFailed;
+    case BackupOutcome.exportTooLarge:
+      return messages.backupExportTooLarge;
     case BackupOutcome.imported:
       return messages.backupImported;
     case BackupOutcome.importCancelled:
@@ -32,10 +39,10 @@ String backupOutcomeMessage(
       return messages.backupImportFailed;
     case BackupOutcome.importRejected:
       return switch (problem) {
-        BoardBackupProblem.tooLarge => messages.backupTooLarge,
-        BoardBackupProblem.newerVersion => messages.backupNewerVersion,
-        BoardBackupProblem.invalidContent => messages.backupDamaged,
-        BoardBackupProblem.notBackup || null => messages.backupNotBackup,
+        BackupProblem.tooLarge => messages.backupTooLarge,
+        BackupProblem.newerVersion => messages.backupNewerVersion,
+        BackupProblem.invalidContent => messages.backupDamaged,
+        BackupProblem.notBackup || null => messages.backupNotBackup,
       };
   }
 }
@@ -64,7 +71,8 @@ class BackupSettingsSection extends StatelessWidget {
                   ? AnimationStyle.noAnimation
                   : null,
               builder: (context) => ImportConfirmationDialog(
-                current: controller.current,
+                preferences: controller.preferences.preferences,
+                library: controller.library.library,
                 incoming: backup,
               ),
             ) ??
@@ -124,7 +132,8 @@ class BackupSettingsSection extends StatelessWidget {
                   message: backupOutcomeMessage(
                     messages,
                     outcome,
-                    controller.problem,
+                    problem: controller.problem,
+                    leftOut: controller.leftOut,
                   ),
                 ),
               ),
@@ -224,22 +233,41 @@ class _BackupStatus extends StatelessWidget {
 /// Shows exactly what an import would change and asks before replacing.
 class ImportConfirmationDialog extends StatelessWidget {
   const ImportConfirmationDialog({
-    required this.current,
+    required this.preferences,
+    required this.library,
     required this.incoming,
     super.key,
   });
-  final BoardBackup current;
-  final BoardBackup incoming;
+
+  /// What is on the device now.
+  final Preferences preferences;
+  final BoardLibrary library;
+  final Backup incoming;
 
   static String _onOff(AppLocalizations messages, bool value) =>
       value ? messages.stateOn : messages.stateOff;
 
-  static String _choicesSummary(AppLocalizations messages, BoardChoices board) {
+  /// The choices on the first page, as the communicator sees them.
+  static String _choicesSummary(AppLocalizations messages, Board board) {
     final shown = board.choices.where((choice) => choice.isVisible);
     final hidden = board.choices.length - shown.length;
-    return '${shown.map((choice) => choice.label).join(', ')}'
+    final labels = [
+      for (final choice in shown) choice.labelIn(board.languages.shown),
+    ];
+    return '${labels.join(', ')}'
         '${hidden == 0 ? '' : ' ${messages.importHidden(hidden)}'}';
   }
+
+  static String _boardsSummary(
+    AppLocalizations messages,
+    BoardLibrary library,
+  ) => [
+    for (final board in library.boards)
+      messages.importBoard(board.name, board.everyChoice.length),
+  ].join(', ');
+
+  static int _count(Backup backup, MediaKind kind) =>
+      backup.media.keys.where((ref) => ref.kind == kind).length;
 
   @override
   Widget build(BuildContext context) {
@@ -252,8 +280,10 @@ class ImportConfirmationDialog extends StatelessWidget {
       fontWeight: FontWeight.w800,
     );
     final bodyStyle = TextStyle(color: palette.ink, fontSize: 20);
-    final DisplayPreferences now = current.displayPreferences;
-    final DisplayPreferences after = incoming.displayPreferences;
+    final now = preferences.display;
+    final after = incoming.preferencesOver(preferences).display;
+    final hasOneBoard =
+        library.boards.length == 1 && incoming.library?.boards.length == 1;
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
     );
@@ -286,18 +316,43 @@ class ImportConfirmationDialog extends StatelessWidget {
               key: const Key('import-summary-high-contrast'),
               style: bodyStyle.copyWith(fontWeight: FontWeight.w800),
             ),
+            if (incoming.hasAllPreferences) ...[
+              const SizedBox(height: 8),
+              Text(messages.importAllSettings, style: bodyStyle),
+            ],
             const SizedBox(height: 16),
-            if (incoming.board case final board?) ...[
+            if (incoming.library case final boards?) ...[
               Text(
-                messages.importChoicesAfter(_choicesSummary(messages, board)),
+                hasOneBoard
+                    ? messages.importChoicesAfter(
+                        _choicesSummary(messages, boards.active),
+                      )
+                    : messages.importBoardsAfter(
+                        _boardsSummary(messages, boards),
+                      ),
                 key: const Key('import-summary-choices'),
                 style: bodyStyle.copyWith(fontWeight: FontWeight.w800),
               ),
+              if (incoming.media.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  messages.importMedia(
+                    _count(incoming, MediaKind.photo),
+                    _count(incoming, MediaKind.recording),
+                  ),
+                  key: const Key('import-summary-media'),
+                  style: bodyStyle,
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
-                messages.importChoicesNow(
-                  _choicesSummary(messages, current.board!),
-                ),
+                hasOneBoard
+                    ? messages.importChoicesNow(
+                        _choicesSummary(messages, library.active),
+                      )
+                    : messages.importBoardsNow(
+                        _boardsSummary(messages, library),
+                      ),
                 style: bodyStyle,
               ),
             ] else

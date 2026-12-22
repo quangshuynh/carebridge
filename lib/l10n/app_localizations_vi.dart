@@ -336,4 +336,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get discardConfirm => 'Rời đi, không lưu';
+
+  @override
+  String get backupExportTooLarge =>
+      'Hình chụp và bản ghi âm quá lớn cho một bản sao lưu. Hãy bớt lại rồi thử lần nữa. Cài đặt không thay đổi.';
+
+  @override
+  String backupLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count hình chụp hoặc bản ghi âm không còn trên thiết bị này, nên không có trong bản sao lưu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importAllSettings =>
+      'Các cài đặt về hiển thị, cảm ứng, âm thanh và ngôn ngữ cũng được thay.';
+
+  @override
+  String importBoardsAfter(String boards) {
+    return 'Các bảng sau khi nhập: $boards.';
+  }
+
+  @override
+  String importBoardsNow(String boards) {
+    return 'Chúng thay các bảng đang có ở đây: $boards.';
+  }
+
+  @override
+  String importBoard(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lựa chọn',
+    );
+    return '$name ($_temp0)';
+  }
+
+  @override
+  String importMedia(int photos, int recordings) {
+    return 'Hình chụp trong bản sao lưu này: $photos. Bản ghi âm: $recordings.';
+  }
 }

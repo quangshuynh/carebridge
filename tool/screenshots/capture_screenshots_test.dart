@@ -11,12 +11,13 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:carebridge/app.dart';
-import 'package:carebridge/domain/display_preferences.dart';
-import 'package:carebridge/services/display_preferences_store.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/services/care_bridge_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test/support/fake_preferences_store.dart';
 import '../../test/support/fake_speech_service.dart';
 import '../../test/support/sdk_fonts.dart';
 
@@ -73,9 +74,13 @@ void main() {
         RepaintBoundary(
           key: boundaryKey,
           child: CareBridgeApp(
-            speechService: FakeSpeechService(),
-            displayPreferencesStore: _FixedPreferences(
-              DisplayPreferences(highContrast: shot.highContrast),
+            services: CareBridgeServices(
+              speech: FakeSpeechService(),
+              preferences: FakePreferencesStore(
+                Preferences(
+                  display: DisplayPreferences(highContrast: shot.highContrast),
+                ),
+              ),
             ),
           ),
         ),
@@ -98,13 +103,4 @@ void main() {
       });
     });
   }
-}
-
-class _FixedPreferences implements DisplayPreferencesStore {
-  const _FixedPreferences(this.preferences);
-  final DisplayPreferences preferences;
-  @override
-  Future<DisplayPreferences?> load() async => preferences;
-  @override
-  Future<void> save(DisplayPreferences preferences) async {}
 }

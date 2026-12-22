@@ -738,6 +738,28 @@ abstract final class ReadyMadeChoices {
 
   /// The ready-made choice whose words in [language] these still are, with
   /// any word for "I".
+  /// The words of [choice] once its [edited] languages are reworded. Its
+  /// words in other languages stay, unless they are only CareBridge's own
+  /// suggestion for what it said before: that would no longer be what the
+  /// caregiver means, and they do not see it to change it.
+  static Map<BoardLanguage, ChoiceWords> reworded(
+    BoardChoice choice,
+    Map<BoardLanguage, ChoiceWords> edited,
+  ) {
+    final isReworded = edited.entries.any(
+      (entry) => choice.words[entry.key] != entry.value,
+    );
+    return {
+      for (final MapEntry(key: language, value: words) in choice.words.entries)
+        if (!edited.containsKey(language) &&
+            (!isReworded ||
+                words.recording != null ||
+                _matching(language, words) == null))
+          language: words,
+      ...edited,
+    };
+  }
+
   static ReadyMadeChoice? _matching(BoardLanguage language, ChoiceWords words) {
     for (final choice in all) {
       for (final self in VietnameseSelf.values) {

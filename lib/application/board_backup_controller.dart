@@ -1,29 +1,40 @@
+import 'dart:isolate';
+
 import 'package:flutter/foundation.dart';
 
-import '../domain/board_backup.dart';
+import '../domain/backup/backup.dart';
+import '../domain/backup/backup_format.dart';
+import '../domain/board/board_choice.dart';
+import '../domain/board/board_library.dart';
+import '../domain/board/media_ref.dart';
 import '../services/backup_files.dart';
-import 'board_choices_controller.dart';
-import 'display_preferences_controller.dart';
+import '../services/media_store.dart';
+import 'board_library_controller.dart';
+import 'preferences_controller.dart';
 
 /// The result of the latest backup action, shown to the caregiver.
 enum BackupOutcome {
   exported,
   exportCancelled,
   exportFailed,
+
+  /// Too many or too large photographs and recordings for one file.
+  exportTooLarge,
   imported,
   importCancelled,
 
   /// The chosen file could not be read at all.
   importUnreadable,
 
-  /// The file was read but is not an acceptable backup; see [problem].
+  /// The file was read but is not an acceptable backup; see
+  /// [BoardBackupController.problem].
   importRejected,
 
   /// The backup was valid but could not be saved, so nothing changed.
   importFailed,
 }
 
-/// Exports and imports caregiver settings and the board's choices as a
+/// Exports and imports settings, boards, photographs, and recordings as one
 /// local file the caregiver handles themselves. Import replaces them only
 /// after the whole file is valid, the caregiver confirms, and everything new
 /// is saved.
@@ -31,18 +42,27 @@ class BoardBackupController extends ChangeNotifier {
   BoardBackupController({
     required this.files,
     required this.preferences,
-    required this.choices,
+    required this.library,
+    this.media,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
   final BackupFiles files;
-  final DisplayPreferencesController preferences;
-  final BoardChoicesController choices;
+  final PreferencesController preferences;
+  final BoardLibraryController library;
+
+  /// The photographs and recordings. Null when the device keeps none.
+  final MediaStore? media;
   final DateTime Function() _now;
+
+  /// Files at least this large are read and written beside the app rather
+  /// than in it, so its screen never freezes.
+  static const _largeFile = 512 * 1024;
 
   bool _isBusy = false;
   bool _isDisposed = false;
   BackupOutcome? _outcome;
-  BoardBackupProblem? _problem;
+  BackupProblem? _problem;
+  int _leftOut = 0;
 
   /// True from the start of an export or import until its outcome is known,
   /// including while an import waits for confirmation. Requests made while
@@ -52,34 +72,41 @@ class BoardBackupController extends ChangeNotifier {
 
   /// Why the latest import was rejected, when [outcome] is
   /// [BackupOutcome.importRejected].
-  BoardBackupProblem? get problem => _problem;
+  BackupProblem? get problem => _problem;
 
-  /// The current settings and choices as a backup.
-  BoardBackup get current => BoardBackup(
-    displayPreferences: preferences.preferences,
-    board: choices.board,
-  );
+  /// How many photographs and recordings the latest export went without
+  /// because their files are no longer on the device.
+  int get leftOut => _leftOut;
 
   /// Forgets the last outcome, for example when settings are opened again.
   void clearOutcome() {
     if (_outcome == null || _isBusy) return;
-    _outcome = null;
-    _problem = null;
+    _forgetOutcome();
     _notify();
   }
 
-  /// Saves the current settings to a file the caregiver chooses. Never
-  /// changes the settings. Returns false when ignored as a repeat.
+  void _forgetOutcome() {
+    _outcome = null;
+    _problem = null;
+    _leftOut = 0;
+  }
+
+  /// Saves everything to a file the caregiver chooses. Never changes
+  /// anything. Returns false when ignored as a repeat, or because saved
+  /// boards are still being read.
   Future<bool> export() async {
-    if (!_begin()) return false;
+    if (!library.isLoaded || !_begin()) return false;
     BackupOutcome outcome;
     try {
-      final bytes = BoardBackupFormat.encodeBytes(current);
+      final (backup, leftOut) = await _current();
+      _leftOut = leftOut;
       final saved = await files.save(
-        fileName: BoardBackupFormat.fileNameFor(_now()),
-        bytes: bytes,
+        fileName: BackupFormat.fileNameFor(_now()),
+        bytes: await _encode(backup),
       );
       outcome = saved ? BackupOutcome.exported : BackupOutcome.exportCancelled;
+    } on BackupException {
+      outcome = BackupOutcome.exportTooLarge;
     } catch (_) {
       outcome = BackupOutcome.exportFailed;
     }
@@ -87,15 +114,74 @@ class BoardBackupController extends ChangeNotifier {
     return true;
   }
 
+  /// What a backup made now holds, and how many photographs and recordings
+  /// it has to go without.
+  Future<(Backup, int)> _current() async {
+    final boards = library.library;
+    final found = <MediaRef, Uint8List>{};
+    final missing = <MediaRef>{};
+    for (final ref in boards.media) {
+      final content = await media?.read(ref);
+      if (content == null) {
+        missing.add(ref);
+      } else {
+        found[ref] = content;
+      }
+    }
+    final backup = Backup(
+      preferences: preferences.preferences,
+      library: missing.isEmpty ? boards : _without(missing, boards),
+      media: found,
+    );
+    return (backup, missing.length);
+  }
+
+  /// The boards without the photographs and recordings in [missing], which
+  /// show and say nothing any more.
+  static BoardLibrary _without(Set<MediaRef> missing, BoardLibrary boards) {
+    BoardChoice clean(BoardChoice choice) => choice.copyWith(
+      picture: switch (choice.picture) {
+        PhotoPicture(:final photo) when missing.contains(photo) =>
+          const NoPicture(),
+        final picture => picture,
+      },
+      words: {
+        for (final MapEntry(key: language, value: words)
+            in choice.words.entries)
+          language: missing.contains(words.recording)
+              ? words.withRecording(null)
+              : words,
+      },
+    );
+    return BoardLibrary(
+      activeId: boards.activeId,
+      boards: [for (final board in boards.boards) board.withEvery(clean)],
+    );
+  }
+
+  static Future<Uint8List> _encode(Backup backup) async {
+    final size = backup.media.values.fold(0, (sum, file) => sum + file.length);
+    if (size < _largeFile) return BackupFormat.encode(backup);
+    return Isolate.run(() => BackupFormat.encode(backup));
+  }
+
+  static Future<Backup> _decode(Uint8List bytes) async {
+    if (bytes.length < _largeFile) return BackupFormat.decode(bytes);
+    return Isolate.run(() => BackupFormat.decode(bytes));
+  }
+
   /// Lets the caregiver choose a file and checks all of it. Returns the
   /// backup awaiting [applyImport] or [declineImport], or null when nothing
   /// is to be applied (cancelled, unreadable, rejected, or ignored as a
   /// repeat). Nothing is changed here.
-  Future<BoardBackup?> chooseImport() async {
+  Future<Backup?> chooseImport() async {
     if (!_begin()) return null;
     final Uint8List? bytes;
     try {
-      bytes = await files.open(maxBytes: BoardBackupFormat.maxBytes);
+      bytes = await files.open(maxBytes: BackupFormat.maxBytes);
+    } on FileTooLargeException {
+      _finish(BackupOutcome.importRejected, problem: BackupProblem.tooLarge);
+      return null;
     } catch (_) {
       _finish(BackupOutcome.importUnreadable);
       return null;
@@ -105,42 +191,53 @@ class BoardBackupController extends ChangeNotifier {
       return null;
     }
     try {
-      return BoardBackupFormat.decode(bytes);
-    } on BoardBackupException catch (error) {
-      _finish(BackupOutcome.importRejected, problem: error.problem);
+      return await _decode(bytes);
+    } catch (error) {
+      _finish(
+        BackupOutcome.importRejected,
+        problem: error is BackupException
+            ? error.problem
+            : BackupProblem.invalidContent,
+      );
       return null;
     }
   }
 
-  /// Replaces the current settings and choices with [backup] once all of
-  /// it is saved. The board is saved first; if the settings then fail to
-  /// save, the previous board is saved back. Nothing on screen changes until
-  /// both are saved. A version 1 backup has no choices and leaves the board
-  /// as it is.
-  Future<void> applyImport(BoardBackup backup) async {
+  /// Replaces the settings and boards with those in [backup] once all of it
+  /// is saved. The boards are saved first; if the settings then fail to save,
+  /// the previous boards are saved back. Nothing on screen changes until both
+  /// are saved. A version 1 backup has no boards and leaves them as they are.
+  Future<void> applyImport(Backup backup) async {
     if (!_isBusy || _isDisposed) return;
-    final board = backup.board;
-    final previousBoard = choices.board;
+    final boards = backup.library;
+    final previous = library.library;
     try {
-      if (board != null) await choices.persist(board);
+      // Named after their content, these never replace anything, and unused
+      // ones are cleared away at the next start.
+      for (final MapEntry(key: ref, value: content) in backup.media.entries) {
+        await media?.add(ref.kind, content);
+      }
+      if (boards != null) await library.persist(boards);
       try {
-        await preferences.replaceWith(backup.displayPreferences);
+        await preferences.replaceWith(
+          backup.preferencesOver(preferences.preferences),
+        );
       } catch (_) {
-        if (board != null) {
+        if (boards != null) {
           try {
-            await choices.persist(previousBoard);
+            await library.persist(previous);
           } catch (_) {}
         }
         rethrow;
       }
-      if (board != null) choices.adopt(board);
+      if (boards != null) library.adopt(boards);
       _finish(BackupOutcome.imported);
     } catch (_) {
       _finish(BackupOutcome.importFailed);
     }
   }
 
-  /// The caregiver chose not to replace their settings.
+  /// The caregiver chose not to replace anything.
   void declineImport() {
     if (!_isBusy) return;
     _finish(BackupOutcome.importCancelled);
@@ -149,13 +246,12 @@ class BoardBackupController extends ChangeNotifier {
   bool _begin() {
     if (_isBusy || _isDisposed) return false;
     _isBusy = true;
-    _outcome = null;
-    _problem = null;
+    _forgetOutcome();
     _notify();
     return true;
   }
 
-  void _finish(BackupOutcome outcome, {BoardBackupProblem? problem}) {
+  void _finish(BackupOutcome outcome, {BackupProblem? problem}) {
     _isBusy = false;
     _outcome = outcome;
     _problem = problem;

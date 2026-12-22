@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../application/board_choices_controller.dart';
+import '../../application/board_library_controller.dart';
+import '../../application/care_bridge.dart';
 import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/communication_choice_card.dart';
@@ -13,37 +14,49 @@ import 'choices_editor_screen.dart';
 /// caregiver's finger. What changed is described below the buttons.
 class ChoiceDetailScreen extends StatelessWidget {
   const ChoiceDetailScreen({
-    required this.choices,
+    required this.app,
+    required this.boardId,
     required this.choiceId,
     super.key,
   });
-  final BoardChoicesController choices;
+  final CareBridge app;
+  final String boardId;
   final String choiceId;
 
   static const previewSize = 180.0;
 
+  BoardLibraryController get _library => app.library;
+
   Future<void> _edit(BuildContext context) async {
-    final choice = choices.board.byId(choiceId);
+    final board = _library.library.byId(boardId);
+    final choice = board?.byId(choiceId);
     if (choice == null) return;
-    choices.clearResult();
+    _library.clearResult();
     await Navigator.of(context).push(
       caregiverRoute<void>(
         context,
-        (context) => ChoiceFormScreen(choices: choices, editing: choice),
+        (context) => ChoiceFormScreen(
+          app: app,
+          boardId: boardId,
+          place: board!.placeOf(choiceId)!,
+          editing: choice,
+        ),
       ),
     );
   }
 
+  Future<void> _move(int offset) =>
+      _library.edit(boardId, (board) => board.withMoved(choiceId, offset));
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: choices,
+    listenable: _library,
     builder: (context, _) {
       final messages = context.messages;
-      final board = choices.board;
-      final index = board.indexOf(choiceId);
-      final choice = index < 0 ? null : board.choices[index];
+      final board = _library.library.byId(boardId);
+      final place = board?.placeOf(choiceId);
       final body = caregiverBodyStyle(context);
-      if (choice == null) {
+      if (board == null || place == null) {
         return CaregiverScaffold(
           title: messages.choiceTitle,
           children: [
@@ -65,20 +78,23 @@ class ChoiceDetailScreen extends StatelessWidget {
       }
       // Buttons stay enabled while a change saves, so keyboard and switch
       // focus is never lost; a request made meanwhile is ignored.
-      final ready = choices.isLoaded;
+      final ready = _library.isLoaded;
+      final choice = board.byId(choiceId)!;
+      final neighbors = board.choicesIn(place)!;
+      final index = neighbors.indexOf(choice);
       final shown = choice.isVisible;
-      final place = messages.choicePlace(
+      final position = messages.choicePlace(
         index + 1,
-        board.choices.length,
+        neighbors.length,
         shown ? messages.choiceShown : messages.choiceHidden,
       );
-      final result = choices.lastResult;
+      final result = _library.lastResult;
       // A saved change is described by where the choice now is.
       final message = result?.outcome == BoardEditOutcome.saved
-          ? messages.editSavedAs(place)
+          ? messages.editSavedAs(position)
           : boardEditMessage(messages, result);
       return CaregiverScaffold(
-        title: choice.label,
+        title: labelsText(choice, board.languages),
         listKey: const Key('choice-detail-list'),
         status: message == null
             ? null
@@ -96,9 +112,8 @@ class ChoiceDetailScreen extends StatelessWidget {
                 child: IgnorePointer(
                   child: CommunicationChoiceCard(
                     key: const Key('choice-preview'),
-                    choice: choice
-                        .copyWith(isVisible: true)
-                        .toCommunicationChoice(index),
+                    choice: choice,
+                    languages: board.languages.shown,
                     isSelected: false,
                     onActivate: () {},
                   ),
@@ -118,17 +133,15 @@ class ChoiceDetailScreen extends StatelessWidget {
             key: const Key('choice-move-earlier'),
             icon: Icons.arrow_upward_rounded,
             label: messages.choiceMoveEarlier,
-            onPressed: ready && index > 0
-                ? () => choices.move(choiceId, -1)
-                : null,
+            onPressed: ready && index > 0 ? () => _move(-1) : null,
           ),
           const SizedBox(height: 12),
           CaregiverButton(
             key: const Key('choice-move-later'),
             icon: Icons.arrow_downward_rounded,
             label: messages.choiceMoveLater,
-            onPressed: ready && index < board.choices.length - 1
-                ? () => choices.move(choiceId, 1)
+            onPressed: ready && index < neighbors.length - 1
+                ? () => _move(1)
                 : null,
           ),
           const SizedBox(height: 12),
@@ -139,7 +152,10 @@ class ChoiceDetailScreen extends StatelessWidget {
                 : Icons.visibility_rounded,
             label: shown ? messages.choiceHide : messages.choiceShow,
             onPressed: ready
-                ? () => choices.setVisible(choiceId, visible: !shown)
+                ? () => _library.edit(
+                    boardId,
+                    (board) => board.withVisibility(choiceId, visible: !shown),
+                  )
                 : null,
           ),
           const SizedBox(height: 12),
@@ -151,10 +167,13 @@ class ChoiceDetailScreen extends StatelessWidget {
             onPressed: () => goBackToBoard(context),
           ),
           const SizedBox(height: 24),
-          Text(messages.choiceSays(choice.spokenPhrase), style: body),
+          Text(
+            messages.choiceSays(phrasesText(choice, board.languages)),
+            style: body,
+          ),
           const SizedBox(height: 8),
           Text(
-            place,
+            position,
             key: const Key('choice-place'),
             style: body.copyWith(fontWeight: FontWeight.w800),
           ),

@@ -1,21 +1,25 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
-import '../../domain/communication_models.dart';
+import '../../domain/board/board_choice.dart';
 import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import '../messages.dart';
-import 'fitted_text.dart';
+import 'choice_picture.dart';
+import 'choice_words.dart';
 
+/// One choice on the board: its picture and words as one large button.
 class CommunicationChoiceCard extends StatefulWidget {
   const CommunicationChoiceCard({
     required this.choice,
+    required this.languages,
     required this.isSelected,
     required this.onActivate,
     super.key,
   });
-  final CommunicationChoice choice;
+  final BoardChoice choice;
+
+  /// The languages its words are shown in, the most prominent first.
+  final List<BoardLanguage> languages;
   final bool isSelected;
   final VoidCallback onActivate;
 
@@ -33,16 +37,24 @@ class _CommunicationChoiceCardState extends State<CommunicationChoiceCard> {
     final isSelected = widget.isSelected;
     final onActivate = widget.onActivate;
     final palette = CareBridgePalette.of(context);
+    final labels = wordsIn(choice, widget.languages, labelOf);
+    final (language, phrase) = wordsIn(
+      choice,
+      widget.languages,
+      phraseOf,
+    ).first;
     return Semantics(
       button: true,
-      enabled: choice.isEnabled,
+      enabled: true,
       selected: isSelected,
-      label: choice.label,
-      hint: boardMessages(BoardLanguage.english).boardSays(choice.spokenPhrase),
-      onTap: choice.isEnabled ? onActivate : null,
+      attributedLabel: spokenText(labels, separator: ', '),
+      attributedHint: spokenText([
+        (language, boardMessages(language).boardSays(phrase)),
+      ]),
+      onTap: onActivate,
       excludeSemantics: true,
       child: Material(
-        color: choice.visual.backgroundColor,
+        color: choice.colorOption.color,
         // Selection appears at once rather than easing in.
         animationDuration: Duration.zero,
         shape: RoundedRectangleBorder(
@@ -57,51 +69,53 @@ class _CommunicationChoiceCardState extends State<CommunicationChoiceCard> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: Key('choice-${choice.id}'),
-          onTap: choice.isEnabled ? onActivate : null,
+          onTap: onActivate,
           onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final extent = constraints.biggest.shortestSide;
               final padding = (extent * 0.08).clamp(10.0, 24.0);
               final innerHeight = constraints.maxHeight - padding * 2;
+              final hasPicture = choice.picture is! NoPicture;
+              final words = BilingualText(
+                labels,
+                maxLines: hasPicture ? 2 : 3,
+                style: TextStyle(
+                  color: palette.ink,
+                  fontSize: hasPicture
+                      ? (extent * 0.15).clamp(22.0, 40.0)
+                      : (extent * 0.2).clamp(24.0, 56.0),
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                ),
+              );
               return Stack(
                 children: [
                   Positioned.fill(
                     child: Padding(
                       padding: EdgeInsets.all(padding),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: LayoutBuilder(
-                              builder: (context, area) => Center(
-                                child: Icon(
-                                  choice.visual.icon,
-                                  color: palette.outline,
-                                  size: math.min(
-                                    area.maxHeight,
-                                    area.maxWidth * 0.62,
+                      child: hasPicture
+                          ? Column(
+                              children: [
+                                Expanded(
+                                  child: Center(
+                                    child: ChoicePictureView(
+                                      choice.picture,
+                                      color: palette.outline,
+                                      widthShare: 0.62,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: padding * 0.5),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: innerHeight * 0.45,
-                            ),
-                            child: FittedText(
-                              choice.label,
-                              style: TextStyle(
-                                color: palette.ink,
-                                fontSize: (extent * 0.15).clamp(22.0, 40.0),
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                                SizedBox(height: padding * 0.5),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxHeight: innerHeight * 0.45,
+                                  ),
+                                  child: words,
+                                ),
+                              ],
+                            )
+                          : Center(child: words),
                     ),
                   ),
                   if (isSelected)

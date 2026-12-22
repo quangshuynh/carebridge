@@ -79,7 +79,8 @@ abstract final class BackupFormat {
   /// Never makes a file that [decode] would refuse. Throws a
   /// [BackupException] when the file would be too large, an [ArgumentError]
   /// when there are no boards or [Backup.media] is not exactly what they use,
-  /// and the same as reading them would when a board or setting is not valid.
+  /// and a [BoardException] or [FormatException] when a board or a setting is
+  /// not valid.
   static Uint8List encode(Backup backup) {
     final library = backup.library;
     if (library == null) {
@@ -87,7 +88,7 @@ abstract final class BackupFormat {
     }
     library.validate();
     final settings = PreferencesJson.encode(backup.preferences);
-    PreferencesJson.decode(settings);
+    PreferencesJson.decode(settings); // Throws when one is not valid.
     final document = {
       'format': formatId,
       'schemaVersion': schemaVersion,
@@ -144,7 +145,7 @@ abstract final class BackupFormat {
     }
     final backup = _open(zip.read(_jsonName), maxJsonBytes);
     if (backup.read<int>('schemaVersion') != schemaVersion) {
-      throw const FormatException('an earlier version was never a ZIP');
+      throw const FormatException('this version was never a ZIP');
     }
     final preferences = PreferencesJson.decode(backup.raw('settings'));
     final library = BoardJson.decodeLibrary(backup.raw('library'));
@@ -174,7 +175,7 @@ abstract final class BackupFormat {
     final library = switch (backup.read<int>('schemaVersion')) {
       1 => null,
       2 => _earlierLibrary(backup.object('board')),
-      _ => throw const FormatException('this version is always a ZIP'),
+      _ => throw const FormatException('this version was never JSON alone'),
     };
     backup.finish();
     return Backup(
@@ -204,8 +205,8 @@ abstract final class BackupFormat {
       // This also drops the byte order mark some editors start a file with.
       final text = utf8.decode(bytes);
       size = _measure(text);
-      // Checked before parsing, which takes up to a hundred times the memory
-      // of the text when it is all brackets.
+      // Checked before parsing, which takes some 80 times the memory of the
+      // text when that is all brackets.
       if (size.parts > _maxJsonParts) {
         throw const FormatException('more objects and lists than any backup');
       }
@@ -229,9 +230,8 @@ abstract final class BackupFormat {
         'version $version is newer than $schemaVersion',
       );
     }
-    if (version < 1) throw const FormatException('there is no version below 1');
-    // Even describing what is wrong with a value fails when it is thousands
-    // of lists inside one another.
+    // Looking into a value nested thousands deep, even to say what is wrong
+    // with it, would overflow the stack.
     if (size.depth > _maxJsonDepth) {
       throw const FormatException('nested deeper than any backup');
     }

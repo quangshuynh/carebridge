@@ -88,5 +88,12 @@
   "discardTitle": "Rời đi mà không lưu?",
   "discardBody": "Các thay đổi trên trang này sẽ mất.",
   "discardCancel": "Sửa tiếp",
-  "discardConfirm": "Rời đi, không lưu"
+  "discardConfirm": "Rời đi, không lưu",
+  "backupExportTooLarge": "Hình chụp và bản ghi âm quá lớn cho một bản sao lưu. Hãy bớt lại rồi thử lần nữa. Cài đặt không thay đổi.",
+  "backupLeftOut": "{count, plural, other{{count} hình chụp hoặc bản ghi âm không còn trên thiết bị này, nên không có trong bản sao lưu.}}",
+  "importAllSettings": "Các cài đặt về hiển thị, cảm ứng, âm thanh và ngôn ngữ cũng được thay.",
+  "importBoardsAfter": "Các bảng sau khi nhập: {boards}.",
+  "importBoardsNow": "Chúng thay các bảng đang có ở đây: {boards}.",
+  "importBoard": "{name} ({count, plural, other{{count} lựa chọn}})",
+  "importMedia": "Hình chụp trong bản sao lưu này: {photos}. Bản ghi âm: {recordings}."
 }

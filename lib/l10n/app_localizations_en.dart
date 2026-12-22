@@ -335,4 +335,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discardConfirm => 'Leave without saving';
+
+  @override
+  String get backupExportTooLarge =>
+      'The photographs and recordings are too large for one backup. Remove some, then try again. Your settings are unchanged.';
+
+  @override
+  String backupLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photographs or recordings are no longer on this device, so they are not in the backup.',
+      one: '1 photograph or recording is no longer on this device, so it is not in the backup.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importAllSettings =>
+      'The look, touch, sound, and language settings are replaced too.';
+
+  @override
+  String importBoardsAfter(String boards) {
+    return 'Boards after import: $boards.';
+  }
+
+  @override
+  String importBoardsNow(String boards) {
+    return 'They replace the boards here now: $boards.';
+  }
+
+  @override
+  String importBoard(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choices',
+      one: '1 choice',
+    );
+    return '$name ($_temp0)';
+  }
+
+  @override
+  String importMedia(int photos, int recordings) {
+    return 'Photographs in this backup: $photos. Recordings: $recordings.';
+  }
 }

@@ -637,6 +637,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave without saving'**
   String get discardConfirm;
+
+  /// No description provided for @backupExportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The photographs and recordings are too large for one backup. Remove some, then try again. Your settings are unchanged.'**
+  String get backupExportTooLarge;
+
+  /// Added after "Backup saved. Your settings are unchanged."
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photograph or recording is no longer on this device, so it is not in the backup.} other{{count} photographs or recordings are no longer on this device, so they are not in the backup.}}'**
+  String backupLeftOut(int count);
+
+  /// No description provided for @importAllSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'The look, touch, sound, and language settings are replaced too.'**
+  String get importAllSettings;
+
+  /// No description provided for @importBoardsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Boards after import: {boards}.'**
+  String importBoardsAfter(String boards);
+
+  /// No description provided for @importBoardsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'They replace the boards here now: {boards}.'**
+  String importBoardsNow(String boards);
+
+  /// One board in a list, with how many choices it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({count, plural, =1{1 choice} other{{count} choices}})'**
+  String importBoard(String name, int count);
+
+  /// No description provided for @importMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Photographs in this backup: {photos}. Recordings: {recordings}.'**
+  String importMedia(int photos, int recordings);
 }
 
 class _AppLocalizationsDelegate

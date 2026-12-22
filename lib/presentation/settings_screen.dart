@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../application/board_backup_controller.dart';
-import '../application/board_choices_controller.dart';
-import '../application/display_preferences_controller.dart';
+import '../application/care_bridge.dart';
 import 'backup_settings_section.dart';
 import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
@@ -13,19 +11,8 @@ import 'messages.dart';
 /// Caregiver-facing display settings, reached from the board by a
 /// deliberate hold. Changes apply at once and are kept on the device.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({
-    required this.preferences,
-    this.choices,
-    this.backup,
-    super.key,
-  });
-  final DisplayPreferencesController preferences;
-
-  /// The caregiver's choices. Null hides the choices section.
-  final BoardChoicesController? choices;
-
-  /// Export and import. Null hides the backup section.
-  final BoardBackupController? backup;
+  const SettingsScreen({required this.app, super.key});
+  final CareBridge app;
 
   @override
   Widget build(BuildContext context) {
@@ -57,10 +44,12 @@ class SettingsScreen extends StatelessWidget {
                 padding: EdgeInsets.all(isTablet ? 24 : 16),
                 children: [
                   ListenableBuilder(
-                    listenable: preferences,
+                    listenable: app.preferences,
                     builder: (context, _) => _HighContrastSwitch(
-                      value: preferences.highContrast,
-                      onChanged: preferences.setHighContrast,
+                      value: app.preferences.preferences.display.highContrast,
+                      onChanged: (value) => app.preferences.updateDisplay(
+                        (display) => display.copyWith(highContrast: value),
+                      ),
                       textStyle: textStyle,
                     ),
                   ),
@@ -86,36 +75,37 @@ class SettingsScreen extends StatelessWidget {
                     icon: const Icon(Icons.arrow_back_rounded, size: 32),
                     label: Text(messages.backToBoard),
                   ),
-                  if (choices case final choices?) ...[
-                    const SizedBox(height: 48),
-                    Semantics(
-                      container: true,
-                      header: true,
-                      child: Text(messages.choicesTitle, style: textStyle),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      messages.settingsChoicesBody,
-                      style: TextStyle(color: palette.ink, fontSize: 18),
-                    ),
-                    const SizedBox(height: 16),
-                    CaregiverButton(
-                      key: const Key('settings-edit-choices'),
-                      icon: Icons.grid_view_rounded,
-                      label: messages.editChoices,
-                      onPressed: () {
-                        choices.clearResult();
-                        Navigator.of(context).push(
-                          caregiverRoute<void>(
-                            context,
-                            (context) => ChoicesEditorScreen(choices: choices),
+                  const SizedBox(height: 48),
+                  Semantics(
+                    container: true,
+                    header: true,
+                    child: Text(messages.choicesTitle, style: textStyle),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    messages.settingsChoicesBody,
+                    style: TextStyle(color: palette.ink, fontSize: 18),
+                  ),
+                  const SizedBox(height: 16),
+                  CaregiverButton(
+                    key: const Key('settings-edit-choices'),
+                    icon: Icons.grid_view_rounded,
+                    label: messages.editChoices,
+                    onPressed: () {
+                      app.library.clearResult();
+                      Navigator.of(context).push(
+                        caregiverRoute<void>(
+                          context,
+                          (context) => ChoicesEditorScreen(
+                            app: app,
+                            boardId: app.library.active.id,
                           ),
-                        );
-                      },
-                    ),
-                  ],
+                        ),
+                      );
+                    },
+                  ),
                   // Last, so its messages never move the controls above.
-                  if (backup case final backup?) ...[
+                  if (app.backup case final backup?) ...[
                     const SizedBox(height: 48),
                     BackupSettingsSection(
                       controller: backup,

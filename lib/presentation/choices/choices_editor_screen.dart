@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../../application/board_choices_controller.dart';
-import '../../domain/board_choices.dart';
-import '../care_bridge_theme.dart';
+import '../../application/board_library_controller.dart';
+import '../../application/care_bridge.dart';
+import '../../domain/board/board.dart';
+import '../../domain/board/board_choice.dart';
+import '../../domain/board/board_language.dart';
+import '../../domain/board/board_problem.dart';
+import '../../domain/board/board_text.dart';
+import '../../domain/vocabulary/ready_made_boards.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/board_library_store.dart';
+import '../care_bridge_theme.dart';
 import '../caregiver_route.dart';
 import '../messages.dart';
+import '../widgets/choice_picture.dart';
+import '../widgets/choice_words.dart';
 import 'caregiver_widgets.dart';
 import 'choice_detail_screen.dart';
 import 'choice_form_screen.dart';
@@ -21,11 +30,11 @@ String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) {
       return messages.editSaveFailed;
     case BoardEditOutcome.rejected:
       return switch (result!.problem) {
-        BoardChoicesProblem.noneVisible => messages.editNoneVisible,
-        BoardChoicesProblem.tooMany => messages.editTooMany(
-          BoardLimits.maxChoices,
+        BoardProblem.noneVisible => messages.editNoneVisible,
+        BoardProblem.tooMany => messages.editTooMany(
+          BoardLimits.maxChoicesInPlace,
         ),
-        BoardChoicesProblem.unknownChoice => messages.editUnknownChoice,
+        BoardProblem.unknownChoice => messages.editUnknownChoice,
         _ => messages.editNotAllowed,
       };
   }
@@ -34,36 +43,48 @@ String? boardEditMessage(AppLocalizations messages, BoardEditResult? result) {
 bool _isProblem(BoardEditResult? result) =>
     result != null && result.outcome != BoardEditOutcome.saved;
 
-/// Every choice on the board, shown or hidden, in board order. Each opens
+/// Every choice on a board, shown or hidden, in board order. Each opens
 /// its own page; nothing here moves or changes on a single tap.
 class ChoicesEditorScreen extends StatelessWidget {
-  const ChoicesEditorScreen({required this.choices, super.key});
-  final BoardChoicesController choices;
+  const ChoicesEditorScreen({
+    required this.app,
+    required this.boardId,
+    super.key,
+  });
+  final CareBridge app;
+  final String boardId;
+
+  BoardLibraryController get _library => app.library;
 
   Future<void> _open(BuildContext context, String id) async {
-    choices.clearResult();
+    _library.clearResult();
     await Navigator.of(context).push(
       caregiverRoute<void>(
         context,
-        (context) => ChoiceDetailScreen(choices: choices, choiceId: id),
+        (context) =>
+            ChoiceDetailScreen(app: app, boardId: boardId, choiceId: id),
       ),
     );
   }
 
   Future<void> _add(BuildContext context) async {
-    choices.clearResult();
+    _library.clearResult();
     await Navigator.of(context).push(
       caregiverRoute<void>(
         context,
-        (context) => ChoiceFormScreen(choices: choices),
+        (context) => ChoiceFormScreen(
+          app: app,
+          boardId: boardId,
+          place: BoardPlace.home,
+        ),
       ),
     );
   }
 
-  Future<void> _restore(BuildContext context) async {
+  Future<void> _restore(BuildContext context, Board board) async {
     final messages = context.messages;
-    final added = choices.board.choices
-        .where((choice) => BoardChoices.original.byId(choice.id) == null)
+    final added = board.everyChoice
+        .where((choice) => !ReadyMadeBoards.originalIds.contains(choice.id))
         .length;
     final confirmed = await confirmCaregiverAction(
       context,
@@ -75,19 +96,29 @@ class ChoicesEditorScreen extends StatelessWidget {
       cancelKey: const Key('restore-original-cancel'),
       confirmKey: const Key('restore-original-confirm'),
     );
-    if (confirmed) await choices.restoreOriginal();
+    if (!confirmed) return;
+    await _library.edit(
+      boardId,
+      (board) => board.copyWith(
+        choices: ReadyMadeBoards.originalChoices(board.vietnameseSelf),
+        quickAnswers: const [],
+        favoriteIds: const [],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: choices,
+    listenable: _library,
     builder: (context, _) {
       final messages = context.messages;
-      final board = choices.board.choices;
+      final board = _library.library.byId(boardId) ?? _library.active;
+      final choices = board.choices;
+      final isFull = choices.length >= BoardLimits.maxChoicesInPlace;
       // Buttons stay enabled while a change saves, so keyboard and switch
       // focus is never lost; a request made meanwhile is ignored.
-      final ready = choices.isLoaded;
-      final message = boardEditMessage(messages, choices.lastResult);
+      final ready = _library.isLoaded;
+      final message = boardEditMessage(messages, _library.lastResult);
       return CaregiverScaffold(
         title: messages.choicesTitle,
         listKey: const Key('choices-editor-list'),
@@ -96,7 +127,7 @@ class ChoicesEditorScreen extends StatelessWidget {
             : CaregiverStatus(
                 key: const Key('choices-status'),
                 message: message,
-                isProblem: _isProblem(choices.lastResult),
+                isProblem: _isProblem(_library.lastResult),
               ),
         children: [
           CaregiverButton(
@@ -108,7 +139,7 @@ class ChoicesEditorScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(messages.choicesIntro, style: caregiverBodyStyle(context)),
-          if (choices.loadFailed) ...[
+          if (_library.condition != LibraryCondition.fine) ...[
             const SizedBox(height: 12),
             Text(
               messages.choicesLoadProblem,
@@ -118,12 +149,13 @@ class ChoicesEditorScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          for (var i = 0; i < board.length; i++) ...[
+          for (var i = 0; i < choices.length; i++) ...[
             _ChoiceRow(
-              choice: board[i],
+              choice: choices[i],
+              languages: board.languages,
               position: i + 1,
-              count: board.length,
-              onOpen: ready ? () => _open(context, board[i].id) : null,
+              count: choices.length,
+              onOpen: ready ? () => _open(context, choices[i].id) : null,
             ),
             const SizedBox(height: 12),
           ],
@@ -132,14 +164,12 @@ class ChoicesEditorScreen extends StatelessWidget {
             key: const Key('choices-add'),
             icon: Icons.add_rounded,
             label: messages.choicesAdd,
-            onPressed: ready && !choices.board.isFull
-                ? () => _add(context)
-                : null,
+            onPressed: ready && !isFull ? () => _add(context) : null,
           ),
-          if (choices.board.isFull) ...[
+          if (isFull) ...[
             const SizedBox(height: 8),
             Text(
-              messages.choicesFull(BoardLimits.maxChoices),
+              messages.choicesFull(BoardLimits.maxChoicesInPlace),
               key: const Key('choices-full'),
               style: caregiverBodyStyle(context),
             ),
@@ -149,7 +179,7 @@ class ChoicesEditorScreen extends StatelessWidget {
             key: const Key('choices-restore-original'),
             icon: Icons.settings_backup_restore_rounded,
             label: messages.choicesRestoreOriginal,
-            onPressed: ready ? () => _restore(context) : null,
+            onPressed: ready ? () => _restore(context, board) : null,
           ),
         ],
       );
@@ -162,11 +192,13 @@ class ChoicesEditorScreen extends StatelessWidget {
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
     required this.choice,
+    required this.languages,
     required this.position,
     required this.count,
     required this.onOpen,
   });
   final BoardChoice choice;
+  final BoardLanguages languages;
   final int position;
   final int count;
   final VoidCallback? onOpen;
@@ -176,12 +208,14 @@ class _ChoiceRow extends StatelessWidget {
     final messages = context.messages;
     final palette = CareBridgePalette.of(context);
     final shown = choice.isVisible;
+    final label = labelsText(choice, languages);
+    final phrase = phrasesText(choice, languages);
     return Semantics(
       button: true,
       enabled: onOpen != null,
       label: messages.choiceRow(
-        choice.label,
-        _asSentence(choice.spokenPhrase),
+        label,
+        _asSentence(phrase),
         shown ? messages.choiceShown : messages.choiceHidden,
         position,
         count,
@@ -216,9 +250,9 @@ class _ChoiceRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(choice.label, style: caregiverTitleStyle(context)),
+                        Text(label, style: caregiverTitleStyle(context)),
                         Text(
-                          choice.spokenPhrase,
+                          phrase,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: caregiverBodyStyle(context),
@@ -263,36 +297,17 @@ class _ChoiceRow extends StatelessWidget {
   }
 }
 
+/// What a card shows, in every language it is shown in.
+String labelsText(BoardChoice choice, BoardLanguages languages) =>
+    [for (final (_, label) in wordsIn(choice, languages.shown, labelOf)) label]
+        .join(' · ');
+
+/// What a choice says, in every language it is said in.
+String phrasesText(BoardChoice choice, BoardLanguages languages) => [
+  for (final (_, phrase) in wordsIn(choice, languages.spoken, phraseOf)) phrase,
+].join(' ');
+
 /// [text] ending in a full stop unless it already ends a sentence, so it
 /// is read with a natural pause.
 String _asSentence(String text) =>
     RegExp(r'[.!?。！？]$').hasMatch(text) ? text : '$text.';
-
-/// A choice's picture on its color, as on the board.
-class ChoiceSwatch extends StatelessWidget {
-  const ChoiceSwatch({required this.choice, required this.size, super.key});
-  final BoardChoice choice;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = CareBridgePalette.of(context);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: choice.colorOption.color,
-        borderRadius: BorderRadius.circular(size * 0.22),
-        border: Border.all(
-          color: palette.isHighContrast ? palette.outline : palette.idleBorder,
-          width: palette.idleBorderWidth,
-        ),
-      ),
-      child: Icon(
-        choice.iconOption.icon,
-        color: palette.outline,
-        size: size * 0.6,
-      ),
-    );
-  }
-}

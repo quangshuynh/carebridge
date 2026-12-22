@@ -1,249 +1,452 @@
-// Export and import (issue #8): export never changes anything, and an import
-// changes settings only when valid, confirmed, and saved.
+// Export and import (issues #8 and #13): export never changes anything, and
+// an import changes things only when valid, confirmed, and saved.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:carebridge/application/board_backup_controller.dart';
-import 'package:carebridge/application/board_choices_controller.dart';
-import 'package:carebridge/application/display_preferences_controller.dart';
-import 'package:carebridge/domain/board_backup.dart';
-import 'package:carebridge/domain/board_choices.dart';
-import 'package:carebridge/domain/display_preferences.dart';
+import 'package:carebridge/application/board_library_controller.dart';
+import 'package:carebridge/application/preferences_controller.dart';
+import 'package:carebridge/domain/backup/backup.dart';
+import 'package:carebridge/domain/backup/backup_format.dart';
+import 'package:carebridge/domain/board/board_choice.dart';
+import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/domain/board/media_ref.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
+import 'package:carebridge/services/board_library_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backup_files.dart';
-import '../support/fake_board_choices_store.dart';
-import '../support/fake_display_preferences_store.dart';
+import '../support/fake_board_library_store.dart';
+import '../support/fake_media_store.dart';
+import '../support/fake_preferences_store.dart';
+import '../support/sample_boards.dart';
 
-const _on = DisplayPreferences(highContrast: true);
-const _off = DisplayPreferences(highContrast: false);
+/// Settings that all differ from the standard ones.
+const _changed = Preferences(
+  display: DisplayPreferences(highContrast: true, wordSize: WordSize.largest),
+  sound: SoundPreferences(volume: SpeechVolume.quiet, vibrates: false),
+  touch: TouchPreferences(hold: HoldTime.medium),
+  menuLanguage: MenuLanguage.vietnamese,
+);
+const _onlyWords = Preferences(
+  display: DisplayPreferences(wordSize: WordSize.large),
+);
 
-Uint8List _backupBytes(DisplayPreferences preferences) =>
-    BoardBackupFormat.encodeBytes(
-      BoardBackup(
-        displayPreferences: preferences,
-        board: BoardChoices.original,
-      ),
-    );
+final _original = ReadyMadeBoards.originalLibrary();
 
-void main() {
-  late FakeDisplayPreferencesStore store;
-  late DisplayPreferencesController preferences;
-  late FakeBackupFiles files;
-  late BoardBackupController backup;
-  late int notifications;
+FakeMediaStore _fullMedia() => FakeMediaStore([
+  (MediaKind.photo, samplePhotoBytes),
+  (MediaKind.recording, sampleRecordingBytes),
+]);
 
-  Future<void> start(DisplayPreferences? saved) async {
-    store = FakeDisplayPreferencesStore(saved);
-    preferences = DisplayPreferencesController(store: store);
-    await preferences.load();
-    files = FakeBackupFiles();
-    backup = BoardBackupController(
-      files: files,
-      preferences: preferences,
-      choices: BoardChoicesController(),
-      now: () => DateTime(2026, 11, 3, 9),
-    );
-    notifications = 0;
+Uint8List _backupOf(
+  Preferences preferences, [
+  BoardLibrary? library,
+  Map<MediaRef, Uint8List>? media,
+]) => BackupFormat.encode(
+  Backup(
+    preferences: preferences,
+    library: library ?? _original,
+    media: media ?? const {},
+  ),
+);
+
+Uint8List _json(Map<String, Object?> fields) =>
+    utf8.encode(jsonEncode({'format': 'carebridge.board-backup', ...fields}));
+
+/// One device: what it has saved, and the app running on it.
+class _Device {
+  _Device({
+    Preferences? preferences,
+    BoardLibrary? library,
+    FakeMediaStore? media,
+  }) : preferencesStore = FakePreferencesStore(preferences),
+       boardStore = FakeBoardLibraryStore(library),
+       media = media ?? FakeMediaStore();
+  final FakePreferencesStore preferencesStore;
+  final FakeBoardLibraryStore boardStore;
+  final FakeMediaStore media;
+  final files = FakeBackupFiles();
+  late final preferences = PreferencesController(store: preferencesStore);
+  late final library = BoardLibraryController(
+    store: boardStore,
+    now: () => DateTime(2026, 11, 3, 9),
+  );
+  late final backup = BoardBackupController(
+    files: files,
+    preferences: preferences,
+    library: library,
+    media: media,
+    now: () => DateTime(2026, 11, 3, 9),
+  );
+  int notifications = 0;
+
+  Future<_Device> start() async {
+    await Future.wait([preferences.load(), library.load()]);
     preferences.addListener(() => notifications++);
+    library.addListener(() => notifications++);
+    return this;
   }
 
-  /// Settings must be unchanged in memory, in storage, and to listeners.
-  void expectUnchanged(DisplayPreferences expected, {int saves = 0}) {
-    expect(preferences.preferences, expected);
-    expect(store.saved, expected);
-    expect(store.saveCount, saves);
-    expect(notifications, 0);
+  /// Chooses [bytes] as the file to import and confirms.
+  Future<void> import(Uint8List bytes) async {
+    files.fileToOpen = bytes;
+    await backup.applyImport((await backup.chooseImport())!);
+  }
+}
+
+void main() {
+  late _Device device;
+
+  /// Everything must be as it was: in memory, in storage, and to listeners.
+  void expectUnchanged(Preferences preferences, BoardLibrary library) {
+    expect(device.preferences.preferences, preferences);
+    expect(device.library.library, library);
+    expect(device.preferencesStore.saveCount, 0);
+    expect(device.boardStore.saveCount, 0);
+    expect(device.notifications, 0);
   }
 
   group('export', () {
-    setUp(() => start(_on));
+    setUp(
+      () async => device = await _Device(
+        preferences: _changed,
+        library: fullLibrary(),
+        media: _fullMedia(),
+      ).start(),
+    );
 
-    test('saves the complete current settings without changing them', () async {
-      expect(await backup.export(), isTrue);
+    test('saves everything and changes nothing', () async {
+      expect(await device.backup.export(), isTrue);
 
-      expect(backup.outcome, BackupOutcome.exported);
-      expect(files.savedNames, ['carebridge-backup-2026-11-03.json']);
-      expect(
-        utf8.decode(files.savedFiles.single),
-        BoardBackupFormat.encode(
-          BoardBackup(displayPreferences: _on, board: BoardChoices.original),
-        ),
-      );
-      expectUnchanged(_on);
+      expect(device.backup.outcome, BackupOutcome.exported);
+      expect(device.backup.leftOut, 0);
+      expect(device.files.savedNames, ['carebridge-backup-2026-11-03.zip']);
+      final saved = BackupFormat.decode(device.files.savedFiles.single);
+      expect(saved.preferences, _changed);
+      expect(saved.library, fullLibrary());
+      expect(saved.media, {
+        samplePhoto: samplePhotoBytes,
+        sampleRecording: sampleRecordingBytes,
+      });
+      expectUnchanged(_changed, fullLibrary());
     });
 
     test('exporting twice produces identical files', () async {
-      await backup.export();
-      await backup.export();
-      expect(files.savedFiles[0], files.savedFiles[1]);
+      await device.backup.export();
+      await device.backup.export();
+      expect(device.files.savedFiles[0], device.files.savedFiles[1]);
+    });
+
+    test('a photograph or recording lost from the device is left out and '
+        'counted, and everything else is still saved', () async {
+      device.media.files.remove(samplePhoto);
+      await device.backup.export();
+
+      expect(device.backup.outcome, BackupOutcome.exported);
+      expect(device.backup.leftOut, 1);
+      final saved = BackupFormat.decode(device.files.savedFiles.single);
+      final swim = saved.library!.active.byId('custom-1')!;
+      expect(swim.picture, const NoPicture());
+      expect(swim.media, [sampleRecording]);
+      expect(saved.media.keys, [sampleRecording]);
+      expectUnchanged(_changed, fullLibrary());
+    });
+
+    test('a file too large to write is reported', () async {
+      final huge = Uint8List(BackupFormat.maxBytes);
+      final photo = MediaRef.of(MediaKind.photo, huge);
+      device = await _Device(
+        library: libraryOf([
+          englishChoice('huge', picture: PhotoPicture(photo)),
+        ]),
+        media: FakeMediaStore([(MediaKind.photo, huge)]),
+      ).start();
+      await device.backup.export();
+      expect(device.backup.outcome, BackupOutcome.exportTooLarge);
+      expect(device.files.saveCount, 0);
     });
 
     test('cancelling saves nothing and says so', () async {
-      files.saveAccepted = false;
-      await backup.export();
-      expect(backup.outcome, BackupOutcome.exportCancelled);
-      expect(files.savedFiles, isEmpty);
-      expectUnchanged(_on);
+      device.files.saveAccepted = false;
+      await device.backup.export();
+      expect(device.backup.outcome, BackupOutcome.exportCancelled);
+      expect(device.files.savedFiles, isEmpty);
+      expectUnchanged(_changed, fullLibrary());
     });
 
     test('an unavailable destination or write failure is reported', () async {
-      files.saveError = const FileSystemException('Read-only file system');
-      await backup.export();
-      expect(backup.outcome, BackupOutcome.exportFailed);
-      expect(backup.isBusy, isFalse);
-      expectUnchanged(_on);
+      device.files.saveError = const FileSystemException('Read-only');
+      await device.backup.export();
+      expect(device.backup.outcome, BackupOutcome.exportFailed);
+      expect(device.backup.isBusy, isFalse);
+      expectUnchanged(_changed, fullLibrary());
     });
 
     test('a repeated request while saving is ignored', () async {
-      files.pendingSave = Completer<void>();
-      final first = backup.export();
-      expect(backup.isBusy, isTrue);
-      expect(await backup.export(), isFalse);
-      expect(await backup.chooseImport(), isNull);
-      files.pendingSave!.complete();
+      device.files.pendingSave = Completer<void>();
+      final first = device.backup.export();
+      expect(device.backup.isBusy, isTrue);
+      expect(await device.backup.export(), isFalse);
+      expect(await device.backup.chooseImport(), isNull);
+      device.files.pendingSave!.complete();
       expect(await first, isTrue);
-      expect(files.saveCount, 1);
-      expect(files.openCount, 0);
+      expect(device.files.saveCount, 1);
+      expect(device.files.openCount, 0);
+    });
+
+    test('nothing is exported while the saved boards are still being '
+        'read', () async {
+      device = _Device(library: fullLibrary());
+      device.boardStore.pendingLoad = Completer();
+      final starting = device.start();
+      expect(await device.backup.export(), isFalse);
+      expect(device.files.saveCount, 0);
+      device.boardStore.pendingLoad!.complete();
+      await starting;
+      device.media.files.addAll(_fullMedia().files);
+      expect(await device.backup.export(), isTrue);
     });
   });
 
   group('import', () {
-    setUp(() => start(_off));
+    setUp(() async => device = await _Device(preferences: _onlyWords).start());
 
-    test('a valid backup is offered, then applied and saved once '
-        'confirmed', () async {
-      files.fileToOpen = _backupBytes(_on);
-      final chosen = await backup.chooseImport();
-
-      expect(
-        chosen,
-        BoardBackup(displayPreferences: _on, board: BoardChoices.original),
+    test('a valid backup is offered, then replaces settings, boards, '
+        'photographs, and recordings together once confirmed', () async {
+      device.files.fileToOpen = _backupOf(
+        _changed,
+        fullLibrary(),
+        _fullMedia().files,
       );
+      final chosen = await device.backup.chooseImport();
       // Nothing changes until the caregiver confirms.
-      expect(backup.isBusy, isTrue);
-      expectUnchanged(_off);
+      expect(device.backup.isBusy, isTrue);
+      expect(device.media.files, isEmpty);
+      expectUnchanged(_onlyWords, _original);
 
-      await backup.applyImport(chosen!);
-      expect(backup.outcome, BackupOutcome.imported);
-      expect(backup.isBusy, isFalse);
-      expect(preferences.preferences, _on);
-      expect(store.saved, _on);
-      expect(notifications, 1);
+      await device.backup.applyImport(chosen!);
+      expect(device.backup.outcome, BackupOutcome.imported);
+      expect(device.backup.isBusy, isFalse);
+      expect(device.preferences.preferences, _changed);
+      expect(device.preferencesStore.saved, _changed);
+      expect(device.library.library, fullLibrary());
+      expect(device.boardStore.saved, fullLibrary());
+      expect(device.media.files, _fullMedia().files);
+    });
+
+    test('the boards it replaces are kept as an earlier version and can be '
+        'brought back', () async {
+      final before = libraryOf([englishChoice('home')]);
+      device = await _Device(library: before).start();
+      await device.import(_backupOf(_changed));
+
+      final kept = device.boardStore.kept.single;
+      expect(kept.reason, VersionReason.import);
+      expect(kept.library, before);
+      expect((await device.library.undo()).isSaved, isTrue);
+      expect(device.boardStore.saved, before);
     });
 
     test('declining the confirmation changes nothing', () async {
-      files.fileToOpen = _backupBytes(_on);
-      await backup.chooseImport();
-      backup.declineImport();
-      expect(backup.outcome, BackupOutcome.importCancelled);
-      expect(backup.isBusy, isFalse);
-      expectUnchanged(_off);
+      device.files.fileToOpen = _backupOf(_changed, fullLibrary(), {
+        ..._fullMedia().files,
+      });
+      await device.backup.chooseImport();
+      device.backup.declineImport();
+      expect(device.backup.outcome, BackupOutcome.importCancelled);
+      expect(device.backup.isBusy, isFalse);
+      expect(device.media.files, isEmpty);
+      expectUnchanged(_onlyWords, _original);
     });
 
     test('cancelling the file picker changes nothing', () async {
-      expect(await backup.chooseImport(), isNull);
-      expect(backup.outcome, BackupOutcome.importCancelled);
-      expectUnchanged(_off);
+      expect(await device.backup.chooseImport(), isNull);
+      expect(device.backup.outcome, BackupOutcome.importCancelled);
+      expectUnchanged(_onlyWords, _original);
     });
 
     test('a file that cannot be read changes nothing', () async {
-      files.openError = const FileSystemException('Permission denied');
-      expect(await backup.chooseImport(), isNull);
-      expect(backup.outcome, BackupOutcome.importUnreadable);
-      expectUnchanged(_off);
+      device.files.openError = const FileSystemException('Permission denied');
+      expect(await device.backup.chooseImport(), isNull);
+      expect(device.backup.outcome, BackupOutcome.importUnreadable);
+      expectUnchanged(_onlyWords, _original);
     });
 
-    final rejected = <String, (List<int>, BoardBackupProblem)>{
-      'malformed JSON': (
-        utf8.encode('{"format":'),
-        BoardBackupProblem.notBackup,
-      ),
+    final whole = _backupOf(_changed, fullLibrary(), _fullMedia().files);
+    final rejected = <String, (Uint8List, BackupProblem)>{
+      'malformed JSON': (utf8.encode('{"format":'), BackupProblem.notBackup),
       'a future version': (
-        utf8.encode(
-          '{"format": "carebridge.board-backup", "schemaVersion": 3, '
-          '"settings": {"highContrast": true}}',
-        ),
-        BoardBackupProblem.newerVersion,
+        _json({
+          'schemaVersion': 4,
+          'settings': {'highContrast': true},
+        }),
+        BackupProblem.newerVersion,
       ),
       'an invalid value': (
-        utf8.encode(
-          '{"format": "carebridge.board-backup", "schemaVersion": 1, '
-          '"settings": {"highContrast": "yes"}}',
-        ),
-        BoardBackupProblem.invalidContent,
+        _json({
+          'schemaVersion': 1,
+          'settings': {'highContrast': 'yes'},
+        }),
+        BackupProblem.invalidContent,
+      ),
+      'a file cut off partway': (
+        Uint8List.sublistView(whole, 0, whole.length ~/ 2),
+        BackupProblem.invalidContent,
       ),
       'an oversized file': (
-        Uint8List(BoardBackupFormat.maxBytes * 4),
-        BoardBackupProblem.tooLarge,
+        Uint8List(BackupFormat.maxBytes + 1),
+        BackupProblem.tooLarge,
       ),
     };
     rejected.forEach((name, testCase) {
       final (bytes, problem) = testCase;
-      test('$name is rejected and the previous settings survive', () async {
-        files.fileToOpen = Uint8List.fromList(bytes);
-        expect(await backup.chooseImport(), isNull);
-        expect(backup.outcome, BackupOutcome.importRejected);
-        expect(backup.problem, problem);
-        expect(backup.isBusy, isFalse);
-        expectUnchanged(_off);
+      test('$name is rejected and everything survives', () async {
+        device.files.fileToOpen = bytes;
+        expect(await device.backup.chooseImport(), isNull);
+        expect(device.backup.outcome, BackupOutcome.importRejected);
+        expect(device.backup.problem, problem);
+        expect(device.backup.isBusy, isFalse);
+        expect(device.media.files, isEmpty);
+        expectUnchanged(_onlyWords, _original);
       });
     });
 
-    test('a persistence failure keeps the previous settings in memory and '
-        'in storage', () async {
-      files.fileToOpen = _backupBytes(_on);
-      final chosen = await backup.chooseImport();
-      store.saveError = StateError('disk full');
+    test('a backup with duplicate choice ids is rejected', () async {
+      final duplicated = [
+        for (final id in ['food', 'food'])
+          {
+            'id': id,
+            'label': 'Food',
+            'phrase': 'Food, please.',
+            'icon': 'food',
+            'color': 'orange',
+            'visible': true,
+          },
+      ];
+      device.files.fileToOpen = _json({
+        'schemaVersion': 2,
+        'settings': {'highContrast': true},
+        'board': {'choices': duplicated},
+      });
+      expect(await device.backup.chooseImport(), isNull);
+      expect(device.backup.problem, BackupProblem.invalidContent);
+      expectUnchanged(_onlyWords, _original);
+    });
 
-      await backup.applyImport(chosen!);
+    test('if a photograph cannot be saved, nothing else is', () async {
+      device.media.addError = const FileSystemException('disk full');
+      await device.import(whole);
+      expect(device.backup.outcome, BackupOutcome.importFailed);
+      expectUnchanged(_onlyWords, _original);
+    });
 
-      expect(backup.outcome, BackupOutcome.importFailed);
-      expect(backup.isBusy, isFalse);
-      expect(preferences.preferences, _off);
-      expect(store.saved, _off);
-      expect(notifications, 0);
+    test('if the boards cannot be saved, nothing changes', () async {
+      device.boardStore.saveError = StateError('disk full');
+      await device.import(whole);
+      expect(device.backup.outcome, BackupOutcome.importFailed);
+      expectUnchanged(_onlyWords, _original);
+    });
+
+    test('if what is replaced cannot be kept first, nothing is '
+        'replaced', () async {
+      device.boardStore.keepError = StateError('disk full');
+      await device.import(whole);
+      expect(device.backup.outcome, BackupOutcome.importFailed);
+      expectUnchanged(_onlyWords, _original);
+    });
+
+    test('if the settings cannot be saved after the boards, the previous '
+        'boards are saved back and nothing on screen changes', () async {
+      final before = libraryOf([englishChoice('home')]);
+      device = await _Device(preferences: _onlyWords, library: before).start();
+      device.preferencesStore.saveError = StateError('disk full');
+      await device.import(whole);
+
+      expect(device.backup.outcome, BackupOutcome.importFailed);
+      expect(device.library.library, before);
+      expect(device.boardStore.saved, before);
+      expect(device.preferences.preferences, _onlyWords);
+      expect(device.preferencesStore.saved, _onlyWords);
+      expect(device.notifications, 0);
+    });
+
+    test('an import is not applied while saved boards are still being '
+        'read', () async {
+      device = _Device(library: libraryOf([englishChoice('home')]));
+      device.boardStore.pendingLoad = Completer();
+      final starting = device.start();
+      await device.import(whole);
+      expect(device.backup.outcome, BackupOutcome.importFailed);
+
+      device.boardStore.pendingLoad!.complete();
+      await starting;
+      expect(device.library.active.byId('home'), isNotNull);
+      expect(device.boardStore.saveCount, 0);
     });
 
     test('a later valid import still works after a rejected one', () async {
-      files.fileToOpen = Uint8List.fromList(utf8.encode('not json'));
-      await backup.chooseImport();
-      files.fileToOpen = _backupBytes(_on);
-      await backup.applyImport((await backup.chooseImport())!);
-      expect(preferences.preferences, _on);
+      device.files.fileToOpen = utf8.encode('not json');
+      await device.backup.chooseImport();
+      await device.import(whole);
+      expect(device.preferences.preferences, _changed);
     });
 
-    test('importing the default configuration restores the defaults', () async {
-      await preferences.setHighContrast(true);
-      notifications = 0;
-      files.fileToOpen = Uint8List.fromList(
-        utf8.encode(
-          '{"format": "carebridge.board-backup", "schemaVersion": 1, '
-          '"settings": {}}',
-        ),
-      );
-      await backup.applyImport((await backup.chooseImport())!);
-      expect(preferences.preferences, DisplayPreferences.standard);
-      expect(store.saved, DisplayPreferences.standard);
-    });
-
-    test('an imported setting is kept when saved preferences finish loading '
+    test('imported settings are kept when saved ones finish loading '
         'later', () async {
-      store = FakeDisplayPreferencesStore(_off)..pendingLoad = Completer();
-      preferences = DisplayPreferencesController(store: store);
-      final loading = preferences.load();
-      backup = BoardBackupController(
-        files: files,
-        preferences: preferences,
-        choices: BoardChoicesController(),
-      );
-      files.fileToOpen = _backupBytes(_on);
-      await backup.applyImport((await backup.chooseImport())!);
-      store.pendingLoad!.complete();
-      await loading;
-      expect(preferences.preferences, _on);
+      device = _Device(preferences: _onlyWords);
+      device.preferencesStore.pendingLoad = Completer();
+      final starting = device.start();
+      await Future<void>.delayed(Duration.zero);
+      await device.import(whole);
+      device.preferencesStore.pendingLoad!.complete();
+      await starting;
+      expect(device.preferences.preferences, _changed);
+    });
+
+    group('of an older backup', () {
+      final version1 = _json({
+        'schemaVersion': 1,
+        'settings': {'highContrast': true},
+      });
+
+      test('without choices changes high contrast and leaves the boards and '
+          'every newer setting alone', () async {
+        final boards = fullLibrary();
+        device = await _Device(
+          preferences: _onlyWords,
+          library: boards,
+        ).start();
+        await device.import(version1);
+        expect(device.backup.outcome, BackupOutcome.imported);
+        expect(
+          device.preferences.preferences,
+          _onlyWords.copyWith(
+            display: _onlyWords.display.copyWith(highContrast: true),
+          ),
+        );
+        expect(device.library.library, boards);
+        expect(device.boardStore.saveCount, 0);
+      });
+
+      test('with nothing set goes back to the default contrast', () async {
+        device = await _Device(preferences: _changed).start();
+        await device.import(_json({'schemaVersion': 1, 'settings': {}}));
+        expect(device.preferences.preferences.display.highContrast, isFalse);
+      });
+
+      test('with choices replaces the boards by its one board', () async {
+        device = await _Device(library: fullLibrary()).start();
+        await device.import(
+          File('test/fixtures/backups/version-2.json').readAsBytesSync(),
+        );
+        expect(device.backup.outcome, BackupOutcome.imported);
+        expect(device.library.library.boards, hasLength(1));
+        expect(device.boardStore.saved, device.library.library);
+      });
     });
   });
 
@@ -257,215 +460,75 @@ void main() {
     });
     tearDown(() => directory.delete(recursive: true));
 
+    BoardBackupController backupOn(_Device device) => BoardBackupController(
+      files: diskFiles,
+      preferences: device.preferences,
+      library: device.library,
+      media: device.media,
+      now: () => DateTime(2026, 1, 2),
+    );
+
     test('a backup exported on one device restores identically on '
         'another', () async {
-      final sourceStore = FakeDisplayPreferencesStore(_on);
-      final source = DisplayPreferencesController(store: sourceStore);
-      await source.load();
-      await BoardBackupController(
-        files: diskFiles,
-        preferences: source,
-        choices: BoardChoicesController(),
-        now: () => DateTime(2026, 1, 2),
-      ).export();
-
+      final source = await _Device(
+        preferences: _changed,
+        library: fullLibrary(),
+        media: _fullMedia(),
+      ).start();
+      await backupOn(source).export();
       final exported = File(
-        '${directory.path}/carebridge-backup-2026-01-02.json',
+        '${directory.path}/carebridge-backup-2026-01-02.zip',
       );
       expect(directory.listSync(), [isA<File>()]);
 
-      final targetStore = FakeDisplayPreferencesStore();
-      final target = DisplayPreferencesController(store: targetStore);
-      final restore = BoardBackupController(
-        files: diskFiles..chosen = exported,
-        preferences: target,
-        choices: BoardChoicesController(),
-      );
+      final target = await _Device().start();
+      diskFiles.chosen = exported;
+      final restore = backupOn(target);
       await restore.applyImport((await restore.chooseImport())!);
 
       expect(restore.outcome, BackupOutcome.imported);
-      expect(target.preferences, source.preferences);
-      expect(targetStore.saved, sourceStore.saved);
-      expect(
-        BoardBackupFormat.encode(restore.current),
-        await exported.readAsString(),
-      );
+      expect(target.preferencesStore.saved, _changed);
+      expect(target.boardStore.saved, fullLibrary());
+      expect(target.media.files, source.media.files);
+
+      // Exported again there, it is the same file, byte for byte.
+      final first = await exported.readAsBytes();
+      await restore.export();
+      expect(await exported.readAsBytes(), first);
     });
 
     test('a failed write leaves no backup file behind', () async {
-      final controller = BoardBackupController(
-        files: diskFiles..failWrite = true,
-        preferences: DisplayPreferencesController(),
-        choices: BoardChoicesController(),
-      );
-      await controller.export();
-      expect(controller.outcome, BackupOutcome.exportFailed);
+      final device = await _Device().start();
+      diskFiles.failWrite = true;
+      final backup = backupOn(device);
+      await backup.export();
+      expect(backup.outcome, BackupOutcome.exportFailed);
       expect(directory.listSync(), isEmpty);
     });
 
-    test('an oversized file is rejected without reading all of it', () async {
-      final huge = File('${directory.path}/huge.json');
-      await huge.writeAsBytes(Uint8List(5 * 1024 * 1024));
-      final controller = BoardBackupController(
-        files: diskFiles..chosen = huge,
-        preferences: DisplayPreferencesController(),
-        choices: BoardChoicesController(),
+    test('a large backup, read and written beside the app, arrives '
+        'whole', () async {
+      final large = Uint8List.fromList(
+        List.generate(1024 * 1024, (i) => (i * 31) % 256),
       );
-      expect(await controller.chooseImport(), isNull);
-      expect(controller.problem, BoardBackupProblem.tooLarge);
-    });
-  });
-
-  group('choices', () {
-    const snack = ChoiceDraft(
-      label: 'Snack',
-      spokenPhrase: 'Snack, please.',
-      iconId: 'cookie',
-      colorId: 'yellow',
-    );
-    late FakeBoardChoicesStore boardStore;
-    late BoardChoicesController choices;
-    late BoardChoices customBoard;
-
-    setUp(() async {
-      store = FakeDisplayPreferencesStore(_off);
-      preferences = DisplayPreferencesController(store: store);
-      await preferences.load();
-      boardStore = FakeBoardChoicesStore();
-      choices = BoardChoicesController(store: boardStore);
-      await choices.load();
-      files = FakeBackupFiles();
-      backup = BoardBackupController(
-        files: files,
-        preferences: preferences,
-        choices: choices,
-      );
-      customBoard = BoardChoices.original
-          .withAdded(snack)
-          .withMoved('custom-1', -6)
-          .withVisibility('drive', visible: false);
-    });
-
-    Uint8List backupWith(BoardChoices board, DisplayPreferences settings) =>
-        BoardBackupFormat.encodeBytes(
-          BoardBackup(displayPreferences: settings, board: board),
-        );
-
-    test('export includes the customized board exactly', () async {
-      await choices.add(snack);
-      await choices.setVisible('help', visible: false);
-      await backup.export();
-      expect(
-        BoardBackupFormat.decode(files.savedFiles.single).board,
-        choices.board,
-      );
-      await backup.export();
-      expect(files.savedFiles[0], files.savedFiles[1]);
-    });
-
-    test('import replaces settings and choices together, with ids and order '
-        'intact', () async {
-      files.fileToOpen = backupWith(customBoard, _on);
-      await backup.applyImport((await backup.chooseImport())!);
-
-      expect(backup.outcome, BackupOutcome.imported);
-      expect(choices.board, customBoard);
-      expect(boardStore.saved, customBoard);
-      expect(preferences.preferences, _on);
-      expect(choices.profile.enabledChoices.map((c) => c.id).toList(), [
-        'custom-1',
-        'food',
-        'drink',
-        'help',
-        'rest',
-        'finished',
+      final photo = MediaRef.of(MediaKind.photo, large);
+      final library = libraryOf([
+        englishChoice('beach', picture: PhotoPicture(photo)),
       ]);
-    });
-
-    test('a version 1 backup replaces settings and leaves custom choices '
-        'alone', () async {
-      await choices.add(snack);
-      final before = choices.board;
-      files.fileToOpen = Uint8List.fromList(
-        utf8.encode(
-          '{"format": "carebridge.board-backup", "schemaVersion": 1, '
-          '"settings": {"highContrast": true}}',
-        ),
+      final source = await _Device(
+        library: library,
+        media: FakeMediaStore([(MediaKind.photo, large)]),
+      ).start();
+      await backupOn(source).export();
+      final target = await _Device().start();
+      diskFiles.chosen = File(
+        '${directory.path}/carebridge-backup-2026-01-02.zip',
       );
-      await backup.applyImport((await backup.chooseImport())!);
-      expect(backup.outcome, BackupOutcome.imported);
-      expect(preferences.preferences, _on);
-      expect(choices.board, before);
-      expect(boardStore.saved, before);
-    });
-
-    test('a backup with duplicate choice ids is rejected and nothing '
-        'changes', () async {
-      final duplicated = jsonDecode(
-        utf8.decode(backupWith(BoardChoices.original, _on)),
-      ) as Map<String, dynamic>;
-      final list = duplicated['board']['choices'] as List<dynamic>;
-      list.add(Map<String, dynamic>.of(list.first as Map<String, dynamic>));
-      files.fileToOpen = Uint8List.fromList(
-        utf8.encode(jsonEncode(duplicated)),
-      );
-
-      expect(await backup.chooseImport(), isNull);
-      expect(backup.problem, BoardBackupProblem.invalidContent);
-      expect(choices.board, BoardChoices.original);
-      expect(boardStore.saveCount, 0);
-      expect(store.saveCount, 0);
-    });
-
-    test('if the board cannot be saved, nothing changes', () async {
-      files.fileToOpen = backupWith(customBoard, _on);
-      final chosen = await backup.chooseImport();
-      boardStore.saveError = StateError('disk full');
-      await backup.applyImport(chosen!);
-
-      expect(backup.outcome, BackupOutcome.importFailed);
-      expect(choices.board, BoardChoices.original);
-      expect(boardStore.savedText, isNull);
-      expect(preferences.preferences, _off);
-      expect(store.saveCount, 0);
-    });
-
-    test('if the settings cannot be saved after the board, the previous '
-        'board is saved back and nothing on screen changes', () async {
-      await choices.add(snack);
-      final before = choices.board;
-      files.fileToOpen = backupWith(customBoard.withMoved('food', 3), _on);
-      final chosen = await backup.chooseImport();
-      store.saveError = StateError('disk full');
-      await backup.applyImport(chosen!);
-
-      expect(backup.outcome, BackupOutcome.importFailed);
-      expect(choices.board, before);
-      expect(boardStore.saved, before);
-      expect(preferences.preferences, _off);
-      expect(store.saved, _off);
-    });
-
-    test('an import is not applied while saved choices are still '
-        'loading', () async {
-      boardStore = FakeBoardChoicesStore(BoardChoices.original.withAdded(snack))
-        ..pendingLoad = Completer();
-      choices = BoardChoicesController(store: boardStore);
-      final loading = choices.load();
-      backup = BoardBackupController(
-        files: files,
-        preferences: preferences,
-        choices: choices,
-      );
-      files.fileToOpen = backupWith(customBoard, _on);
-      await backup.applyImport((await backup.chooseImport())!);
-      expect(backup.outcome, BackupOutcome.importFailed);
-      expect(preferences.preferences, _off);
-
-      boardStore.pendingLoad!.complete();
-      await loading;
-      expect(choices.board.choices, hasLength(7));
-      expect(boardStore.saveCount, 0);
+      final restore = backupOn(target);
+      await restore.applyImport((await restore.chooseImport())!);
+      expect(restore.outcome, BackupOutcome.imported);
+      expect(target.boardStore.saved, library);
+      expect(target.media.files[photo], large);
     });
   });
 }

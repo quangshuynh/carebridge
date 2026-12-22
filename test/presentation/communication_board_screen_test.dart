@@ -1,86 +1,63 @@
-import 'package:carebridge/app.dart';
-import 'package:carebridge/domain/communication_models.dart';
-import 'package:carebridge/domain/sample_board.dart';
+import 'package:carebridge/domain/board/board_choice.dart';
+import 'package:carebridge/domain/board/board_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/board_harness.dart';
+import '../support/fake_board_library_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/fake_tactile_feedback.dart';
+import '../support/sample_boards.dart';
 import '../support/sdk_fonts.dart';
 
 const _choiceIds = ['food', 'drink', 'drive', 'help', 'rest', 'finished'];
 
-/// Realistic longer content a caregiver might configure later.
-const _longContentProfile = CommunicatorProfile(
-  id: 'long',
-  displayName: 'Long content',
-  categories: [
-    CommunicationCategory(
-      id: 'everyday',
-      label: 'Everyday',
-      order: 0,
-      choices: [
-        CommunicationChoice(
-          id: 'television',
-          label: 'Watch television',
-          spokenPhrase: 'I would like to watch television now, please.',
-          visual: ChoiceVisual.icon(Icons.tv, backgroundColor: Colors.white),
-          order: 0,
-        ),
-        CommunicationChoice(
-          id: 'headphones',
-          label: 'Headphones',
-          spokenPhrase: 'Can you help me find my headphones, please?',
-          visual: ChoiceVisual.icon(
-            Icons.headphones,
-            backgroundColor: Colors.white,
-          ),
-          order: 1,
-        ),
-        CommunicationChoice(
-          id: 'bathroom',
-          label: 'Bathroom',
-          spokenPhrase: 'I need to use the bathroom.',
-          visual: ChoiceVisual.icon(Icons.wc, backgroundColor: Colors.white),
-          order: 2,
-        ),
-        CommunicationChoice(
-          id: 'outside',
-          label: 'Go outside',
-          spokenPhrase: 'I want to go outside for a walk.',
-          visual: ChoiceVisual.icon(Icons.park, backgroundColor: Colors.white),
-          order: 3,
-        ),
-      ],
-    ),
-  ],
-);
+/// Realistic longer content a caregiver might configure.
+final _longContent = libraryOf([
+  englishChoice(
+    'television',
+    label: 'Watch television',
+    phrase: 'I would like to watch television now, please.',
+    picture: const IconPicture('tv'),
+  ),
+  englishChoice(
+    'headphones',
+    label: 'Headphones',
+    phrase: 'Can you help me find my headphones, please?',
+    picture: const IconPicture('headphones'),
+  ),
+  englishChoice(
+    'bathroom',
+    label: 'Bathroom',
+    phrase: 'I need to use the bathroom.',
+    picture: const IconPicture('toilet'),
+  ),
+  englishChoice(
+    'outside',
+    label: 'Go outside',
+    phrase: 'I want to go outside for a walk.',
+    picture: const IconPicture('tree'),
+  ),
+]);
 
 Future<void> _pumpBoard(
   WidgetTester tester, {
   Size size = const Size(390, 844),
   double textScale = 1,
   FakeViewPadding padding = FakeViewPadding.zero,
-  CommunicatorProfile profile = sampleCommunicator,
+  BoardLibrary? library,
   FakeSpeechService? speech,
   FakeTactileFeedback? haptics,
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  tester.view.padding = padding;
-  tester.view.viewPadding = padding;
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  await tester.pumpWidget(
-    CareBridgeApp(
-      speechService: speech ?? FakeSpeechService(),
-      tactileFeedback: haptics,
-      profile: profile,
-    ),
-  );
-}
+}) => pumpCareBridge(
+  tester,
+  size: size,
+  textScale: textScale,
+  padding: padding,
+  boardStore: library == null ? null : FakeBoardLibraryStore(library),
+  speech: speech,
+  haptics: haptics,
+);
 
 Finder _choice(String id) => find.byKey(Key('choice-$id'));
 
@@ -296,7 +273,7 @@ void main() {
   });
 
   testWidgets('a long phrase does not move the choices', (tester) async {
-    await _pumpBoard(tester, profile: _longContentProfile, textScale: 1.5);
+    await _pumpBoard(tester, library: _longContent, textScale: 1.5);
     final before = tester.getRect(_choice('bathroom'));
     await tester.tap(_choice('headphones'));
     await tester.pumpAndSettle();
@@ -378,7 +355,7 @@ void main() {
       await _pumpBoard(
         tester,
         size: viewport,
-        profile: _longContentProfile,
+        library: _longContent,
         textScale: 2,
       );
       await tester.tap(_choice('television'));

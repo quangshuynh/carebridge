@@ -974,10 +974,22 @@ void main() {
         'media/${samplePhoto.digest}.m4a',
         'media/${samplePhoto.digest}.exe',
       ]) {
+        final bytes = zipWithPhoto(ZipEntry(other, photo.content));
         expect(
-          () =>
-              BackupFormat.decode(zipWithPhoto(ZipEntry(other, photo.content))),
-          throwsProblem(BackupProblem.invalidContent),
+          () => BackupFormat.decode(bytes),
+          throwsA(
+            isA<BackupException>()
+                .having(
+                  (error) => error.problem,
+                  'problem',
+                  BackupProblem.invalidContent,
+                )
+                .having(
+                  (error) => error.detail,
+                  'detail',
+                  '"${photo.name}" is not in its place',
+                ),
+          ),
           reason: other,
         );
       }

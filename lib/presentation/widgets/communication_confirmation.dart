@@ -2,24 +2,29 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../domain/communication_models.dart';
+import '../../application/board_controller.dart';
 import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import '../messages.dart';
-import 'fitted_text.dart';
+import 'choice_picture.dart';
+import 'choice_words.dart';
 
-/// Persistent answer to "what did I just communicate?": the selected
-/// choice's visual beside its configured phrase.
+/// Persistent answer to "what did I just communicate?": the chosen choice's
+/// picture beside its phrase, exactly as it was when it was chosen.
 ///
 /// It occupies a fixed area chosen by the board, never an overlay, so a new
 /// phrase cannot resize it and move the choices under a finger.
 class CommunicationConfirmation extends StatelessWidget {
   const CommunicationConfirmation({
-    required this.choice,
+    required this.message,
+    required this.language,
     required this.direction,
     super.key,
   });
-  final CommunicationChoice? choice;
+  final BoardMessage? message;
+
+  /// The board's first language, for what is shown before anything is chosen.
+  final BoardLanguage language;
 
   /// [Axis.horizontal] for a banner above the board, [Axis.vertical] for a
   /// panel beside it.
@@ -27,15 +32,25 @@ class CommunicationConfirmation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = choice;
-    final messages = boardMessages(BoardLanguage.english);
-    final phrase = selected?.spokenPhrase ?? messages.boardIdle;
+    final message = this.message;
+    final isIdle = message == null;
+    final phrases = isIdle
+        ? [(language, boardMessages(language).boardIdle)]
+        : wordsIn(message.choice, message.shownIn, phraseOf);
     final isHorizontal = direction == Axis.horizontal;
     final palette = CareBridgePalette.of(context);
     return Semantics(
       container: true,
-      liveRegion: selected != null,
-      label: selected == null ? phrase : messages.boardSelected(phrase),
+      liveRegion: !isIdle,
+      attributedLabel: isIdle
+          ? spokenText(phrases)
+          : spokenText([
+              (
+                phrases.first.$1,
+                boardMessages(phrases.first.$1).boardSelected(phrases.first.$2),
+              ),
+              ...phrases.skip(1),
+            ]),
       excludeSemantics: true,
       child: AnimatedContainer(
         key: const Key('confirmation-banner'),
@@ -44,7 +59,7 @@ class CommunicationConfirmation extends StatelessWidget {
             : const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected == null ? palette.surface : palette.selectedSurface,
+          color: isIdle ? palette.surface : palette.selectedSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: palette.confirmationBorder,
@@ -61,27 +76,20 @@ class CommunicationConfirmation extends StatelessWidget {
             final phraseSize = isHorizontal
                 ? (constraints.maxHeight * 0.4).clamp(22.0, 40.0)
                 : (constraints.maxWidth * 0.14).clamp(22.0, 34.0);
-            final text = FittedText(
-              phrase,
+            final text = BilingualText(
+              phrases,
               key: const Key('confirmation-phrase'),
               maxLines: isHorizontal ? 3 : 5,
               minFontSize: 16,
               textAlign: isHorizontal ? TextAlign.start : TextAlign.center,
               style: TextStyle(
-                color: selected == null
-                    ? palette.ink
-                    : palette.onSelectedSurface,
-                fontSize: selected == null ? phraseSize * 0.85 : phraseSize,
-                fontWeight: selected == null
-                    ? FontWeight.w600
-                    : FontWeight.w800,
+                color: isIdle ? palette.ink : palette.onSelectedSurface,
+                fontSize: isIdle ? phraseSize * 0.85 : phraseSize,
+                fontWeight: isIdle ? FontWeight.w600 : FontWeight.w800,
                 height: 1.15,
               ),
             );
-            final visual = _ConfirmationVisual(
-              choice: selected,
-              size: visualSize,
-            );
+            final visual = _MessagePicture(message: message, size: visualSize);
             return isHorizontal
                 ? Row(
                     children: [
@@ -111,35 +119,39 @@ class CommunicationConfirmation extends StatelessWidget {
   }
 }
 
-class _ConfirmationVisual extends StatelessWidget {
-  const _ConfirmationVisual({required this.choice, required this.size});
-  final CommunicationChoice? choice;
+class _MessagePicture extends StatelessWidget {
+  const _MessagePicture({required this.message, required this.size});
+  final BoardMessage? message;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final selected = choice;
     final palette = CareBridgePalette.of(context);
+    const key = Key('confirmation-visual');
+    // High contrast outlines the picture so it stands apart from both the
+    // white idle area and the black selected area.
+    Border border(Color color) => palette.isHighContrast
+        ? Border.all(color: color, width: 2)
+        : const Border();
+    if (message case final message?) {
+      return ChoiceSwatch(
+        key: key,
+        choice: message.choice,
+        size: size,
+        border: border(palette.onSelectedSurface),
+      );
+    }
     return Container(
-      key: const Key('confirmation-visual'),
+      key: key,
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: selected?.visual.backgroundColor ?? palette.idleVisual,
+        color: palette.idleVisual,
         borderRadius: BorderRadius.circular(size * 0.22),
-        // High contrast outlines the picture so it stands apart from both the
-        // white idle area and the black selected area.
-        border: palette.isHighContrast
-            ? Border.all(
-                color: selected == null
-                    ? palette.outline
-                    : palette.onSelectedSurface,
-                width: 2,
-              )
-            : null,
+        border: border(palette.outline),
       ),
       child: Icon(
-        selected?.visual.icon ?? Icons.touch_app_rounded,
+        Icons.touch_app_rounded,
         color: palette.outline,
         size: size * 0.66,
       ),

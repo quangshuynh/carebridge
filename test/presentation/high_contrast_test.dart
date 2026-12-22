@@ -1,8 +1,9 @@
 // High contrast (issue #4): the setting, its persistence, readability, and
 // semantics, plus the settings entry point on the board.
-import 'package:carebridge/domain/display_preferences.dart';
-import 'package:carebridge/domain/sample_board.dart';
-import 'package:carebridge/infrastructure/shared_preferences_display_preferences_store.dart';
+import 'package:carebridge/domain/board/board_language.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
+import 'package:carebridge/infrastructure/shared_preferences_preferences_store.dart';
 import 'package:carebridge/presentation/care_bridge_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -11,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/board_harness.dart';
-import '../support/fake_display_preferences_store.dart';
+import '../support/fake_preferences_store.dart';
 import '../support/fake_speech_service.dart';
 import '../support/sdk_fonts.dart';
 
@@ -66,8 +67,8 @@ void main() {
   setUpAll(loadSdkFonts);
 
   group('contrast ratios', () {
-    final choiceColors = sampleCommunicator.enabledChoices.map(
-      (choice) => choice.visual.backgroundColor,
+    final choiceColors = ReadyMadeBoards.originalChoices().map(
+      (choice) => choice.colorOption.color,
     );
 
     test('high contrast text and icons meet WCAG AAA (7:1) on every choice '
@@ -115,7 +116,7 @@ void main() {
   testWidgets('high contrast is off by default and nothing is saved', (
     tester,
   ) async {
-    final store = FakeDisplayPreferencesStore();
+    final store = FakePreferencesStore();
     await pumpCareBridge(tester, store: store);
 
     expect(paletteOnBoard(tester).isHighContrast, isFalse);
@@ -130,7 +131,7 @@ void main() {
 
   testWidgets('enabling high contrast darkens text, icons, and borders on the '
       'board at once', (tester) async {
-    await pumpCareBridge(tester, store: FakeDisplayPreferencesStore());
+    await pumpCareBridge(tester, store: FakePreferencesStore());
     await _setHighContrastInSettings(tester);
 
     expect(paletteOnBoard(tester).isHighContrast, isTrue);
@@ -164,8 +165,8 @@ void main() {
   testWidgets('disabling high contrast restores the standard display', (
     tester,
   ) async {
-    final store = FakeDisplayPreferencesStore(
-      const DisplayPreferences(highContrast: true),
+    final store = FakePreferencesStore(
+      const Preferences(display: DisplayPreferences(highContrast: true)),
     );
     await pumpCareBridge(tester, store: store);
     expect(paletteOnBoard(tester).isHighContrast, isTrue);
@@ -177,11 +178,14 @@ void main() {
       _cardShape(tester, 'food').side.color,
       CareBridgePalette.standard.idleBorder,
     );
-    expect(store.saved, const DisplayPreferences(highContrast: false));
+    expect(
+      store.saved,
+      const Preferences(display: DisplayPreferences(highContrast: false)),
+    );
   });
 
   testWidgets('the preference survives a restart', (tester) async {
-    final store = FakeDisplayPreferencesStore();
+    final store = FakePreferencesStore();
     await pumpCareBridge(tester, store: store);
     await _setHighContrastInSettings(tester);
 
@@ -198,17 +202,11 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await pumpCareBridge(
-      tester,
-      store: SharedPreferencesDisplayPreferencesStore(),
-    );
+    await pumpCareBridge(tester, store: SharedPreferencesPreferencesStore());
     await _setHighContrastInSettings(tester);
 
     await tester.pumpWidget(const SizedBox());
-    await pumpCareBridge(
-      tester,
-      store: SharedPreferencesDisplayPreferencesStore(),
-    );
+    await pumpCareBridge(tester, store: SharedPreferencesPreferencesStore());
     await tester.pump();
 
     expect(paletteOnBoard(tester).isHighContrast, isTrue);
@@ -218,7 +216,7 @@ void main() {
     tester,
   ) async {
     final speech = FakeSpeechService();
-    final store = FakeDisplayPreferencesStore()
+    final store = FakePreferencesStore()
       ..loadError = StateError('corrupt')
       ..saveError = StateError('disk full');
     await pumpCareBridge(tester, store: store, speech: speech);
@@ -239,7 +237,7 @@ void main() {
   ) async {
     await pumpCareBridge(
       tester,
-      store: FakeDisplayPreferencesStore(),
+      store: FakePreferencesStore(),
       systemHighContrast: true,
     );
     expect(paletteOnBoard(tester).isHighContrast, isTrue);
@@ -255,12 +253,15 @@ void main() {
     await pumpCareBridge(
       tester,
       speech: speech,
-      store: FakeDisplayPreferencesStore(
-        const DisplayPreferences(highContrast: true),
+      store: FakePreferencesStore(
+        const Preferences(display: DisplayPreferences(highContrast: true)),
       ),
     );
-    for (final choice in sampleCommunicator.enabledChoices) {
-      expect(find.text(choice.label), findsOneWidget);
+    for (final choice in ReadyMadeBoards.originalChoices()) {
+      expect(
+        find.text(choice.labelIn([BoardLanguage.english])),
+        findsOneWidget,
+      );
     }
     await tester.tap(choiceFinder('drive'));
     await tester.pump();
@@ -271,13 +272,13 @@ void main() {
   testWidgets('changing contrast keeps the selection and session events', (
     tester,
   ) async {
-    await pumpCareBridge(tester, store: FakeDisplayPreferencesStore());
+    await pumpCareBridge(tester, store: FakePreferencesStore());
     await tester.tap(choiceFinder('rest'));
     await tester.pump();
 
     await _setHighContrastInSettings(tester);
 
-    expect(boardController(tester).selectedChoice?.id, 'rest');
+    expect(boardController(tester).message?.choice.id, 'rest');
     expect(boardController(tester).sessionEvents, hasLength(1));
     expect(find.text('I need to rest.'), findsOneWidget);
     expect(find.byKey(const Key('selected-check')), findsOneWidget);
@@ -289,8 +290,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpCareBridge(
         tester,
-        store: FakeDisplayPreferencesStore(
-          const DisplayPreferences(highContrast: true),
+        store: FakePreferencesStore(
+          const Preferences(display: DisplayPreferences(highContrast: true)),
         ),
       );
       await tester.tap(choiceFinder('food'));
@@ -346,7 +347,7 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      await pumpCareBridge(tester, store: FakeDisplayPreferencesStore());
+      await pumpCareBridge(tester, store: FakePreferencesStore());
       await holdSettingsButton(tester);
 
       expect(
@@ -431,8 +432,10 @@ void main() {
           await pumpCareBridge(
             tester,
             disableAnimations: disableAnimations,
-            store: FakeDisplayPreferencesStore(
-              DisplayPreferences(highContrast: highContrast),
+            store: FakePreferencesStore(
+              Preferences(
+                display: DisplayPreferences(highContrast: highContrast),
+              ),
             ),
           );
           expect(
@@ -450,7 +453,7 @@ void main() {
     }
 
     testWidgets('switching contrast applies in a single frame', (tester) async {
-      await pumpCareBridge(tester, store: FakeDisplayPreferencesStore());
+      await pumpCareBridge(tester, store: FakePreferencesStore());
       await holdSettingsButton(tester);
       await tester.tap(find.byKey(const Key('high-contrast-switch')));
       await tester.pump();
@@ -481,8 +484,10 @@ void main() {
             tester,
             size: viewport,
             textScale: 3,
-            store: FakeDisplayPreferencesStore(
-              DisplayPreferences(highContrast: highContrast),
+            store: FakePreferencesStore(
+              Preferences(
+                display: DisplayPreferences(highContrast: highContrast),
+              ),
             ),
           );
           await tester.tap(choiceFinder('finished'));
@@ -532,7 +537,7 @@ void main() {
         tester,
         size: const Size(320, 568),
         textScale: 3,
-        store: FakeDisplayPreferencesStore(),
+        store: FakePreferencesStore(),
       );
       await holdSettingsButton(tester);
       expect(tester.takeException(), isNull);

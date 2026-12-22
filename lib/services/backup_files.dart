@@ -7,9 +7,13 @@ abstract interface class BackupFiles {
   /// caregiver cancels; throws when the file cannot be written.
   Future<bool> save({required String fileName, required Uint8List bytes});
 
-  /// Asks for a file to read. Returns null when the caregiver cancels and
-  /// never returns more than [maxBytes] + 1 bytes, so a larger file is still
-  /// recognized as too large without being read in full. Throws when the
-  /// chosen file cannot be read.
+  /// Asks for a file to read. Returns null when the caregiver cancels.
+  /// Throws a [FileTooLargeException] for a file of more than [maxBytes],
+  /// without reading all of it, and anything else when the chosen file
+  /// cannot be read.
   Future<Uint8List?> open({required int maxBytes});
+}
+
+class FileTooLargeException implements Exception {
+  const FileTooLargeException();
 }

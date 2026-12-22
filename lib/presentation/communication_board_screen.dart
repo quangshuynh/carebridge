@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../application/board_backup_controller.dart';
-import '../application/board_choices_controller.dart';
-import '../application/communication_board_controller.dart';
-import '../application/display_preferences_controller.dart';
-import '../domain/communication_models.dart';
+import '../application/board_controller.dart';
+import '../application/care_bridge.dart';
+import '../domain/board/board_choice.dart';
+import '../domain/board/board_language.dart';
 import 'board_grid_layout.dart';
 import 'caregiver_route.dart';
 import 'settings_screen.dart';
@@ -14,26 +13,10 @@ import 'widgets/communication_confirmation.dart';
 import 'widgets/settings_hold_button.dart';
 
 class CommunicationBoardScreen extends StatelessWidget {
-  const CommunicationBoardScreen({
-    required this.controller,
-    this.profile,
-    this.choices,
-    required this.displayPreferences,
-    this.backup,
-    super.key,
-  });
+  const CommunicationBoardScreen({required this.app, super.key});
+  final CareBridge app;
 
-  /// A fixed board. When null, the board shows [choices].
-  final CommunicatorProfile? profile;
-
-  /// The caregiver's choices, editable from settings. One of [profile] or
-  /// [choices] is given.
-  final BoardChoicesController? choices;
-  final CommunicationBoardController controller;
-  final DisplayPreferencesController displayPreferences;
-
-  /// Export and import in settings. Null leaves them out.
-  final BoardBackupController? backup;
+  BoardController get controller => app.board;
 
   /// Below this height a landscape screen moves confirmation beside the
   /// board, leaving the full height for the choices.
@@ -45,17 +28,10 @@ class CommunicationBoardScreen extends StatelessWidget {
   Future<void> _openSettings(BuildContext context) async {
     if (ModalRoute.of(context)?.isCurrent == false) return;
     controller.stopSpeech();
-    backup?.clearOutcome();
-    choices?.clearResult();
+    app.backup?.clearOutcome();
+    app.library.beginVisit();
     await Navigator.of(context).push(
-      caregiverRoute<void>(
-        context,
-        (context) => SettingsScreen(
-          preferences: displayPreferences,
-          choices: choices,
-          backup: backup,
-        ),
-      ),
+      caregiverRoute<void>(context, (context) => SettingsScreen(app: app)),
     );
   }
 
@@ -74,21 +50,23 @@ class CommunicationBoardScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(gutter),
                 child: ListenableBuilder(
-                  listenable: Listenable.merge([controller, choices]),
+                  listenable: controller,
                   builder: (context, _) => LayoutBuilder(
                     builder: (context, constraints) => _BoardLayout(
                       area: constraints.biggest,
                       spacing: spacing,
                       confirmation: (direction) => CommunicationConfirmation(
-                        choice: controller.selectedChoice,
+                        message: controller.message,
+                        language: controller.board.languages.shown.first,
                         direction: direction,
                       ),
                       settings: SettingsHoldButton(
                         onOpen: () => _openSettings(context),
                       ),
                       grid: _ChoiceGrid(
-                        choices: (profile ?? choices!.profile).enabledChoices,
-                        selectedId: controller.selectedChoice?.id,
+                        slots: controller.slots,
+                        languages: controller.board.languages.shown,
+                        selectedId: controller.message?.choice.id,
                         spacing: spacing,
                         onActivate: controller.activate,
                       ),
@@ -170,15 +148,19 @@ class _BoardLayout extends StatelessWidget {
 
 class _ChoiceGrid extends StatelessWidget {
   const _ChoiceGrid({
-    required this.choices,
+    required this.slots,
+    required this.languages,
     required this.selectedId,
     required this.spacing,
     required this.onActivate,
   });
-  final List<CommunicationChoice> choices;
+
+  /// Null is an empty place.
+  final List<BoardChoice?> slots;
+  final List<BoardLanguage> languages;
   final String? selectedId;
   final double spacing;
-  final void Function(CommunicationChoice choice) onActivate;
+  final void Function(BoardChoice choice) onActivate;
 
   static const minCellExtent = 110.0;
 
@@ -186,7 +168,7 @@ class _ChoiceGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final layout = BoardGridLayout.resolve(
-        itemCount: choices.length,
+        itemCount: slots.length,
         area: constraints.biggest,
         spacing: spacing,
         minCellExtent: minCellExtent,
@@ -204,11 +186,13 @@ class _ChoiceGrid extends StatelessWidget {
           mainAxisSpacing: spacing,
           mainAxisExtent: layout.cellSize.height,
         ),
-        itemCount: choices.length,
+        itemCount: slots.length,
         itemBuilder: (context, index) {
-          final choice = choices[index];
+          final choice = slots[index];
+          if (choice == null) return const SizedBox();
           return CommunicationChoiceCard(
             choice: choice,
+            languages: languages,
             isSelected: choice.id == selectedId,
             onActivate: () => onActivate(choice),
           );

@@ -222,5 +222,55 @@
   "discardTitle": "Leave without saving?",
   "discardBody": "The changes on this page will be lost.",
   "discardCancel": "Keep editing",
-  "discardConfirm": "Leave without saving"
+  "discardConfirm": "Leave without saving",
+  "backupExportTooLarge": "The photographs and recordings are too large for one backup. Remove some, then try again. Your settings are unchanged.",
+  "backupLeftOut": "{count, plural, =1{1 photograph or recording is no longer on this device, so it is not in the backup.} other{{count} photographs or recordings are no longer on this device, so they are not in the backup.}}",
+  "@backupLeftOut": {
+    "description": "Added after \"Backup saved. Your settings are unchanged.\"",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAllSettings": "The look, touch, sound, and language settings are replaced too.",
+  "importBoardsAfter": "Boards after import: {boards}.",
+  "@importBoardsAfter": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "importBoardsNow": "They replace the boards here now: {boards}.",
+  "@importBoardsNow": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "importBoard": "{name} ({count, plural, =1{1 choice} other{{count} choices}})",
+  "@importBoard": {
+    "description": "One board in a list, with how many choices it has.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importMedia": "Photographs in this backup: {photos}. Recordings: {recordings}.",
+  "@importMedia": {
+    "placeholders": {
+      "photos": {
+        "type": "int"
+      },
+      "recordings": {
+        "type": "int"
+      }
+    }
+  }
 }
