@@ -1671,6 +1671,12 @@ abstract class AppLocalizations {
   /// **'Standard'**
   String get settingsStandard;
 
+  /// Read by a screen reader for the button that shows settings in the other language, so it is always used in the language it names.
+  ///
+  /// In en, this message translates to:
+  /// **'Show settings in English'**
+  String get settingsInLanguage;
+
   /// No description provided for @lookTitle.
   ///
   /// In en, this message translates to:
@@ -2012,6 +2018,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One light buzz when something is chosen, if the device can vibrate and its own settings allow it.'**
   String get soundVibratesHelp;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages and voices'**
+  String get languageTitle;
+
+  /// No description provided for @languageSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings language'**
+  String get languageSettings;
+
+  /// No description provided for @languageSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for these pages. The board has its own languages.'**
+  String get languageSettingsHelp;
+
+  /// No description provided for @languageDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the device'**
+  String get languageDevice;
+
+  /// No description provided for @languageShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the board'**
+  String get languageShown;
+
+  /// No description provided for @languageShownOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on “{board}”'**
+  String languageShownOn(String board);
+
+  /// No description provided for @languageShownHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'With two languages, the first one is larger.'**
+  String get languageShownHelp;
+
+  /// No description provided for @languageSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Said aloud'**
+  String get languageSaid;
+
+  /// No description provided for @languageSaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Said aloud on “{board}”'**
+  String languageSaidOn(String board);
+
+  /// No description provided for @languageSaidHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'With two languages, a phrase is said in the first and then in the second.'**
+  String get languageSaidHelp;
+
+  /// No description provided for @languageOnlyEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageOnlyEnglish;
+
+  /// No description provided for @languageOnlyVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese'**
+  String get languageOnlyVietnamese;
+
+  /// No description provided for @languageEnglishFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'English, then Vietnamese'**
+  String get languageEnglishFirst;
+
+  /// No description provided for @languageVietnameseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese, then English'**
+  String get languageVietnameseFirst;
+
+  /// No description provided for @languageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices with missing words'**
+  String get languageMissing;
+
+  /// No description provided for @languageMissingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A choice without words in one of these languages is shown and said in the language it has.'**
+  String get languageMissingHelp;
+
+  /// No description provided for @languageKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'CareBridge can add words it already knows. The words that are there now do not change.'**
+  String get languageKnown;
+
+  /// No description provided for @languageAddKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add words for 1 choice} other{Add words for {count} choices}}'**
+  String languageAddKnown(int count);
+
+  /// {editChoices} is the name of the button that opens the choices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 choice has words you wrote, which CareBridge does not translate. Add the missing ones under “{editChoices}”.} other{{count} choices have words you wrote, which CareBridge does not translate. Add the missing ones under “{editChoices}”.}}'**
+  String languageNotTranslated(int count, String editChoices);
+
+  /// No description provided for @languageSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'The word for “I” in Vietnamese'**
+  String get languageSelf;
+
+  /// No description provided for @languageSelfHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.'**
+  String get languageSelfHelp;
+
+  /// No description provided for @languageSelfNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it out'**
+  String get languageSelfNone;
+
+  /// No description provided for @languageBoardMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is no longer on this device.'**
+  String get languageBoardMissing;
+
+  /// No description provided for @voiceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Voices'**
+  String get voiceSection;
+
+  /// No description provided for @voiceFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice for {language}'**
+  String voiceFor(String language);
+
+  /// {editChoices} is the name of the button that opens the choices.
+  ///
+  /// In en, this message translates to:
+  /// **'The device does not say which regional accent a voice has, so choose one and listen to it. A recording of a familiar voice is another way. Add one under “{editChoices}”.'**
+  String voiceHelp(String editChoices);
+
+  /// No description provided for @voiceUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'The device’s usual voice'**
+  String get voiceUsual;
+
+  /// No description provided for @voiceReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for voices on this device.'**
+  String get voiceReading;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voices on this device could not be read. Open this page again to try once more.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No {language} voice was found on this device.'**
+  String voiceNone(String language);
+
+  /// In Vietnamese, the words to search for are the part that the names on different devices share.
+  ///
+  /// In en, this message translates to:
+  /// **'To add one, open the device’s settings, search for “text-to-speech”, and add voice data for {language}. Then come back here. The names differ a little between devices.'**
+  String voiceAddAndroid(String language);
+
+  /// No description provided for @voiceAddApple.
+  ///
+  /// In en, this message translates to:
+  /// **'To add one, open the device’s settings, then Accessibility, and look for the voices used to read aloud. Download one for {language}, then come back here. The names differ a little between devices.'**
+  String voiceAddApple(String language);
+
+  /// No description provided for @voiceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this device now. The usual voice is used instead.'**
+  String get voiceGone;
+
+  /// Said aloud so a caregiver can hear a voice. Always used in the language of that voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello. This is how this voice sounds.'**
+  String get voiceSample;
 }
 
 class _AppLocalizationsDelegate

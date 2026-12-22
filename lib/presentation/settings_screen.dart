@@ -1,20 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../application/care_bridge.dart';
+import '../application/preferences_controller.dart';
 import '../domain/preferences/preferences.dart';
 import 'backup_settings_section.dart';
+import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
 import 'choices/choices_editor_screen.dart';
 import 'messages.dart';
 import 'settings/board_layout_screen.dart';
 import 'settings/boards_screen.dart';
 import 'settings/earlier_versions_screen.dart';
+import 'settings/languages_screen.dart';
 import 'settings/look_screen.dart';
 import 'settings/settings_code_screen.dart';
 import 'settings/sound_screen.dart';
 import 'settings/start_over_screen.dart';
 import 'settings/touch_screen.dart';
 import 'widgets/caregiver_widgets.dart';
+import 'widgets/focus_ring.dart';
 
 /// Caregiver-facing settings, reached from the board by a deliberate hold.
 /// Changes apply at once and are kept on the device.
@@ -33,6 +37,7 @@ class SettingsScreen extends StatelessWidget {
     return CaregiverScaffold(
       title: messages.settingsTitle,
       listKey: const Key('settings-list'),
+      action: _MenuLanguageButton(preferences: app.preferences),
       children: [
         ListenableBuilder(
           listenable: app.preferences,
@@ -117,10 +122,11 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 48),
         ListenableBuilder(
-          listenable: app.preferences,
+          listenable: Listenable.merge([app.preferences, app.library]),
           builder: (context, _) {
             final Preferences(:display, :sound, :touch) =
                 app.preferences.preferences;
+            final board = app.library.active;
             return CaregiverSection(
               title: messages.settingsLook,
               children: [
@@ -147,6 +153,19 @@ class SettingsScreen extends StatelessWidget {
                   value: soundSummary(messages, sound),
                   onPressed: () =>
                       _open(context, (context) => SoundScreen(app: app)),
+                ),
+                CaregiverLink(
+                  key: const Key('settings-languages'),
+                  icon: Icons.translate_rounded,
+                  title: messages.languageTitle,
+                  value: [
+                    for (final language in board.languages.used)
+                      language.ownName,
+                  ].join(', '),
+                  onPressed: () => _open(
+                    context,
+                    (context) => LanguagesScreen(app: app, boardId: board.id),
+                  ),
                 ),
               ],
             );
@@ -198,6 +217,71 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Shows settings in the other language at once. It is named in that
+/// language, for a caregiver who cannot read the one shown.
+class _MenuLanguageButton extends StatelessWidget {
+  const _MenuLanguageButton({required this.preferences});
+  final PreferencesController preferences;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    final shown = context.menuLanguage;
+    final other = MenuLanguage.values.firstWhere(
+      (option) => option.language != null && option.language != shown,
+    );
+    final language = other.language!;
+    void showOther() => preferences.update(
+      (preferences) => preferences.copyWith(menuLanguage: other),
+    );
+    return Semantics(
+      button: true,
+      attributedLabel: spokenText([
+        (language, boardMessages(language).settingsInLanguage),
+      ]),
+      onTap: showOther,
+      excludeSemantics: true,
+      // Beside a title that grows no further either.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.34,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 128),
+          child: FocusRing(
+            radius: 16,
+            child: OutlinedButton(
+              key: const Key('menu-language-toggle'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(56, 56),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                backgroundColor: palette.surface,
+                foregroundColor: palette.ink,
+                textStyle: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+                side: caregiverBorder(palette),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: showOther,
+              child: Text(
+                language.ownName,
+                textAlign: TextAlign.center,
+                // No wider than its words, which leaves room for the title.
+                textWidthBasis: TextWidthBasis.longestLine,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

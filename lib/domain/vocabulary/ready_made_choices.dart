@@ -736,8 +736,38 @@ abstract final class ReadyMadeChoices {
         .copyWith(vietnameseSelf: self);
   }
 
-  /// The ready-made choice whose words in [language] these still are, with
-  /// any word for "I".
+  /// The choices on [board], hidden ones and those inside folders included,
+  /// that have no words in some language it uses.
+  static List<BoardChoice> lackingWords(Board board) => [
+    for (final choice in board.everyChoice)
+      if (!board.languages.used.every(choice.words.containsKey)) choice,
+  ];
+
+  /// The words CareBridge can suggest for [lackingWords], by choice id.
+  static Map<String, Map<BoardLanguage, ChoiceWords>> suggestionsFor(
+    Board board,
+  ) {
+    final suggestions = <String, Map<BoardLanguage, ChoiceWords>>{};
+    for (final choice in board.everyChoice) {
+      for (final language in board.languages.used) {
+        if (choice.words.containsKey(language)) continue;
+        final words = suggestionFor(choice, language, board.vietnameseSelf);
+        if (words != null) (suggestions[choice.id] ??= {})[language] = words;
+      }
+    }
+    return suggestions;
+  }
+
+  /// [board] with all of [suggestionsFor] added. Words that are already
+  /// there never change.
+  static Board withSuggestions(Board board) {
+    final suggestions = suggestionsFor(board);
+    return board.withEvery(
+      (choice) =>
+          choice.copyWith(words: {...choice.words, ...?suggestions[choice.id]}),
+    );
+  }
+
   /// The words of [choice] once its [edited] languages are reworded. Its
   /// words in other languages stay, unless they are only CareBridge's own
   /// suggestion for what it said before: that would no longer be what the
@@ -760,6 +790,8 @@ abstract final class ReadyMadeChoices {
     };
   }
 
+  /// The ready-made choice whose words in [language] these still are, with
+  /// any word for "I".
   static ReadyMadeChoice? _matching(BoardLanguage language, ChoiceWords words) {
     for (final choice in all) {
       for (final self in VietnameseSelf.values) {

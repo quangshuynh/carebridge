@@ -698,6 +698,10 @@
   "@settingsStandard": {
     "description": "Nothing on the page behind this link was changed."
   },
+  "settingsInLanguage": "Show settings in English",
+  "@settingsInLanguage": {
+    "description": "Read by a screen reader for the button that shows settings in the other language, so it is always used in the language it names."
+  },
   "lookTitle": "Look",
   "lookPreview": "With the settings below, the board looks like this.",
   "lookWordSize": "Size of words",
@@ -769,5 +773,111 @@
     }
   },
   "soundVibrates": "Vibrate",
-  "soundVibratesHelp": "One light buzz when something is chosen, if the device can vibrate and its own settings allow it."
+  "soundVibratesHelp": "One light buzz when something is chosen, if the device can vibrate and its own settings allow it.",
+  "languageTitle": "Languages and voices",
+  "languageSettings": "Settings language",
+  "languageSettingsHelp": "Only for these pages. The board has its own languages.",
+  "languageDevice": "Same as the device",
+  "languageShown": "Shown on the board",
+  "languageShownOn": "Shown on “{board}”",
+  "@languageShownOn": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "languageShownHelp": "With two languages, the first one is larger.",
+  "languageSaid": "Said aloud",
+  "languageSaidOn": "Said aloud on “{board}”",
+  "@languageSaidOn": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSaidHelp": "With two languages, a phrase is said in the first and then in the second.",
+  "languageOnlyEnglish": "English",
+  "languageOnlyVietnamese": "Vietnamese",
+  "languageEnglishFirst": "English, then Vietnamese",
+  "languageVietnameseFirst": "Vietnamese, then English",
+  "languageMissing": "Choices with missing words",
+  "languageMissingHelp": "A choice without words in one of these languages is shown and said in the language it has.",
+  "languageKnown": "CareBridge can add words it already knows. The words that are there now do not change.",
+  "languageAddKnown": "{count, plural, =1{Add words for 1 choice} other{Add words for {count} choices}}",
+  "@languageAddKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageNotTranslated": "{count, plural, =1{1 choice has words you wrote, which CareBridge does not translate. Add the missing ones under “{editChoices}”.} other{{count} choices have words you wrote, which CareBridge does not translate. Add the missing ones under “{editChoices}”.}}",
+  "@languageNotTranslated": {
+    "description": "{editChoices} is the name of the button that opens the choices.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "editChoices": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSelf": "The word for “I” in Vietnamese",
+  "languageSelfHelp": "Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.",
+  "languageSelfNone": "Leave it out",
+  "languageBoardMissing": "This board is no longer on this device.",
+  "voiceSection": "Voices",
+  "voiceFor": "Voice for {language}",
+  "@voiceFor": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceHelp": "The device does not say which regional accent a voice has, so choose one and listen to it. A recording of a familiar voice is another way. Add one under “{editChoices}”.",
+  "@voiceHelp": {
+    "description": "{editChoices} is the name of the button that opens the choices.",
+    "placeholders": {
+      "editChoices": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceUsual": "The device’s usual voice",
+  "voiceReading": "Looking for voices on this device.",
+  "voiceFailed": "The voices on this device could not be read. Open this page again to try once more.",
+  "voiceNone": "No {language} voice was found on this device.",
+  "@voiceNone": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAddAndroid": "To add one, open the device’s settings, search for “text-to-speech”, and add voice data for {language}. Then come back here. The names differ a little between devices.",
+  "@voiceAddAndroid": {
+    "description": "In Vietnamese, the words to search for are the part that the names on different devices share.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAddApple": "To add one, open the device’s settings, then Accessibility, and look for the voices used to read aloud. Download one for {language}, then come back here. The names differ a little between devices.",
+  "@voiceAddApple": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGone": "Not on this device now. The usual voice is used instead.",
+  "voiceSample": "Hello. This is how this voice sounds.",
+  "@voiceSample": {
+    "description": "Said aloud so a caregiver can hear a voice. Always used in the language of that voice."
+  }
 }

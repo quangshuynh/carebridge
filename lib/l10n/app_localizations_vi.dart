@@ -990,6 +990,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsStandard => 'Thông thường';
 
   @override
+  String get settingsInLanguage => 'Hiện cài đặt bằng tiếng Việt';
+
+  @override
   String get lookTitle => 'Hiển thị';
 
   @override
@@ -1172,4 +1175,143 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get soundVibratesHelp =>
       'Rung nhẹ một cái khi chọn, nếu thiết bị rung được và cài đặt của thiết bị cho phép.';
+
+  @override
+  String get languageTitle => 'Ngôn ngữ và giọng đọc';
+
+  @override
+  String get languageSettings => 'Ngôn ngữ trong cài đặt';
+
+  @override
+  String get languageSettingsHelp =>
+      'Chỉ dùng cho các trang cài đặt. Bảng có ngôn ngữ riêng.';
+
+  @override
+  String get languageDevice => 'Theo thiết bị';
+
+  @override
+  String get languageShown => 'Chữ hiện trên bảng';
+
+  @override
+  String languageShownOn(String board) {
+    return 'Chữ hiện trên bảng “$board”';
+  }
+
+  @override
+  String get languageShownHelp =>
+      'Nếu chọn hai thứ tiếng, tiếng đứng trước sẽ lớn hơn.';
+
+  @override
+  String get languageSaid => 'Đọc thành tiếng';
+
+  @override
+  String languageSaidOn(String board) {
+    return 'Đọc thành tiếng trên bảng “$board”';
+  }
+
+  @override
+  String get languageSaidHelp =>
+      'Nếu chọn hai thứ tiếng, câu nói được đọc bằng tiếng đứng trước rồi tới tiếng kia.';
+
+  @override
+  String get languageOnlyEnglish => 'Tiếng Anh';
+
+  @override
+  String get languageOnlyVietnamese => 'Tiếng Việt';
+
+  @override
+  String get languageEnglishFirst => 'Tiếng Anh trước, tiếng Việt sau';
+
+  @override
+  String get languageVietnameseFirst => 'Tiếng Việt trước, tiếng Anh sau';
+
+  @override
+  String get languageMissing => 'Lựa chọn còn thiếu chữ';
+
+  @override
+  String get languageMissingHelp =>
+      'Lựa chọn nào chưa có chữ bằng một thứ tiếng ở trên thì được hiện và đọc bằng tiếng đang có.';
+
+  @override
+  String get languageKnown =>
+      'CareBridge có thể thêm chữ có sẵn. Những chữ đang có không thay đổi.';
+
+  @override
+  String languageAddKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thêm chữ cho $count lựa chọn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String languageNotTranslated(int count, String editChoices) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count lựa chọn dùng chữ tự viết, CareBridge không dịch những chữ này. Có thể thêm chữ còn thiếu ở mục “$editChoices”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get languageSelf => 'Cách tự xưng trong câu tiếng Việt';
+
+  @override
+  String get languageSelfHelp =>
+      'Tiếng Việt có nhiều cách xưng hô, tùy tuổi và tùy người nghe, nên CareBridge không tự chọn. Chỉ câu gợi ý đổi theo. Câu đã tự viết hoặc đã ghi âm thì giữ nguyên.';
+
+  @override
+  String get languageSelfNone => 'Không xưng';
+
+  @override
+  String get languageBoardMissing => 'Bảng này không còn trên thiết bị.';
+
+  @override
+  String get voiceSection => 'Giọng đọc';
+
+  @override
+  String voiceFor(String language) {
+    return 'Giọng đọc $language';
+  }
+
+  @override
+  String voiceHelp(String editChoices) {
+    return 'Thiết bị không cho biết giọng đọc nói giọng vùng nào, nên hãy chọn rồi nghe thử. Cũng có thể dùng bản ghi âm giọng nói của người quen, thêm ở mục “$editChoices”.';
+  }
+
+  @override
+  String get voiceUsual => 'Giọng đọc mặc định của thiết bị';
+
+  @override
+  String get voiceReading => 'Đang tìm giọng đọc trên thiết bị này.';
+
+  @override
+  String get voiceFailed =>
+      'Không đọc được danh sách giọng đọc trên thiết bị này. Hãy mở lại trang này để thử lần nữa.';
+
+  @override
+  String voiceNone(String language) {
+    return 'Không tìm thấy giọng đọc $language trên thiết bị này.';
+  }
+
+  @override
+  String voiceAddAndroid(String language) {
+    return 'Muốn thêm, hãy mở cài đặt của thiết bị, tìm “chuyển văn bản”, mở phần chuyển văn bản thành giọng nói, rồi thêm dữ liệu giọng đọc $language. Xong thì quay lại đây. Tên các mục có thể hơi khác tùy thiết bị.';
+  }
+
+  @override
+  String voiceAddApple(String language) {
+    return 'Muốn thêm, hãy mở cài đặt của thiết bị, vào Trợ năng, rồi tìm phần giọng nói dùng để đọc nội dung. Tải một giọng đọc $language về, xong thì quay lại đây. Tên các mục có thể hơi khác tùy thiết bị.';
+  }
+
+  @override
+  String get voiceGone =>
+      'Hiện không có trên thiết bị này. Giọng đọc mặc định được dùng thay.';
+
+  @override
+  String get voiceSample => 'Xin chào. Giọng đọc này nghe như vầy.';
 }

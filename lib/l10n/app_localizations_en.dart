@@ -998,6 +998,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStandard => 'Standard';
 
   @override
+  String get settingsInLanguage => 'Show settings in English';
+
+  @override
   String get lookTitle => 'Look';
 
   @override
@@ -1182,4 +1185,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get soundVibratesHelp =>
       'One light buzz when something is chosen, if the device can vibrate and its own settings allow it.';
+
+  @override
+  String get languageTitle => 'Languages and voices';
+
+  @override
+  String get languageSettings => 'Settings language';
+
+  @override
+  String get languageSettingsHelp =>
+      'Only for these pages. The board has its own languages.';
+
+  @override
+  String get languageDevice => 'Same as the device';
+
+  @override
+  String get languageShown => 'Shown on the board';
+
+  @override
+  String languageShownOn(String board) {
+    return 'Shown on “$board”';
+  }
+
+  @override
+  String get languageShownHelp =>
+      'With two languages, the first one is larger.';
+
+  @override
+  String get languageSaid => 'Said aloud';
+
+  @override
+  String languageSaidOn(String board) {
+    return 'Said aloud on “$board”';
+  }
+
+  @override
+  String get languageSaidHelp =>
+      'With two languages, a phrase is said in the first and then in the second.';
+
+  @override
+  String get languageOnlyEnglish => 'English';
+
+  @override
+  String get languageOnlyVietnamese => 'Vietnamese';
+
+  @override
+  String get languageEnglishFirst => 'English, then Vietnamese';
+
+  @override
+  String get languageVietnameseFirst => 'Vietnamese, then English';
+
+  @override
+  String get languageMissing => 'Choices with missing words';
+
+  @override
+  String get languageMissingHelp =>
+      'A choice without words in one of these languages is shown and said in the language it has.';
+
+  @override
+  String get languageKnown =>
+      'CareBridge can add words it already knows. The words that are there now do not change.';
+
+  @override
+  String languageAddKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add words for $count choices',
+      one: 'Add words for 1 choice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String languageNotTranslated(int count, String editChoices) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count choices have words you wrote, which CareBridge does not translate. Add the missing ones under “$editChoices”.',
+      one:
+          '1 choice has words you wrote, which CareBridge does not translate. Add the missing ones under “$editChoices”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get languageSelf => 'The word for “I” in Vietnamese';
+
+  @override
+  String get languageSelfHelp =>
+      'Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.';
+
+  @override
+  String get languageSelfNone => 'Leave it out';
+
+  @override
+  String get languageBoardMissing => 'This board is no longer on this device.';
+
+  @override
+  String get voiceSection => 'Voices';
+
+  @override
+  String voiceFor(String language) {
+    return 'Voice for $language';
+  }
+
+  @override
+  String voiceHelp(String editChoices) {
+    return 'The device does not say which regional accent a voice has, so choose one and listen to it. A recording of a familiar voice is another way. Add one under “$editChoices”.';
+  }
+
+  @override
+  String get voiceUsual => 'The device’s usual voice';
+
+  @override
+  String get voiceReading => 'Looking for voices on this device.';
+
+  @override
+  String get voiceFailed =>
+      'The voices on this device could not be read. Open this page again to try once more.';
+
+  @override
+  String voiceNone(String language) {
+    return 'No $language voice was found on this device.';
+  }
+
+  @override
+  String voiceAddAndroid(String language) {
+    return 'To add one, open the device’s settings, search for “text-to-speech”, and add voice data for $language. Then come back here. The names differ a little between devices.';
+  }
+
+  @override
+  String voiceAddApple(String language) {
+    return 'To add one, open the device’s settings, then Accessibility, and look for the voices used to read aloud. Download one for $language, then come back here. The names differ a little between devices.';
+  }
+
+  @override
+  String get voiceGone =>
+      'Not on this device now. The usual voice is used instead.';
+
+  @override
+  String get voiceSample => 'Hello. This is how this voice sounds.';
 }

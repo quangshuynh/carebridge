@@ -140,6 +140,116 @@ void main() {
         isNull,
       );
     });
+
+    group('can be added to a whole board', () {
+      const words = BoardLanguage.vietnamese;
+      final music = englishChoice(
+        'music',
+        label: 'Music',
+        phrase: 'I want to listen to music.',
+      );
+      const mine = ChoiceWords(label: 'Nghỉ', phrase: 'Con mệt rồi.');
+      final board = boardOf(
+        [
+          music,
+          englishChoice('grandma', label: 'Grandma’s house'),
+          englishChoice(
+            'more-things',
+            inside: [
+              englishChoice(
+                'custom-1',
+                label: 'Swimming',
+                phrase: 'I want to go swimming.',
+                isVisible: false,
+              ),
+            ],
+          ),
+          englishChoice('rest').copyWith(
+            words: {
+              BoardLanguage.english: const ChoiceWords(
+                label: 'Rest',
+                phrase: 'I need to rest.',
+              ),
+              words: mine,
+            },
+          ),
+        ],
+        quickAnswers: [englishChoice('yes', label: 'Yes', phrase: 'Yes.')],
+        languages: both,
+      ).copyWith(vietnameseSelf: VietnameseSelf.con);
+
+      test('to every choice CareBridge knows, wherever it is, and to no '
+          'other', () {
+        expect(ReadyMadeChoices.lackingWords(board).map((c) => c.id), [
+          'yes',
+          'music',
+          'grandma',
+          'more-things',
+          'custom-1',
+        ]);
+        expect(ReadyMadeChoices.suggestionsFor(board).keys, [
+          'yes',
+          'music',
+          'custom-1',
+        ]);
+
+        final added = ReadyMadeChoices.withSuggestions(board);
+        expect(vietnamese(added, 'yes'), 'Dạ có.');
+        expect(vietnamese(added, 'music'), 'Con muốn nghe nhạc.');
+        expect(vietnamese(added, 'custom-1'), 'Con muốn đi bơi.');
+        expect(ReadyMadeChoices.lackingWords(added).map((c) => c.id), [
+          'grandma',
+          'more-things',
+        ]);
+        expect(ReadyMadeChoices.suggestionsFor(added), isEmpty);
+      });
+
+      test('without changing words, a recording, or anything else that is '
+          'there', () {
+        final recorded = music.copyWith(
+          words: {
+            BoardLanguage.english: music.words[BoardLanguage.english]!
+                .withRecording(sampleRecording),
+          },
+        );
+        final before = board.copyWith(
+          choices: [recorded, ...board.choices.skip(1)],
+        );
+        final after = ReadyMadeChoices.withSuggestions(before);
+        expect(after.byId('rest'), before.byId('rest'));
+        expect(after.byId('grandma'), before.byId('grandma'));
+        for (final choice in before.everyChoice) {
+          final now = after.byId(choice.id)!;
+          for (final MapEntry(:key, :value) in choice.words.entries) {
+            expect(now.words[key], value, reason: choice.id);
+          }
+          expect(now.isVisible, choice.isVisible);
+          expect(now.picture, choice.picture);
+        }
+        expect(
+          after.everyChoice.map((choice) => choice.id),
+          before.everyChoice.map((choice) => choice.id),
+        );
+      });
+
+      test('in either direction, and only for languages the board uses', () {
+        const swim = ChoiceWords(label: 'Đi bơi', phrase: 'Em muốn đi bơi.');
+        final onlyVietnamese = boardOf([
+          englishChoice('swim').copyWith(words: {words: swim}),
+        ]);
+        final added = ReadyMadeChoices.withSuggestions(onlyVietnamese);
+        expect(added.byId('swim')!.words, const {
+          words: swim,
+          BoardLanguage.english: ChoiceWords(
+            label: 'Swimming',
+            phrase: 'I want to go swimming.',
+          ),
+        });
+        final english = board.withLanguages(BoardLanguages.english);
+        expect(ReadyMadeChoices.lackingWords(english), isEmpty);
+        expect(ReadyMadeChoices.withSuggestions(english), english);
+      });
+    });
   });
 
   group('ready-made boards', () {
