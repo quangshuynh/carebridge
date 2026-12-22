@@ -265,10 +265,26 @@ void main() {
   });
 
   testWidgets('the device asking for less motion is enough', (tester) async {
-    await pumpCareBridge(tester, disableAnimations: true);
-    final board = tester.element(choiceFinder('food'));
-    expect(MediaQuery.disableAnimationsOf(board), isTrue);
-    expect(Theme.of(board).splashFactory, NoSplash.splashFactory);
+    await pumpCareBridge(tester);
+    bool isStill() {
+      final board = tester.element(choiceFinder('food'));
+      return MediaQuery.disableAnimationsOf(board) &&
+          Theme.of(board).splashFactory == NoSplash.splashFactory;
+    }
+
+    expect(isStill(), isFalse);
+    for (final (device, features) in const [
+      ('Android', FakeAccessibilityFeatures(disableAnimations: true)),
+      ('an iPhone', FakeAccessibilityFeatures(reduceMotion: true)),
+    ]) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+      await tester.pump();
+      expect(isStill(), isTrue, reason: device);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      expect(isStill(), isFalse, reason: device);
+    }
   });
 
   for (final size in [

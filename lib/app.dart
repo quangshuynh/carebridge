@@ -28,7 +28,8 @@ class CareBridgeApp extends StatefulWidget {
   State<CareBridgeApp> createState() => _CareBridgeAppState();
 }
 
-class _CareBridgeAppState extends State<CareBridgeApp> {
+class _CareBridgeAppState extends State<CareBridgeApp>
+    with WidgetsBindingObserver {
   late final CareBridge _app = CareBridge(widget.services, now: widget.now);
 
   // Speech stops when CareBridge leaves the screen so it cannot resume or
@@ -41,6 +42,7 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _lifecycle = AppLifecycleListener(onHide: _app.board.stopSpeech);
     // The launch screen stays until the saved boards are read, so nobody
     // sees, or taps, other choices than their own first.
@@ -70,10 +72,14 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
     // Not during the frame that removes the app.
     scheduleMicrotask(_finishLaunch);
     _launch?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _lifecycle.dispose();
     _app.dispose();
     super.dispose();
   }
+
+  @override
+  void didChangeAccessibilityFeatures() => setState(() {});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -81,8 +87,13 @@ class _CareBridgeAppState extends State<CareBridgeApp> {
     builder: (context, _) {
       final preferences = _app.preferences.preferences;
       final Preferences(:display, :menuLanguage) = preferences;
+      // Android and an iPhone each have their own setting for this.
+      final device =
+          WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
       final reducesMotion =
-          display.reducesMotion || MediaQuery.disableAnimationsOf(context);
+          display.reducesMotion ||
+          device.disableAnimations ||
+          device.reduceMotion;
       ThemeData theme({required bool highContrast}) => buildCareBridgeTheme(
         highContrast: highContrast,
         dark: display.darkBackground,
