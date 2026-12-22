@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import '../support/temporary_folder.dart';
 
@@ -80,6 +82,16 @@ void main() {
     await source.pick(PhotoOrigin.camera);
     await source.pick(PhotoOrigin.library);
     expect(picker.requests, ['camera', 'gallery']);
+  });
+
+  test('older Android versions show photographs too, not a list of '
+      'files', () async {
+    final before = ImagePickerPlatform.instance;
+    addTearDown(() => ImagePickerPlatform.instance = before);
+    final android = ImagePickerAndroid();
+    ImagePickerPlatform.instance = android;
+    await source.pick(PhotoOrigin.library);
+    expect(android.useAndroidPhotoPicker, isTrue);
   });
 
   test('cancelling gives no photograph', () async {

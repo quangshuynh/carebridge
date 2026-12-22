@@ -2,13 +2,15 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../services/photo_source.dart';
 import 'photo_encoder.dart';
 
-/// Opens the device's own camera app or picture chooser. So CareBridge needs
-/// no camera or storage permission on Android, and sees only what is picked.
+/// Opens the device's own camera app or photo picker. So CareBridge needs no
+/// camera or storage permission on Android, and sees only what is picked.
 class ImagePickerPhotoSource implements PhotoSource {
   ImagePickerPhotoSource({
     ImagePicker? picker,
@@ -27,6 +29,10 @@ class ImagePickerPhotoSource implements PhotoSource {
   @override
   Future<Uint8List?> pick(PhotoOrigin origin) async {
     await _forgetLost();
+    // Android before version 16 would open a file browser instead.
+    if (ImagePickerPlatform.instance case final ImagePickerAndroid android) {
+      android.useAndroidPhotoPicker = true;
+    }
     final picked = await _picker.pickImage(
       source: switch (origin) {
         PhotoOrigin.camera => ImageSource.camera,

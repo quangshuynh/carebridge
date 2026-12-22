@@ -47,6 +47,9 @@ dependencies:
   image: ^4.13.1
   # The system's own camera and photo picker.
   image_picker: ^1.2.4
+  # Its Android part, to choose the photo picker on older versions as well.
+  image_picker_android: ^0.8.13+25
+  image_picker_platform_interface: ^2.11.2
   # Menus and messages in English and Vietnamese.
   intl: ^0.20.3
   # Flutter's own Material widgets, which no longer come with the SDK.
