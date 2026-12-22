@@ -20,33 +20,34 @@ TextStyle caregiverTitleStyle(BuildContext context) {
 TextStyle caregiverBodyStyle(BuildContext context) =>
     TextStyle(color: CareBridgePalette.of(context).ink, fontSize: 18);
 
-/// Text that gets smaller where a word would be split or cut off, as large
-/// text would be on a narrow screen.
+/// The border around caregiver controls.
+BorderSide caregiverBorder(CareBridgePalette palette) =>
+    BorderSide(color: palette.outline, width: palette.isHighContrast ? 3 : 2);
+
+/// Whether a title beside [taken] points of edges and icons has less room
+/// than its longer words need. It then goes above the icons instead.
+bool _isCramped(BuildContext context, {required double taken}) =>
+    MediaQuery.sizeOf(context).width - taken <
+    MediaQuery.textScalerOf(context).scale(132);
+
+/// Words on as many lines as they need, smaller only where one of them would
+/// otherwise be split or cut off, as large text would be on a narrow screen.
 class _WholeWords extends StatelessWidget {
-  const _WholeWords(
-    this.text, {
-    this.style = const TextStyle(),
-    this.maxLines = 100,
-  });
+  const _WholeWords(this.text, {this.style = const TextStyle()});
   final String text;
 
   /// Added to the style around it.
   final TextStyle style;
-  final int maxLines;
 
   @override
   Widget build(BuildContext context) => FittedText(
     text,
-    style: style,
-    maxLines: maxLines,
+    maxLines: 100,
     minFontSize: 18,
     textAlign: TextAlign.start,
+    style: style,
   );
 }
-
-/// The border around caregiver controls.
-BorderSide caregiverBorder(CareBridgePalette palette) =>
-    BorderSide(color: palette.outline, width: palette.isHighContrast ? 3 : 2);
 
 /// A full-width button at least 72 points tall. [filled] marks the main
 /// action of a screen.
@@ -160,6 +161,16 @@ class CaregiverLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
+    final start = Icon(icon, size: 36);
+    const end = Icon(Icons.chevron_right_rounded, size: 32);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _WholeWords(title, style: caregiverTitleStyle(context)),
+        if (value case final value?)
+          _WholeWords(value, style: caregiverBodyStyle(context)),
+      ],
+    );
     return FocusRing(
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
@@ -173,24 +184,24 @@ class CaregiverLink extends StatelessWidget {
           ),
         ),
         onPressed: onPressed,
-        child: Row(
-          children: [
-            Icon(icon, size: 36),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
+        child: _isCramped(context, taken: 164)
+            ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _WholeWords(title, style: caregiverTitleStyle(context)),
-                  if (value case final value?)
-                    _WholeWords(value, style: caregiverBodyStyle(context)),
+                  Row(children: [start, const Spacer(), end]),
+                  const SizedBox(height: 8),
+                  words,
+                ],
+              )
+            : Row(
+                children: [
+                  start,
+                  const SizedBox(width: 16),
+                  Expanded(child: words),
+                  const SizedBox(width: 8),
+                  end,
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right_rounded, size: 32),
-          ],
-        ),
       ),
     );
   }
@@ -217,11 +228,11 @@ class CaregiverSection extends StatelessWidget {
       Semantics(
         container: true,
         header: true,
-        child: Text(title, style: caregiverTitleStyle(context)),
+        child: _WholeWords(title, style: caregiverTitleStyle(context)),
       ),
       if (help case final help?) ...[
         const SizedBox(height: 8),
-        Text(help, style: caregiverBodyStyle(context)),
+        _WholeWords(help, style: caregiverBodyStyle(context)),
       ],
       const SizedBox(height: 16),
       for (final (index, child) in children.indexed) ...[
@@ -256,12 +267,47 @@ class CaregiverSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
-    final picture = Icon(icon, color: palette.ink, size: 40);
-    final words = _WholeWords(title, style: caregiverTitleStyle(context));
-    // Large text needs all the width a narrow screen has.
-    final isPictureAbove =
-        MediaQuery.sizeOf(context).width <
-        MediaQuery.textScalerOf(context).scale(18) * 12;
+    final isCramped = _isCramped(context, taken: 213);
+    // A word as well as the switch position, so the state never depends on
+    // color. Screen readers already announce it.
+    final state = ExcludeSemantics(
+      child: Text(
+        value ? context.messages.stateOn : context.messages.stateOff,
+        key: Key('$name-state'),
+        style: TextStyle(
+          color: palette.ink,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    final titleText = _WholeWords(title, style: caregiverTitleStyle(context));
+    final helpText = switch (help) {
+      null => null,
+      final help => _WholeWords(help, style: caregiverBodyStyle(context)),
+    };
+    final tile = SwitchListTile(
+      key: Key('$name-switch'),
+      value: value,
+      onChanged: onChanged,
+      minTileHeight: 88,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      secondary: Icon(icon, color: palette.ink, size: 40),
+      title: isCramped ? state : titleText,
+      subtitle: isCramped
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [state, ?helpText],
+            ),
+      thumbIcon: WidgetStateProperty.resolveWith(
+        (states) => Icon(
+          states.contains(WidgetState.selected)
+              ? Icons.check_rounded
+              : Icons.close_rounded,
+        ),
+      ),
+    );
     return FocusRing(
       child: Material(
         color: palette.surface,
@@ -275,52 +321,31 @@ class CaregiverSwitch extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: SwitchListTile(
-          key: Key('$name-switch'),
-          value: value,
-          onChanged: onChanged,
-          minTileHeight: 88,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 8,
-          ),
-          // Puts the switch at the top, beside the picture.
-          isThreeLine: isPictureAbove,
-          secondary: isPictureAbove ? null : picture,
-          title: isPictureAbove
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [picture, words],
-                )
-              : words,
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // A word as well as the switch position, so the state never
-              // depends on color. Screen readers already announce it.
-              ExcludeSemantics(
-                child: Text(
-                  value ? context.messages.stateOn : context.messages.stateOff,
-                  key: Key('$name-state'),
-                  style: TextStyle(
-                    color: palette.ink,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
+        child: isCramped
+            ? MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    InkWell(
+                      canRequestFocus: false,
+                      excludeFromSemantics: true,
+                      onTap: switch (onChanged) {
+                        null => null,
+                        final change => () => change(!value),
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [titleText, ?helpText],
+                        ),
+                      ),
+                    ),
+                    tile,
+                  ],
                 ),
-              ),
-              if (help case final help?)
-                _WholeWords(help, style: caregiverBodyStyle(context)),
-            ],
-          ),
-          thumbIcon: WidgetStateProperty.resolveWith(
-            (states) => Icon(
-              states.contains(WidgetState.selected)
-                  ? Icons.check_rounded
-                  : Icons.close_rounded,
-            ),
-          ),
-        ),
+              )
+            : tile,
       ),
     );
   }
@@ -381,17 +406,20 @@ class CaregiverOptions<T> extends StatelessWidget {
           },
         ),
     ];
-    return isList
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, button) in buttons.indexed) ...[
-                if (index > 0) const SizedBox(height: 8),
-                button,
+    return Opacity(
+      opacity: onSelect == null ? 0.5 : 1,
+      child: isList
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, button) in buttons.indexed) ...[
+                  if (index > 0) const SizedBox(height: 8),
+                  button,
+                ],
               ],
-            ],
-          )
-        : Wrap(spacing: 8, runSpacing: 8, children: buttons);
+            )
+          : Wrap(spacing: 8, runSpacing: 8, children: buttons),
+    );
   }
 
   String _idOf(CaregiverOption<T> option) =>
@@ -423,7 +451,7 @@ class _OptionButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        _WholeWords(
           option.label,
           style: TextStyle(
             color: ink,
@@ -432,7 +460,10 @@ class _OptionButton extends StatelessWidget {
           ),
         ),
         if (option.help case final help?)
-          Text(help, style: caregiverBodyStyle(context).copyWith(color: ink)),
+          _WholeWords(
+            help,
+            style: caregiverBodyStyle(context).copyWith(color: ink),
+          ),
         if (option.pictures case final pictures?) ...[
           const SizedBox(height: 8),
           pictures,
@@ -564,6 +595,9 @@ Future<bool> confirmCaregiverAction(
             horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 40,
             vertical: 24,
           ),
+          // A width of its own, so that a long name in the title is made
+          // smaller rather than split.
+          constraints: const BoxConstraints.tightFor(width: 560),
           backgroundColor: palette.surface,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
@@ -573,7 +607,7 @@ Future<bool> confirmCaregiverAction(
               width: palette.isHighContrast ? 3 : 2,
             ),
           ),
-          title: Text(title, style: titleStyle),
+          title: _WholeWords(title, style: titleStyle),
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -641,7 +675,8 @@ class CaregiverScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
-    final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+    final screen = MediaQuery.sizeOf(context);
+    final isTablet = screen.shortestSide >= 600;
     // Text here starts at 18 to 28 logical pixels, so the system text size
     // is honored up to twice that, as in settings.
     return MediaQuery.withClampedTextScaling(
@@ -652,10 +687,18 @@ class CaregiverScaffold extends StatelessWidget {
             toolbarHeight: 72,
             backgroundColor: palette.background,
             foregroundColor: palette.ink,
-            title: _WholeWords(
-              title,
-              style: caregiverTitleStyle(context),
-              maxLines: 1,
+            // Two lines, smaller if need be, rather than a title cut off.
+            title: DefaultTextStyle.merge(
+              softWrap: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 68),
+                child: FittedText(
+                  title,
+                  minFontSize: 18,
+                  textAlign: TextAlign.start,
+                  style: caregiverTitleStyle(context).copyWith(height: 1.15),
+                ),
+              ),
             ),
             actions: [?action],
             actionsPadding: const EdgeInsets.only(right: 12),
@@ -690,11 +733,19 @@ class CaregiverScaffold extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: 720,
-                      maxHeight: MediaQuery.sizeOf(context).height / 2,
+                      maxHeight: screen.height / 2,
                     ),
-                    child: Padding(
+                    child: Container(
+                      width: double.infinity,
                       padding: EdgeInsets.all(isTablet ? 24 : 16),
-                      child: status,
+                      // On a short screen it grows no more than the title,
+                      // so a long message leaves room for the list.
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: isTablet || screen.height >= 800
+                            ? 2
+                            : 1.34,
+                        child: status,
+                      ),
                     ),
                   ),
                 ),

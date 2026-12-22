@@ -24,14 +24,25 @@ Future<void> _pump(
   WidgetTester tester,
   Widget child, {
   bool highContrast = false,
+  String title = 'Test',
+  Widget? status,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: buildCareBridgeTheme(highContrast: highContrast),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: CaregiverScaffold(title: 'Test', children: [child]),
+    home: CaregiverScaffold(title: title, status: status, children: [child]),
   ),
 );
+
+/// Text twice as large, on the smallest phone unless [size] says otherwise.
+void _useLargeText(WidgetTester tester, {Size size = const Size(320, 568)}) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
 
 void main() {
   setUpAll(loadSdkFonts);
@@ -114,6 +125,123 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(picked, [WordSize.large]);
     });
+
+    testWidgets('stay in place but cannot be picked while they are '
+        'off', (tester) async {
+      await _pump(
+        tester,
+        const CaregiverOptions(
+          name: 'word-size',
+          options: [
+            CaregiverOption(WordSize.standard, 'Standard'),
+            CaregiverOption(WordSize.large, 'Large'),
+          ],
+          selected: WordSize.standard,
+          onSelect: null,
+        ),
+      );
+      final large = find.byKey(const Key('word-size-large'));
+      expect(
+        tester.getSemantics(large),
+        isSemantics(label: 'Large', isEnabled: false, hasTapAction: false),
+      );
+      final faded = find.ancestor(of: large, matching: find.byType(Opacity));
+      expect(tester.widget<Opacity>(faded).opacity, lessThan(1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(hasFocus(tester, const Key('word-size-standard')), isFalse);
+    });
+  });
+
+  group('on a small phone with large text', () {
+    testWidgets('a switch keeps its words whole, and pressing them changes it '
+        'too', (tester) async {
+      _useLargeText(tester);
+      final changes = <bool>[];
+      await _pump(
+        tester,
+        CaregiverSwitch(
+          name: 'message',
+          icon: Icons.chat_rounded,
+          title: 'Hiện điều vừa chọn',
+          help: 'Lựa chọn đó vẫn được đánh dấu.',
+          value: false,
+          onChanged: changes.add,
+        ),
+      );
+      expectWholeWords(tester);
+      expect(stateOf(tester, 'message'), 'Off');
+      await tester.tap(find.text('Hiện điều vừa chọn'));
+      await tester.tap(find.byKey(const Key('message-switch')));
+      expect(changes, [true, true]);
+
+      // One control for a screen reader and for a keyboard.
+      final label = find.bySemanticsLabel(
+        'Hiện điều vừa chọn\nLựa chọn đó vẫn được đánh dấu.',
+      );
+      expect(
+        tester.getSemantics(label),
+        isSemantics(isToggled: false, hasTapAction: true),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      expect(changes, [true, true, true]);
+    });
+
+    testWidgets('a link keeps its words whole', (tester) async {
+      _useLargeText(tester);
+      var opened = 0;
+      await _pump(
+        tester,
+        CaregiverLink(
+          key: const Key('link'),
+          icon: Icons.translate_rounded,
+          title: 'Languages and voices',
+          value: 'Vietnamese, English',
+          onPressed: () => opened++,
+        ),
+      );
+      expectWholeWords(tester);
+      await tester.tap(find.byKey(const Key('link')));
+      expect(opened, 1);
+    });
+
+    testWidgets('a long title is whole, on two lines', (tester) async {
+      _useLargeText(tester);
+      const title = 'Languages and voices of this board';
+      await _pump(tester, const SizedBox(), title: title);
+      expectWholeWords(tester);
+      final place = tester.getRect(find.text(title));
+      expect(place.top, greaterThanOrEqualTo(0));
+      expect(place.bottom, lessThanOrEqualTo(72));
+      expect(place.height, greaterThan(40));
+    });
+
+    testWidgets('a long message leaves room for the list above it', (
+      tester,
+    ) async {
+      const status = CaregiverStatus(
+        message:
+            'This device has no voice for Vietnamese. You can add one in the '
+            'device’s settings.',
+        isProblem: true,
+      );
+      double textScale() =>
+          MediaQuery.textScalerOf(tester.element(find.byType(CaregiverStatus)))
+              .scale(1);
+
+      _useLargeText(tester);
+      await _pump(tester, const Text('Above'), status: status);
+      expectWholeWords(tester);
+      expect(tester.getSize(find.byType(ListView)).height, greaterThan(200));
+      expect(textScale(), greaterThan(1.3));
+
+      for (final roomy in const [Size(390, 844), Size(1024, 768)]) {
+        _useLargeText(tester, size: roomy);
+        await _pump(tester, const Text('Above'), status: status);
+        expect(textScale(), 2, reason: '$roomy');
+      }
+    });
   });
 
   group('hearing a phrase', () {
@@ -186,6 +314,29 @@ void main() {
         phrases: const [SpokenPhrase('Hello.', BoardLanguage.english)],
       );
       expect(find.byType(CaregiverStatus), findsNothing);
+    });
+
+    testWidgets('stays in place at the bottom of the screen, with what went '
+        'wrong above it', (tester) async {
+      speech.error = StateError('no speech engine');
+      await _pump(
+        tester,
+        const SizedBox(),
+        status: PhrasePreview(
+          buttonKey: const Key('hear'),
+          speech: speech,
+          sound: const SoundPreferences(),
+          phrases: const [SpokenPhrase('Hello.', BoardLanguage.english)],
+          isAtBottom: true,
+        ),
+      );
+      final button = find.byKey(const Key('hear'));
+      final place = tester.getRect(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(button), place);
+      final message = tester.getRect(find.byType(CaregiverStatus));
+      expect(message.bottom, lessThanOrEqualTo(place.top));
     });
 
     testWidgets('says so when the device cannot', (tester) async {

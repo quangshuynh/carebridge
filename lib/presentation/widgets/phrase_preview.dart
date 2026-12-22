@@ -10,7 +10,7 @@ import 'caregiver_widgets.dart';
 
 /// Says [phrases] when pressed, and only then, so a caregiver can hear them
 /// before choosing or saving anything. Pressed again, or when its page is
-/// left, it stops. What cannot be said is explained below the button.
+/// left, it stops. What cannot be said is explained beside the button.
 class PhrasePreview extends StatefulWidget {
   const PhrasePreview({
     required this.speech,
@@ -18,6 +18,7 @@ class PhrasePreview extends StatefulWidget {
     required this.phrases,
     this.label,
     this.buttonKey,
+    this.isAtBottom = false,
     super.key,
   });
   final SpeechService speech;
@@ -29,6 +30,10 @@ class PhrasePreview extends StatefulWidget {
   /// Null is "Hear it".
   final String? label;
   final Key? buttonKey;
+
+  /// Whether it is at the bottom of the screen. An explanation then goes
+  /// above the button instead of below it, so the button stays in place.
+  final bool isAtBottom;
 
   @override
   State<PhrasePreview> createState() => _PhrasePreviewState();
@@ -116,6 +121,9 @@ class _PhrasePreviewState extends State<PhrasePreview> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
+      verticalDirection: widget.isAtBottom
+          ? VerticalDirection.up
+          : VerticalDirection.down,
       children: [
         CaregiverSmallButton(
           key: widget.buttonKey,
@@ -127,7 +135,8 @@ class _PhrasePreviewState extends State<PhrasePreview> {
         ),
         if (problem != null) ...[
           const SizedBox(height: 8),
-          CaregiverStatus(message: problem, isProblem: true),
+          // Smaller where the room at the bottom of the screen is short.
+          Flexible(child: CaregiverStatus(message: problem, isProblem: true)),
         ],
       ],
     );

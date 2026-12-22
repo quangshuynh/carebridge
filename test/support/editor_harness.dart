@@ -1,6 +1,7 @@
 import 'package:carebridge/presentation/choices/choice_detail_screen.dart';
 import 'package:carebridge/presentation/choices/choices_editor_screen.dart';
 import 'package:carebridge/presentation/widgets/communication_choice_card.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,6 +97,32 @@ Future<void> fillForm(
     await tapIn(tester, formList, Key('choice-color-$color'));
   }
   await tester.pump();
+}
+
+/// Whether a keyboard is on the control with [key].
+bool hasFocus(WidgetTester tester, Key key) {
+  var isInside = false;
+  FocusManager.instance.primaryFocus?.context?.visitAncestorElements((element) {
+    isInside = element.widget.key == key;
+    return !isInside;
+  });
+  return isInside;
+}
+
+/// Presses Tab until the keyboard is on the control with [key].
+Future<void> tabTo(WidgetTester tester, Key key) async {
+  for (var presses = 0; presses < 40; presses++) {
+    if (hasFocus(tester, key)) return;
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+  }
+  fail('Tab never reaches $key');
+}
+
+/// Goes back one page with the arrow in the title bar.
+Future<void> goBack(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
 }
 
 /// Choice ids on the board, in reading order.
