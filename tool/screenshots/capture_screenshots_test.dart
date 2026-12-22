@@ -13,11 +13,11 @@ import 'dart:ui' as ui;
 import 'package:carebridge/app.dart';
 import 'package:carebridge/domain/display_preferences.dart';
 import 'package:carebridge/services/display_preferences_store.dart';
-import 'package:carebridge/services/speech_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../test/support/fake_speech_service.dart';
 import '../../test/support/sdk_fonts.dart';
 
 const _outputDirectory = 'docs/images/screenshots';
@@ -73,7 +73,7 @@ void main() {
         RepaintBoundary(
           key: boundaryKey,
           child: CareBridgeApp(
-            speechService: const _SilentSpeech(),
+            speechService: FakeSpeechService(),
             displayPreferencesStore: _FixedPreferences(
               DisplayPreferences(highContrast: shot.highContrast),
             ),
@@ -98,14 +98,6 @@ void main() {
       });
     });
   }
-}
-
-class _SilentSpeech implements SpeechService {
-  const _SilentSpeech();
-  @override
-  Future<void> speak(String phrase) async {}
-  @override
-  Future<void> stop() async {}
 }
 
 class _FixedPreferences implements DisplayPreferencesStore {

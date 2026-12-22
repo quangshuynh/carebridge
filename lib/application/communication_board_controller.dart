@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/board/board_language.dart';
 import '../domain/communication_models.dart';
+import '../domain/preferences/preferences.dart';
 import '../services/speech_service.dart';
 import '../services/tactile_feedback.dart';
 
@@ -45,7 +47,9 @@ class CommunicationBoardController extends ChangeNotifier {
     notifyListeners();
     unawaited(_acknowledge());
     try {
-      await speechService.speak(choice.spokenPhrase);
+      await speechService.speak([
+        SpokenPhrase(choice.spokenPhrase, BoardLanguage.english),
+      ], sound: const SoundPreferences());
     } catch (_) {
       // Speech is an enhancement. Visual communication remains successful
       // when a platform voice is unavailable or fails.
