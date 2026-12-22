@@ -3050,6 +3050,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes are saved at once.'**
   String get editIdle;
+
+  /// At the bottom of a page of settings. Unlike a change to a board, a change to a setting is used at once, whether or not it could be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'A setting could not be saved. It will be lost when CareBridge closes. Try again.'**
+  String get settingsNotSaved;
 }
 
 class _AppLocalizationsDelegate

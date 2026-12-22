@@ -78,7 +78,7 @@ An import replaces boards and preferences together. `import` saves both or neith
 
 ### PreferencesController
 
-Look, sound, touch, and settings language. Unlike a change to a board, a change here applies at once and is then saved, because someone who needs high contrast needs it now. A change made while saved preferences are still being read wins over them. When saving fails, the change still holds until CareBridge closes.
+Look, sound, touch, and settings language. Unlike a change to a board, a change here applies at once and is then saved, because someone who needs high contrast needs it now. A change made while saved preferences are still being read wins over them. When saving fails, the change still holds until CareBridge closes, and `isSaved` tells the settings pages to say so.
 
 ### BoardBackupController
 

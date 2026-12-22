@@ -5,6 +5,7 @@ import '../../domain/preferences/preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/preferences_status.dart';
 import 'touch_practice.dart';
 
 /// How long a finger rests on a choice before it is chosen, and when the
@@ -22,6 +23,7 @@ class TouchScreen extends StatelessWidget {
       return CaregiverScaffold(
         title: messages.touchTitle,
         listKey: const Key('touch-list'),
+        status: preferencesStatus(context, app.preferences),
         children: [
           CaregiverSection(
             title: messages.touchHold,

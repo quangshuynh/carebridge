@@ -21,6 +21,7 @@ import 'settings/touch_screen.dart';
 import 'widgets/board_edit_status.dart';
 import 'widgets/caregiver_widgets.dart';
 import 'widgets/focus_ring.dart';
+import 'widgets/preferences_status.dart';
 
 /// Caregiver-facing settings, reached from the board by a deliberate hold.
 /// Changes apply at once and are kept on the device.
@@ -34,177 +35,155 @@ class SettingsScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final messages = context.messages;
-    return CaregiverScaffold(
-      title: messages.settingsTitle,
-      listKey: const Key('settings-list'),
-      action: _MenuLanguageButton(preferences: app.preferences),
-      children: [
-        ListenableBuilder(
-          listenable: app.library,
-          builder: (context, _) =>
-              switch (boardLoadProblem(messages, app.library.condition)) {
-                null => const SizedBox.shrink(),
-                final problem => Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: CaregiverStatus(
-                    key: const Key('settings-load-problem'),
-                    message: problem,
-                    isProblem: true,
-                  ),
-                ),
-              },
-        ),
-        ListenableBuilder(
-          listenable: app.preferences,
-          builder: (context, _) => CaregiverSwitch(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      app.preferences,
+      app.library,
+      app.settingsCode,
+    ]),
+    builder: (context, _) {
+      final messages = context.messages;
+      final Preferences(:display, :sound, :touch) = app.preferences.preferences;
+      final board = app.library.active;
+      final isLoaded = app.library.isLoaded;
+      return CaregiverScaffold(
+        title: messages.settingsTitle,
+        listKey: const Key('settings-list'),
+        action: _MenuLanguageButton(preferences: app.preferences),
+        status: preferencesStatus(context, app.preferences),
+        children: [
+          if (boardLoadProblem(messages, app.library.condition)
+              case final problem?) ...[
+            CaregiverStatus(
+              key: const Key('settings-load-problem'),
+              message: problem,
+              isProblem: true,
+            ),
+            const SizedBox(height: 24),
+          ],
+          CaregiverSwitch(
             name: 'high-contrast',
             icon: Icons.contrast_rounded,
             title: messages.highContrast,
-            value: app.preferences.preferences.display.highContrast,
+            value: display.highContrast,
             onChanged: (value) => app.preferences.updateDisplay(
               (display) => display.copyWith(highContrast: value),
             ),
           ),
-        ),
-        if (MediaQuery.highContrastOf(context))
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              messages.systemHighContrastNote,
-              key: const Key('system-high-contrast-note'),
-              style: caregiverBodyStyle(context),
-            ),
-          ),
-        const SizedBox(height: 32),
-        CaregiverButton(
-          key: const Key('settings-done'),
-          icon: Icons.arrow_back_rounded,
-          label: messages.backToBoard,
-          filled: true,
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        const SizedBox(height: 48),
-        CaregiverSection(
-          title: messages.choicesTitle,
-          help: messages.settingsChoicesBody,
-          children: [
-            CaregiverButton(
-              key: const Key('settings-edit-choices'),
-              icon: Icons.grid_view_rounded,
-              label: messages.editChoices,
-              onPressed: () => _open(
-                context,
-                (context) => ChoicesEditorScreen(
-                  app: app,
-                  boardId: app.library.active.id,
-                ),
+          if (MediaQuery.highContrastOf(context))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                messages.systemHighContrastNote,
+                key: const Key('system-high-contrast-note'),
+                style: caregiverBodyStyle(context),
               ),
             ),
-            ListenableBuilder(
-              listenable: app.library,
-              builder: (context, _) =>
-                  TryBoardButton(app: app, boardId: app.library.active.id),
-            ),
-            ListenableBuilder(
-              listenable: app.library,
-              builder: (context, _) => CaregiverLink(
+          const SizedBox(height: 32),
+          CaregiverButton(
+            key: const Key('settings-done'),
+            icon: Icons.arrow_back_rounded,
+            label: messages.backToBoard,
+            filled: true,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(height: 48),
+          CaregiverSection(
+            title: messages.choicesTitle,
+            help: messages.settingsChoicesBody,
+            children: [
+              CaregiverButton(
+                key: const Key('settings-edit-choices'),
+                icon: Icons.grid_view_rounded,
+                label: messages.editChoices,
+                onPressed: () => _open(
+                  context,
+                  (context) => ChoicesEditorScreen(app: app, boardId: board.id),
+                ),
+              ),
+              TryBoardButton(app: app, boardId: board.id),
+              CaregiverLink(
                 key: const Key('settings-boards'),
                 icon: Icons.dashboard_rounded,
                 title: messages.boardListTitle,
                 value: messages.boardListValue(
-                  app.library.active.name,
+                  board.name,
                   app.library.library.boards.length,
                 ),
-                onPressed: app.library.isLoaded
+                onPressed: isLoaded
                     ? () => _open(context, (context) => BoardsScreen(app: app))
                     : null,
               ),
-            ),
-            ListenableBuilder(
-              listenable: app.library,
-              builder: (context, _) => CaregiverLink(
+              CaregiverLink(
                 key: const Key('settings-layout'),
                 icon: Icons.dashboard_customize_rounded,
                 title: messages.layoutTitle,
-                value: layoutSummary(messages, app.library.active.options),
-                onPressed: app.library.isLoaded
+                value: layoutSummary(messages, board.options),
+                onPressed: isLoaded
                     ? () => _open(
                         context,
-                        (context) => BoardLayoutScreen(
-                          app: app,
-                          boardId: app.library.active.id,
-                        ),
+                        (context) =>
+                            BoardLayoutScreen(app: app, boardId: board.id),
                       )
                     : null,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 48),
-        ListenableBuilder(
-          listenable: Listenable.merge([app.preferences, app.library]),
-          builder: (context, _) {
-            final Preferences(:display, :sound, :touch) =
-                app.preferences.preferences;
-            final board = app.library.active;
-            return CaregiverSection(
-              title: messages.settingsLook,
-              children: [
-                CaregiverLink(
-                  key: const Key('settings-look'),
-                  icon: Icons.palette_rounded,
-                  title: messages.lookTitle,
-                  value: lookSummary(messages, display),
-                  onPressed: () =>
-                      _open(context, (context) => LookScreen(app: app)),
+            ],
+          ),
+          const SizedBox(height: 48),
+          CaregiverSection(
+            title: messages.settingsLook,
+            children: [
+              CaregiverLink(
+                key: const Key('settings-look'),
+                icon: Icons.palette_rounded,
+                title: messages.lookTitle,
+                value: lookSummary(messages, display),
+                onPressed: () =>
+                    _open(context, (context) => LookScreen(app: app)),
+              ),
+              CaregiverLink(
+                key: const Key('settings-touch'),
+                icon: Icons.touch_app_rounded,
+                title: messages.touchTitle,
+                value: holdTimeName(messages, touch.hold),
+                onPressed: () =>
+                    _open(context, (context) => TouchScreen(app: app)),
+              ),
+              CaregiverLink(
+                key: const Key('settings-sound'),
+                icon: Icons.volume_up_rounded,
+                title: messages.soundTitle,
+                value: soundSummary(messages, sound),
+                onPressed: () =>
+                    _open(context, (context) => SoundScreen(app: app)),
+              ),
+              CaregiverLink(
+                key: const Key('settings-languages'),
+                icon: Icons.translate_rounded,
+                title: messages.languageTitle,
+                value: languagesSummary(board),
+                onPressed: () => _open(
+                  context,
+                  (context) => LanguagesScreen(app: app, boardId: board.id),
                 ),
-                CaregiverLink(
-                  key: const Key('settings-touch'),
-                  icon: Icons.touch_app_rounded,
-                  title: messages.touchTitle,
-                  value: holdTimeName(messages, touch.hold),
-                  onPressed: () =>
-                      _open(context, (context) => TouchScreen(app: app)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 48),
+          CaregiverSection(
+            title: messages.resetSectionTitle,
+            help: messages.resetSectionHelp,
+            children: [
+              CaregiverLink(
+                key: const Key('settings-versions'),
+                icon: Icons.history_rounded,
+                title: messages.versionListTitle,
+                onPressed: () => _open(
+                  context,
+                  (context) => EarlierVersionsScreen(app: app),
                 ),
-                CaregiverLink(
-                  key: const Key('settings-sound'),
-                  icon: Icons.volume_up_rounded,
-                  title: messages.soundTitle,
-                  value: soundSummary(messages, sound),
-                  onPressed: () =>
-                      _open(context, (context) => SoundScreen(app: app)),
-                ),
-                CaregiverLink(
-                  key: const Key('settings-languages'),
-                  icon: Icons.translate_rounded,
-                  title: messages.languageTitle,
-                  value: languagesSummary(board),
-                  onPressed: () => _open(
-                    context,
-                    (context) => LanguagesScreen(app: app, boardId: board.id),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 48),
-        CaregiverSection(
-          title: messages.resetSectionTitle,
-          help: messages.resetSectionHelp,
-          children: [
-            CaregiverLink(
-              key: const Key('settings-versions'),
-              icon: Icons.history_rounded,
-              title: messages.versionListTitle,
-              onPressed: () =>
-                  _open(context, (context) => EarlierVersionsScreen(app: app)),
-            ),
-            ListenableBuilder(
-              listenable: app.settingsCode,
-              builder: (context, _) => CaregiverLink(
+              ),
+              CaregiverLink(
                 key: const Key('settings-code'),
                 icon: Icons.lock_rounded,
                 title: messages.codeTitle,
@@ -217,24 +196,24 @@ class SettingsScreen extends StatelessWidget {
                       SettingsCodeScreen(settingsCode: app.settingsCode),
                 ),
               ),
-            ),
-            CaregiverLink(
-              key: const Key('settings-start-over'),
-              icon: Icons.restart_alt_rounded,
-              title: messages.resetTitle,
-              onPressed: () =>
-                  _open(context, (context) => StartOverScreen(app: app)),
-            ),
+              CaregiverLink(
+                key: const Key('settings-start-over'),
+                icon: Icons.restart_alt_rounded,
+                title: messages.resetTitle,
+                onPressed: () =>
+                    _open(context, (context) => StartOverScreen(app: app)),
+              ),
+            ],
+          ),
+          // Last, so its messages never move the controls above.
+          if (app.backup case final backup?) ...[
+            const SizedBox(height: 48),
+            BackupSettingsSection(controller: backup),
           ],
-        ),
-        // Last, so its messages never move the controls above.
-        if (app.backup case final backup?) ...[
-          const SizedBox(height: 48),
-          BackupSettingsSection(controller: backup),
         ],
-      ],
-    );
-  }
+      );
+    },
+  );
 }
 
 /// Shows settings in the other language at once. It is named in that

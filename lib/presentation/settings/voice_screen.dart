@@ -8,6 +8,7 @@ import '../../services/speech_service.dart';
 import '../messages.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/phrase_preview.dart';
+import '../widgets/preferences_status.dart';
 
 /// Which of the device's voices says one language. The button to hear it stays
 /// at the bottom of the screen, because a device can have dozens of voices.
@@ -25,14 +26,25 @@ class VoiceScreen extends StatelessWidget {
       return CaregiverScaffold(
         title: messages.voiceFor(_languageName(messages, language)),
         listKey: const Key('voice-list'),
-        status: PhrasePreview(
-          buttonKey: const Key('voice-hear'),
-          speech: app.services.speech,
-          sound: sound,
-          phrases: [
-            SpokenPhrase(boardMessages(language).voiceSample, language),
+        status: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            if (preferencesStatus(context, app.preferences) case final status?)
+              Flexible(flex: 2, child: status),
+            Flexible(
+              child: PhrasePreview(
+                buttonKey: const Key('voice-hear'),
+                speech: app.services.speech,
+                sound: sound,
+                phrases: [
+                  SpokenPhrase(boardMessages(language).voiceSample, language),
+                ],
+                isAtBottom: true,
+              ),
+            ),
           ],
-          isAtBottom: true,
         ),
         children: [
           Text(

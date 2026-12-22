@@ -275,7 +275,6 @@ class BoardLibraryController extends ChangeNotifier {
       }
     }
     if (settings == null) return store.save(next.boards);
-    final before = preferences.preferences;
     var areSettingsSaved = false;
     try {
       await store.save(
@@ -286,11 +285,7 @@ class BoardLibraryController extends ChangeNotifier {
         },
       );
     } catch (_) {
-      if (areSettingsSaved) {
-        try {
-          await preferences.persist(before);
-        } catch (_) {}
-      }
+      if (areSettingsSaved) await preferences.save();
       rethrow;
     }
   }

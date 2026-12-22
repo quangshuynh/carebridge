@@ -5,13 +5,15 @@ import '../services/preferences_store.dart';
 
 /// Owns the display, sound, and touch preferences. The board never waits for
 /// storage: it starts with the standard preferences and switches once saved
-/// ones are read. A storage failure keeps a change for this session.
+/// ones are read. A change that cannot be saved is used all the same, until
+/// the app closes.
 class PreferencesController extends ChangeNotifier {
   PreferencesController({this.store});
 
   /// Null keeps preferences in memory only.
   final PreferencesStore? store;
   Preferences _preferences = Preferences.standard;
+  bool _isSaved = true;
   bool _isDisposed = false;
 
   /// While the saved preferences are being read: the changes made meanwhile,
@@ -20,6 +22,10 @@ class PreferencesController extends ChangeNotifier {
   List<Preferences Function(Preferences current)>? _early;
 
   Preferences get preferences => _preferences;
+
+  /// False once a change could not be saved, until one can. It is then lost
+  /// when the app closes.
+  bool get isSaved => _isSaved;
 
   /// Reads saved preferences once at startup. A change made before the read
   /// finishes is newer, so it is kept; all others are as saved.
@@ -37,27 +43,37 @@ class PreferencesController extends ChangeNotifier {
     _use(
       early.fold(saved ?? Preferences.standard, (now, change) => change(now)),
     );
-    if (early.isNotEmpty) await _save();
+    if (early.isNotEmpty) await save();
   }
 
-  /// Changes some preferences at once; saving never delays or undoes it.
+  /// Changes some preferences at once; saving never delays or undoes it. One
+  /// that could not be saved can be made again to try once more.
   Future<void> update(Preferences Function(Preferences current) change) async {
     final next = change(_preferences);
-    if (_isDisposed || next == _preferences) return;
+    if (_isDisposed || (next == _preferences && _isSaved)) return;
     _use(next);
     // Saved before the earlier ones are read, it would replace them all.
     if (_early case final early?) {
       early.add(change);
     } else {
-      await _save();
+      await save();
     }
   }
 
-  Future<void> _save() async {
+  /// Saves the preferences in use, and says with [isSaved] whether it could.
+  Future<void> save() async {
     if (_isDisposed) return;
     try {
-      await store?.save(_preferences);
-    } catch (_) {}
+      await persist(_preferences);
+    } catch (_) {
+      _noteSaved(false);
+    }
+  }
+
+  void _noteSaved(bool isSaved) {
+    if (_isDisposed || isSaved == _isSaved) return;
+    _isSaved = isSaved;
+    notifyListeners();
   }
 
   Future<void> updateDisplay(
@@ -85,6 +101,7 @@ class PreferencesController extends ChangeNotifier {
   Future<void> persist(Preferences preferences) async {
     if (_isDisposed) throw StateError('Preferences are disposed.');
     await store?.save(preferences);
+    _noteSaved(true);
   }
 
   /// Uses [preferences], already saved with [persist].
@@ -97,6 +114,7 @@ class PreferencesController extends ChangeNotifier {
   Future<void> erase() async {
     await store?.erase();
     adopt(Preferences.standard);
+    _noteSaved(true);
   }
 
   void _use(Preferences preferences) {

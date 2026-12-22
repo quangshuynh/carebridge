@@ -1341,5 +1341,9 @@
   "editIdle": "Changes are saved at once.",
   "@editIdle": {
     "description": "At the bottom of the pages that change boards, beside Undo and Redo, while there is nothing to say about a change."
+  },
+  "settingsNotSaved": "A setting could not be saved. It will be lost when CareBridge closes. Try again.",
+  "@settingsNotSaved": {
+    "description": "At the bottom of a page of settings. Unlike a change to a board, a change to a setting is used at once, whether or not it could be saved."
   }
 }

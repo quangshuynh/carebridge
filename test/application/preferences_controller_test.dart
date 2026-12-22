@@ -63,11 +63,56 @@ void main() {
     expect(store.saveCount, 0);
   });
 
-  test('a change that cannot be saved lasts for this session', () async {
-    create();
-    store.saveError = StateError('disk full');
-    await controller.update((_) => _large);
-    expect(controller.preferences, _large);
+  group('a change that cannot be saved', () {
+    setUp(() async {
+      create();
+      expect(controller.isSaved, isTrue);
+      store.saveError = StateError('disk full');
+      await controller.update((_) => _large);
+    });
+
+    test('lasts for this session, and says that it is not saved', () {
+      expect(controller.preferences, _large);
+      expect(controller.isSaved, isFalse);
+      // Once for the change, and once when it turned out not to be saved.
+      expect(notifications, 2);
+    });
+
+    test('is saved with the next change', () async {
+      store.saveError = null;
+      await controller.updateSound((sound) => sound.copyWith(speaks: false));
+      expect(controller.isSaved, isTrue);
+      expect(store.saved!.display.wordSize, WordSize.large);
+      expect(store.saved!.sound.speaks, isFalse);
+      expect(notifications, 4);
+    });
+
+    test('can be tried again without changing anything', () async {
+      await controller.update((_) => _large);
+      expect(controller.isSaved, isFalse);
+      expect(notifications, 2, reason: 'nothing new');
+      store.saveError = null;
+      await controller.update((_) => _large);
+      expect(controller.isSaved, isTrue);
+      expect(store.saved, _large);
+      expect(notifications, 3);
+    });
+
+    test(
+      'is no longer missing once everything is replaced or erased',
+      () async {
+        store.saveError = null;
+        const other = Preferences(menuLanguage: MenuLanguage.vietnamese);
+        await controller.replaceWith(other);
+        expect(controller.isSaved, isTrue);
+
+        store.saveError = StateError('disk full');
+        await controller.update((_) => _large);
+        expect(controller.isSaved, isFalse);
+        await controller.erase();
+        expect(controller.isSaved, isTrue);
+      },
+    );
   });
 
   test('a change made before the saved preferences are read wins, and every '

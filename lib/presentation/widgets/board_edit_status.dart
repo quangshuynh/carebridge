@@ -80,6 +80,7 @@ class BoardEditBar extends StatelessWidget {
     required this.library,
     required this.messageKey,
     this.saved,
+    this.otherwise,
     this.isClosing = false,
     super.key,
   });
@@ -91,6 +92,10 @@ class BoardEditBar extends StatelessWidget {
   /// Says more about a saved change than that it was saved.
   final String? saved;
 
+  /// Takes the place of the usual words while there is no message about a
+  /// change to the boards.
+  final Widget? otherwise;
+
   /// Whether the page is on its way out, and the next one says what changed.
   final bool isClosing;
 
@@ -99,18 +104,21 @@ class BoardEditBar extends StatelessWidget {
     final messages = context.messages;
     final result = library.lastResult;
     final news = isClosing ? null : _news(messages, result, saved);
-    final message = CaregiverStatus(
-      key: news == null ? const Key('edit-idle') : messageKey,
-      message: news ?? messages.editIdle,
-      isProblem: news != null && !result!.isSaved,
-      isNews: news != null,
-      inTurnWith: [
-        messages.editIdle,
-        saved ?? messages.editSaved,
-        messages.editUndone,
-        messages.editRedone,
-      ],
-    );
+    final message = switch (otherwise) {
+      final otherwise? when news == null => otherwise,
+      _ => CaregiverStatus(
+        key: news == null ? const Key('edit-idle') : messageKey,
+        message: news ?? messages.editIdle,
+        isProblem: news != null && !result!.isSaved,
+        isNews: news != null,
+        inTurnWith: [
+          messages.editIdle,
+          saved ?? messages.editSaved,
+          messages.editUndone,
+          messages.editRedone,
+        ],
+      ),
+    };
     CaregiverSmallButton undo({required bool staysOnOneLine}) =>
         CaregiverSmallButton(
           key: const Key('edit-undo'),

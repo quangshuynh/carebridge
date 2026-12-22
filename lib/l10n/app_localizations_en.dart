@@ -1883,4 +1883,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editIdle => 'Changes are saved at once.';
+
+  @override
+  String get settingsNotSaved =>
+      'A setting could not be saved. It will be lost when CareBridge closes. Try again.';
 }

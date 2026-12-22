@@ -1852,4 +1852,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editIdle => 'Thay đổi được lưu ngay.';
+
+  @override
+  String get settingsNotSaved =>
+      'Có cài đặt không lưu được. Khi đóng CareBridge thì sẽ mất. Hãy thử lại.';
 }

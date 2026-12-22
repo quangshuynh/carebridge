@@ -10,6 +10,7 @@ import '../messages.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/communication_confirmation.dart';
+import '../widgets/preferences_status.dart';
 
 /// How the board looks, under a picture of it that follows every change.
 class LookScreen extends StatelessWidget {
@@ -26,6 +27,7 @@ class LookScreen extends StatelessWidget {
       return CaregiverScaffold(
         title: messages.lookTitle,
         listKey: const Key('look-list'),
+        status: preferencesStatus(context, app.preferences),
         children: [
           _BoardPicture(
             board: app.library.active,

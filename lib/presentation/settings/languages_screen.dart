@@ -14,6 +14,7 @@ import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/missing_page.dart';
+import '../widgets/preferences_status.dart';
 import 'voice_screen.dart';
 
 /// The language settings are read in, and everything about the languages of
@@ -78,6 +79,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
         status: BoardEditBar(
           library: _library,
           messageKey: const Key('languages-status'),
+          otherwise: preferencesStatus(context, _app.preferences),
         ),
         children: [
           CaregiverSection(
@@ -94,9 +96,13 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                     ),
                 ],
                 selected: _app.preferences.preferences.menuLanguage,
-                onSelect: (option) => _app.preferences.update(
-                  (preferences) => preferences.copyWith(menuLanguage: option),
-                ),
+                onSelect: (option) {
+                  // Not about the boards, as the last message still may be.
+                  _library.clearResult();
+                  _app.preferences.update(
+                    (preferences) => preferences.copyWith(menuLanguage: option),
+                  );
+                },
               ),
             ],
           ),

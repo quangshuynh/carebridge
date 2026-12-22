@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/phrase_preview.dart';
+import '../widgets/preferences_status.dart';
 
 /// What is heard and felt when something is chosen.
 class SoundScreen extends StatelessWidget {
@@ -30,6 +31,7 @@ class SoundScreen extends StatelessWidget {
       return CaregiverScaffold(
         title: messages.soundTitle,
         listKey: const Key('sound-list'),
+        status: preferencesStatus(context, app.preferences),
         children: [
           CaregiverSwitch(
             name: 'speaks',

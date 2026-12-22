@@ -87,4 +87,4 @@ Three separate actions, each saying what it changes and asking first:
 
 ## How settings are saved
 
-Look, sound, and touch change at once and are then saved on the device. If saving fails, the change still holds until CareBridge closes. They apply to every board.
+Look, sound, and touch change at once and are then saved on the device. If saving fails, the change still holds until CareBridge closes, and a message at the bottom of the page says so. They apply to every board.

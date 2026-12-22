@@ -490,5 +490,6 @@
   "choicesRecovered": "Không đọc được các bảng đã lưu, nên đang dùng phiên bản trước đó gần nhất. Những phiên bản khác nằm trong “{page}”.",
   "importBoardsTitle": "Thay các bảng và cài đặt?",
   "importBoardsBody": "Những gì đang có trong CareBridge sẽ được thay bằng bản sao lưu này.",
-  "editIdle": "Thay đổi được lưu ngay."
+  "editIdle": "Thay đổi được lưu ngay.",
+  "settingsNotSaved": "Có cài đặt không lưu được. Khi đóng CareBridge thì sẽ mất. Hãy thử lại."
 }
