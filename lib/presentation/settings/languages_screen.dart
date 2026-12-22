@@ -13,6 +13,7 @@ import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/missing_page.dart';
 import 'voice_screen.dart';
 
 /// The language settings are read in, and everything about the languages of
@@ -62,6 +63,15 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
     builder: (context, _) {
       final messages = context.messages;
       final board = _library.library.byId(widget.boardId);
+      // Undoing may take the board itself away.
+      if (board == null) {
+        return MissingPage(
+          library: _library,
+          name: 'languages',
+          title: messages.languageTitle,
+          message: messages.boardGone,
+        );
+      }
       return CaregiverScaffold(
         title: messages.languageTitle,
         listKey: const Key('languages-list'),
@@ -92,14 +102,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
             ],
           ),
           const SizedBox(height: 48),
-          if (board == null)
-            Text(
-              messages.languageBoardMissing,
-              key: const Key('languages-board-missing'),
-              style: caregiverBodyStyle(context),
-            )
-          else
-            ..._boardSections(messages, board),
+          ..._boardSections(messages, board),
         ],
       );
     },
@@ -317,3 +320,7 @@ class _MissingWordsSection extends StatelessWidget {
     );
   }
 }
+
+/// The languages of [board], for a link to this page.
+String languagesSummary(Board board) =>
+    [for (final language in board.languages.used) language.ownName].join(', ');

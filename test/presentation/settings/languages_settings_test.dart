@@ -317,8 +317,7 @@ void main() {
       expect(find.textContaining('My choices'), findsNothing);
     });
 
-    testWidgets('are gone with the board, and the language of settings can '
-        'still be changed', (tester) async {
+    testWidgets('are gone with the board', (tester) async {
       await start(tester);
       await holdSettingsButton(tester);
       final app = careBridge(tester);
@@ -330,13 +329,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('This board is no longer on this device.'),
-        findsOneWidget,
-      );
+      expect(find.text('This board is no longer here.'), findsOneWidget);
       expect(find.byKey(const Key('shown-en')), findsNothing);
-      await tapIn(tester, _list, const Key('menu-language-vi'));
-      expect(find.text('Bảng này không còn trên thiết bị.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('languages-back-to-board')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('communication-grid')), findsOneWidget);
     });
 
     testWidgets('can be set with a keyboard', (tester) async {

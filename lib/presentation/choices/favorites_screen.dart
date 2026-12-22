@@ -8,11 +8,11 @@ import '../../domain/board/board.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/missing_page.dart';
 import 'choice_detail_screen.dart';
 import 'choice_row.dart';
 import 'choice_text.dart';
 import 'edit_news.dart';
-import 'missing_page.dart';
 
 /// The favorites of a board, in the order the favorites page shows them.
 /// Choices become favorites, or stop being one, on their own pages.
@@ -85,7 +85,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> with EditNews {
           library: library,
           name: 'favorites',
           title: messages.favoritesTitle,
-          message: messages.choicesBoardMissing,
+          message: messages.boardGone,
         );
       }
       final ids = board.favoriteIds;

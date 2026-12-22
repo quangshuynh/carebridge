@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/board_library_controller.dart';
 import '../messages.dart';
-import '../widgets/board_edit_status.dart';
-import '../widgets/caregiver_widgets.dart';
+import 'board_edit_status.dart';
+import 'caregiver_widgets.dart';
 
 /// Shown by a page when what it is about has gone, for example after undoing
 /// the change that added it. Its status bar can bring it back.

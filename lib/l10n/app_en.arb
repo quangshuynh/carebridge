@@ -832,7 +832,6 @@
   "languageSelf": "The word for “I” in Vietnamese",
   "languageSelfHelp": "Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.",
   "languageSelfNone": "Leave it out",
-  "languageBoardMissing": "This board is no longer on this device.",
   "voiceSection": "Voices",
   "voiceFor": "Voice for {language}",
   "@voiceFor": {
@@ -911,7 +910,6 @@
     }
   },
   "choicesNotInUse": "This board is not in use now.",
-  "choicesBoardMissing": "This board is no longer here.",
   "choicesInFolder": "These choices open from “{name}” on the board.",
   "@choicesInFolder": {
     "description": "On the page of the choices in a folder. {name} is what its button shows.",

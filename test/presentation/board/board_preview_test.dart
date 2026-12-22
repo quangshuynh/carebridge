@@ -10,11 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/board_harness.dart';
+import '../../support/editor_harness.dart';
 import '../../support/fake_board_library_store.dart';
 import '../../support/fake_recent_choices_store.dart';
 import '../../support/fake_speech_service.dart';
 import '../../support/sample_boards.dart';
 import '../../support/sdk_fonts.dart';
+import '../../support/settings_harness.dart';
 
 var _time = DateTime(2026);
 
@@ -118,6 +120,16 @@ void main() {
     expect(board.sessionEvents, isEmpty);
     expect(recentStore.saved, isEmpty);
     expect(find.byKey(const Key('selected-check')), findsNothing);
+  });
+
+  testWidgets('opens from settings, and leads back there', (tester) async {
+    await _pump(tester);
+    await holdSettingsButton(tester);
+    await tapIn(tester, settingsList, const Key('try-board'));
+    expect(find.byType(BoardPreviewScreen), findsOneWidget);
+    expect(boardOrder(tester), ['food', 'drink', 'rest', 'yes', 'no']);
+    await _tap(tester, _close);
+    expect(find.byKey(settingsList), findsOneWidget);
   });
 
   testWidgets('shows a board that is not in use without putting it to use', (

@@ -4,6 +4,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/presentation/widgets/communication_choice_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,9 +66,36 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a picture of the board follows every change', (tester) async {
+    store = FakeBoardLibraryStore(
+      libraryOf([for (var i = 1; i <= 6; i++) englishChoice('choice$i')]),
+    );
+    await openLayout(tester);
+    Finder shown(Finder finder) => find.descendant(
+      of: find.byKey(const Key('board-picture')),
+      matching: finder,
+    );
+    final cards = shown(find.byType(CommunicationChoiceCard));
+    expect(cards, findsNWidgets(6));
+    await tapIn(tester, _layout, const Key('layout-page-size-4'));
+    positionOf(tester, _layout).jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(cards, findsNWidgets(4));
+    expect(shown(find.byKey(const Key('board-clear'))), findsNothing);
+    await tapIn(tester, _layout, const Key('layout-clear-switch'));
+    positionOf(tester, _layout).jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(shown(find.byKey(const Key('board-clear'))), findsOneWidget);
+  });
+
   testWidgets('every number of choices can be picked, and none moves when '
       'another is', (tester) async {
     await openLayout(tester);
+    await reveal(
+      tester,
+      _layout,
+      find.byKey(const Key('layout-page-size-all')),
+    );
     List<Rect> places() => [
       for (final id in ['all', ...BoardOptions.pageSizes])
         tester.getRect(find.byKey(Key('layout-page-size-$id'))),

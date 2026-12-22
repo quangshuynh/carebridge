@@ -12,9 +12,9 @@ import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/choice_picture.dart';
 import '../widgets/fitted_text.dart';
+import '../widgets/missing_page.dart';
 import 'choice_text.dart';
 import 'edit_news.dart';
-import 'missing_page.dart';
 import 'picture_row.dart';
 
 /// Suggested choices by topic. Pressing one only marks it; every marked one
@@ -130,7 +130,7 @@ class _ReadyMadeChoicesScreenState extends State<ReadyMadeChoicesScreen>
             name: 'ready',
             title: messages.readyTitle,
             message: board == null
-                ? messages.choicesBoardMissing
+                ? messages.boardGone
                 : messages.folderMissing,
           );
         }

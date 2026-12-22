@@ -9,9 +9,9 @@ import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/choice_picture.dart';
+import '../widgets/missing_page.dart';
 import 'choice_text.dart';
 import 'edit_news.dart';
-import 'missing_page.dart';
 import 'picture_row.dart';
 
 /// Every place on the board a choice could go: the first page, the quick

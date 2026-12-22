@@ -5,6 +5,7 @@ import '../../domain/preferences/preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/caregiver_widgets.dart';
+import 'touch_practice.dart';
 
 /// How long a finger rests on a choice before it is chosen, and when the
 /// same choice counts again.
@@ -69,6 +70,8 @@ class TouchScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 48),
+          TouchPractice(app: app),
         ],
       );
     },

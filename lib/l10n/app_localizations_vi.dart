@@ -1268,9 +1268,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get languageSelfNone => 'Không xưng';
 
   @override
-  String get languageBoardMissing => 'Bảng này không còn trên thiết bị.';
-
-  @override
   String get voiceSection => 'Giọng đọc';
 
   @override
@@ -1335,9 +1332,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get choicesNotInUse => 'Bảng này hiện không được dùng.';
-
-  @override
-  String get choicesBoardMissing => 'Bảng này không còn nữa.';
 
   @override
   String choicesInFolder(String name) {

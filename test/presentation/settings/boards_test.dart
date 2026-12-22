@@ -106,6 +106,31 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a board that is not in use can be tried and put in another '
+      'language from its own page', (tester) async {
+    await openBoard(tester, 'board-2');
+    await tapIn(tester, _board, const Key('try-board'));
+    expect(choiceFinder('bus'), findsOneWidget);
+    expect(choiceFinder('food'), findsNothing);
+    await tester.tap(find.byKey(const Key('preview-close')));
+    await tester.pumpAndSettle();
+
+    final languages = find.byKey(const Key('board-languages'));
+    await reveal(tester, _board, languages);
+    expect(textIn('board-languages', 'English'), findsOneWidget);
+    await tester.tap(languages);
+    await tester.pumpAndSettle();
+    await tapIn(tester, const Key('languages-list'), const Key('shown-en-vi'));
+    expect(store.saved!.byId('board-2')!.languages.shown, [
+      BoardLanguage.english,
+      BoardLanguage.vietnamese,
+    ]);
+    expect(store.saved!.active.languages.shown, [BoardLanguage.english]);
+    await goBack(tester);
+    await reveal(tester, _board, languages);
+    expect(textIn('board-languages', 'English, Tiếng Việt'), findsOneWidget);
+  });
+
   group('using a board', () {
     testWidgets('takes its own button, after which the board shows it', (
       tester,
@@ -449,8 +474,14 @@ void main() {
     for (var step = 0; step < 2; step++) {
       await undo(tester);
     }
-    expect(find.byKey(const Key('board-gone')), findsOneWidget);
+    // It is seen although the page was scrolled down before.
+    expect(
+      find.byKey(const Key('board-missing')).hitTestable(),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('board-use')), findsNothing);
+    await redo(tester);
+    expect(find.byKey(const Key('board-missing')), findsNothing);
   });
 
   for (final (name, size, textScale, preferences) in settingsPageSizes) {

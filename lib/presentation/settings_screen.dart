@@ -4,6 +4,7 @@ import '../application/care_bridge.dart';
 import '../application/preferences_controller.dart';
 import '../domain/preferences/preferences.dart';
 import 'backup_settings_section.dart';
+import 'board/board_preview.dart';
 import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
 import 'choices/choices_editor_screen.dart';
@@ -103,6 +104,11 @@ class SettingsScreen extends StatelessWidget {
             ),
             ListenableBuilder(
               listenable: app.library,
+              builder: (context, _) =>
+                  TryBoardButton(app: app, boardId: app.library.active.id),
+            ),
+            ListenableBuilder(
+              listenable: app.library,
               builder: (context, _) => CaregiverLink(
                 key: const Key('settings-boards'),
                 icon: Icons.dashboard_rounded,
@@ -174,10 +180,7 @@ class SettingsScreen extends StatelessWidget {
                   key: const Key('settings-languages'),
                   icon: Icons.translate_rounded,
                   title: messages.languageTitle,
-                  value: [
-                    for (final language in board.languages.used)
-                      language.ownName,
-                  ].join(', '),
+                  value: languagesSummary(board),
                   onPressed: () => _open(
                     context,
                     (context) => LanguagesScreen(app: app, boardId: board.id),

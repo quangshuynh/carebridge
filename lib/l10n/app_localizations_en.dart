@@ -1281,9 +1281,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSelfNone => 'Leave it out';
 
   @override
-  String get languageBoardMissing => 'This board is no longer on this device.';
-
-  @override
   String get voiceSection => 'Voices';
 
   @override
@@ -1348,9 +1345,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choicesNotInUse => 'This board is not in use now.';
-
-  @override
-  String get choicesBoardMissing => 'This board is no longer here.';
 
   @override
   String choicesInFolder(String name) {

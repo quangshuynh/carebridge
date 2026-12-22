@@ -5,15 +5,18 @@ import '../../application/care_bridge.dart';
 import '../../domain/board/board.dart';
 import '../../domain/board/board_library.dart';
 import '../../domain/board/board_text.dart';
+import '../board/board_preview.dart';
 import '../care_bridge_theme.dart';
 import '../choices/choices_editor_screen.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/missing_page.dart';
 import '../widgets/fitted_text.dart';
 import 'board_form_screen.dart';
 import 'board_layout_screen.dart';
 import 'board_summary.dart';
+import 'languages_screen.dart';
 
 /// One board: use it, change it, copy it, or delete it.
 class BoardScreen extends StatefulWidget {
@@ -92,6 +95,15 @@ class _BoardScreenState extends State<BoardScreen> {
       final library = _library.library;
       final board = library.byId(widget.boardId);
       final isInUse = widget.boardId == library.activeId;
+      // Undoing may take the board itself away.
+      if (board == null) {
+        return MissingPage(
+          library: _library,
+          name: 'board',
+          title: messages.boardTitle,
+          message: messages.boardGone,
+        );
+      }
       return CaregiverScaffold(
         title: messages.boardTitle,
         listKey: const Key('board-list'),
@@ -101,17 +113,7 @@ class _BoardScreenState extends State<BoardScreen> {
           key: const Key('board-status'),
           saved: _done ?? (isInUse ? null : messages.boardSavedNotInUse),
         ),
-        children: [
-          // Undoing may take the board itself away.
-          if (board == null)
-            Text(
-              messages.boardGone,
-              key: const Key('board-gone'),
-              style: caregiverBodyStyle(context),
-            )
-          else
-            ..._children(board, isInUse: isInUse, isFull: library.isFull),
-        ],
+        children: _children(board, isInUse: isInUse, isFull: library.isFull),
       );
     },
   );
@@ -155,6 +157,8 @@ class _BoardScreenState extends State<BoardScreen> {
         ),
       ),
       const SizedBox(height: 12),
+      TryBoardButton(app: widget.app, boardId: board.id),
+      const SizedBox(height: 12),
       CaregiverLink(
         key: const Key('board-layout'),
         icon: Icons.dashboard_customize_rounded,
@@ -162,6 +166,16 @@ class _BoardScreenState extends State<BoardScreen> {
         value: layoutSummary(messages, board.options),
         onPressed: () => _open(
           (context) => BoardLayoutScreen(app: widget.app, boardId: board.id),
+        ),
+      ),
+      const SizedBox(height: 12),
+      CaregiverLink(
+        key: const Key('board-languages'),
+        icon: Icons.translate_rounded,
+        title: messages.languageTitle,
+        value: languagesSummary(board),
+        onPressed: () => _open(
+          (context) => LanguagesScreen(app: widget.app, boardId: board.id),
         ),
       ),
       const SizedBox(height: 12),

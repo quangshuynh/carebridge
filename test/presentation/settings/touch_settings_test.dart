@@ -43,6 +43,29 @@ void main() {
     await openFromSettings(tester, const Key('settings-touch'));
   }
 
+  testWidgets('what is picked can be tried at the end of the page', (
+    tester,
+  ) async {
+    await openTouch(tester);
+    await tapIn(tester, _list, const Key('hold-time-1000'));
+    final count = find.byKey(const Key('touch-tried'));
+    await reveal(tester, _list, count);
+    Future<void> hold(Duration duration) async {
+      final finger = await tester.startGesture(
+        tester.getCenter(inList(_list, choiceFinder('food'))),
+      );
+      await tester.pump(duration);
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    await hold(const Duration(milliseconds: 700));
+    expect(tester.widget<Text>(count).data, 'Not chosen yet');
+    await hold(const Duration(milliseconds: 1100));
+    expect(tester.widget<Text>(count).data, 'Chosen once');
+    expect(speech.requests, isEmpty);
+  });
+
   for (final (key, hold, name) in const [
     ('hold-time-none', HoldTime.none, 'Choose at once'),
     ('hold-time-300', HoldTime.short, 'Hold for 0.3 seconds'),

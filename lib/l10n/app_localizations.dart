@@ -2151,12 +2151,6 @@ abstract class AppLocalizations {
   /// **'Leave it out'**
   String get languageSelfNone;
 
-  /// No description provided for @languageBoardMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'This board is no longer on this device.'**
-  String get languageBoardMissing;
-
   /// No description provided for @voiceSection.
   ///
   /// In en, this message translates to:
@@ -2252,12 +2246,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This board is not in use now.'**
   String get choicesNotInUse;
-
-  /// No description provided for @choicesBoardMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'This board is no longer here.'**
-  String get choicesBoardMissing;
 
   /// On the page of the choices in a folder. {name} is what its button shows.
   ///

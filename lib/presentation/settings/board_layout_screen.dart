@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../application/care_bridge.dart';
 import '../../domain/board/board.dart';
 import '../../l10n/app_localizations.dart';
+import '../board/board_preview.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/missing_page.dart';
 
 /// How many choices one board shows at once, and its extra buttons. Changes
 /// are saved at once.
@@ -32,6 +34,15 @@ class BoardLayoutScreen extends StatelessWidget {
       final body = caregiverBodyStyle(context);
       final library = app.library.library;
       final board = library.byId(boardId);
+      // Undoing may take the board itself away.
+      if (board == null) {
+        return MissingPage(
+          library: app.library,
+          name: 'layout',
+          title: messages.layoutTitle,
+          message: messages.boardGone,
+        );
+      }
       return CaregiverScaffold(
         title: messages.layoutTitle,
         listKey: const Key('layout-list'),
@@ -44,89 +55,80 @@ class BoardLayoutScreen extends StatelessWidget {
               : messages.boardSavedNotInUse,
         ),
         children: [
-          // Undoing may take the board itself away.
-          if (board == null)
+          if (library.boards.length > 1) ...[
             Text(
-              messages.boardGone,
-              key: const Key('layout-board-gone'),
-              style: body,
-            )
-          else ...[
-            if (library.boards.length > 1) ...[
-              Text(
-                messages.layoutOf(board.name),
-                key: const Key('layout-board'),
-                style: body.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 24),
-            ],
-            CaregiverSection(
-              title: messages.layoutPageTitle,
-              help: messages.layoutPageHelp,
-              children: [
-                CaregiverOptions(
-                  name: 'layout-page-size',
-                  options: [
-                    CaregiverOption<int?>(
-                      null,
-                      messages.layoutAllAtOnce,
-                      id: 'all',
-                    ),
-                    for (final size in BoardOptions.pageSizes)
-                      CaregiverOption<int?>(size, '$size'),
-                  ],
-                  selected: board.options.choicesPerPage,
-                  onSelect: (size) =>
-                      _change((options) => options.withChoicesPerPage(size)),
-                ),
-                CaregiverSwitch(
-                  name: 'layout-keep-places',
-                  icon: Icons.push_pin_rounded,
-                  title: messages.layoutKeepPlaces,
-                  help: messages.layoutKeepPlacesHelp,
-                  value: board.options.keepsPlaces,
-                  onChanged: (value) => _change(
-                    (options) => options.copyWith(keepsPlaces: value),
-                  ),
-                ),
-              ],
+              messages.layoutOf(board.name),
+              key: const Key('layout-board'),
+              style: body.copyWith(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 32),
-            CaregiverSection(
-              title: messages.layoutButtonsTitle,
-              children: [
-                CaregiverSwitch(
-                  name: 'layout-favorites',
-                  icon: Icons.star_rounded,
-                  title: messages.layoutFavorites,
-                  help: messages.layoutFavoritesHelp,
-                  value: board.options.showsFavorites,
-                  onChanged: (value) => _change(
-                    (options) => options.copyWith(showsFavorites: value),
-                  ),
-                ),
-                CaregiverSwitch(
-                  name: 'layout-recent',
-                  icon: Icons.history_rounded,
-                  title: messages.layoutRecent,
-                  help: messages.layoutRecentHelp,
-                  value: board.options.showsRecent,
-                  onChanged: (value) => _change(
-                    (options) => options.copyWith(showsRecent: value),
-                  ),
-                ),
-                CaregiverSwitch(
-                  name: 'layout-clear',
-                  icon: Icons.backspace_outlined,
-                  title: messages.layoutClear,
-                  help: messages.layoutClearHelp,
-                  value: board.options.showsClear,
-                  onChanged: (value) =>
-                      _change((options) => options.copyWith(showsClear: value)),
-                ),
-              ],
-            ),
+            const SizedBox(height: 24),
           ],
+          BoardPicture(app: app, board: board),
+          const SizedBox(height: 32),
+          CaregiverSection(
+            title: messages.layoutPageTitle,
+            help: messages.layoutPageHelp,
+            children: [
+              CaregiverOptions(
+                name: 'layout-page-size',
+                options: [
+                  CaregiverOption<int?>(
+                    null,
+                    messages.layoutAllAtOnce,
+                    id: 'all',
+                  ),
+                  for (final size in BoardOptions.pageSizes)
+                    CaregiverOption<int?>(size, '$size'),
+                ],
+                selected: board.options.choicesPerPage,
+                onSelect: (size) =>
+                    _change((options) => options.withChoicesPerPage(size)),
+              ),
+              CaregiverSwitch(
+                name: 'layout-keep-places',
+                icon: Icons.push_pin_rounded,
+                title: messages.layoutKeepPlaces,
+                help: messages.layoutKeepPlacesHelp,
+                value: board.options.keepsPlaces,
+                onChanged: (value) =>
+                    _change((options) => options.copyWith(keepsPlaces: value)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 32),
+          CaregiverSection(
+            title: messages.layoutButtonsTitle,
+            children: [
+              CaregiverSwitch(
+                name: 'layout-favorites',
+                icon: Icons.star_rounded,
+                title: messages.layoutFavorites,
+                help: messages.layoutFavoritesHelp,
+                value: board.options.showsFavorites,
+                onChanged: (value) => _change(
+                  (options) => options.copyWith(showsFavorites: value),
+                ),
+              ),
+              CaregiverSwitch(
+                name: 'layout-recent',
+                icon: Icons.history_rounded,
+                title: messages.layoutRecent,
+                help: messages.layoutRecentHelp,
+                value: board.options.showsRecent,
+                onChanged: (value) =>
+                    _change((options) => options.copyWith(showsRecent: value)),
+              ),
+              CaregiverSwitch(
+                name: 'layout-clear',
+                icon: Icons.backspace_outlined,
+                title: messages.layoutClear,
+                help: messages.layoutClearHelp,
+                value: board.options.showsClear,
+                onChanged: (value) =>
+                    _change((options) => options.copyWith(showsClear: value)),
+              ),
+            ],
+          ),
           const SizedBox(height: 32),
           CaregiverButton(
             key: const Key('layout-back-to-board'),

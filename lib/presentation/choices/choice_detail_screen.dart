@@ -9,11 +9,11 @@ import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/communication_choice_card.dart';
+import '../widgets/missing_page.dart';
 import 'choice_form_screen.dart';
 import 'choice_text.dart';
 import 'choices_editor_screen.dart';
 import 'edit_news.dart';
-import 'missing_page.dart';
 import 'move_choice_screen.dart';
 
 /// One choice: a preview, then buttons that stay in the same place however

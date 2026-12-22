@@ -8,13 +8,13 @@ import '../../domain/vocabulary/ready_made_boards.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
+import '../widgets/missing_page.dart';
 import 'choice_detail_screen.dart';
 import 'choice_form_screen.dart';
 import 'choice_row.dart';
 import 'choice_text.dart';
 import 'edit_news.dart';
 import 'favorites_screen.dart';
-import 'missing_page.dart';
 import 'ready_made_choices_screen.dart';
 
 /// Every choice in one place of a board, shown or hidden, in board order: on
@@ -82,9 +82,7 @@ class _ChoicesEditorScreenState extends State<ChoicesEditorScreen>
           library: library,
           name: 'choices',
           title: messages.choicesTitle,
-          message: board == null
-              ? messages.choicesBoardMissing
-              : messages.folderMissing,
+          message: board == null ? messages.boardGone : messages.folderMissing,
         );
       }
       // Buttons stay enabled while a change saves, so keyboard and switch
