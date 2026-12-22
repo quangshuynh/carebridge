@@ -26,6 +26,7 @@ nav:
       - Architecture: architecture.md
       - Contributing: contributing.md
       - Device validation: device-validation.md
+      - Status and next steps: roadmap.md
 
 theme:
   name: material
