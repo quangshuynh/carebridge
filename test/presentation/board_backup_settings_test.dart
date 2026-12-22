@@ -487,6 +487,7 @@ void main() {
         await _tapInSettings(tester, _import);
         expect(tester.takeException(), isNull);
         expect(find.text('Replace current settings?'), findsOneWidget);
+        expectWholeWords(tester);
         await tester.ensureVisible(find.byKey(const Key('import-confirm')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('import-confirm')));

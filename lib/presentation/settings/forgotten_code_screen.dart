@@ -134,13 +134,13 @@ class _HoldButtonState extends State<_HoldButton> {
       label: messages.codeHold,
       onTap: widget.onAsk,
       excludeSemantics: true,
-      child: FocusableActionDetector(
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) => widget.onAsk(),
-          ),
-        },
-        child: FocusRing(
+      child: FocusRing(
+        child: FocusableActionDetector(
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) => widget.onAsk(),
+            ),
+          },
           child: Listener(
             onPointerDown: _start,
             onPointerMove: _follow,

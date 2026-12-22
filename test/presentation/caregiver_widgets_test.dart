@@ -7,6 +7,7 @@ import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/l10n/app_localizations.dart';
 import 'package:carebridge/presentation/care_bridge_theme.dart';
 import 'package:carebridge/presentation/widgets/caregiver_widgets.dart';
+import 'package:carebridge/presentation/widgets/focus_ring.dart';
 import 'package:carebridge/presentation/widgets/phrase_preview.dart';
 import 'package:carebridge/services/speech_service.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import '../support/board_harness.dart';
 import '../support/editor_harness.dart';
 import '../support/fake_board_library_store.dart';
 import '../support/fake_speech_service.dart';
+import '../support/focus_rings.dart';
 import '../support/sdk_fonts.dart';
 import '../support/settings_harness.dart';
 
@@ -106,6 +108,68 @@ void main() {
         expect(tester.getRect(shorten), place);
       }
       expect(isLong, isFalse);
+    });
+  });
+
+  group('a question', () {
+    late List<bool> answers;
+
+    Future<void> ask(WidgetTester tester) async {
+      answers = [];
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => CaregiverSmallButton(
+            key: const Key('ask'),
+            icon: Icons.star_rounded,
+            label: 'Ask',
+            onPressed: () async => answers.add(
+              await confirmCaregiverAction(
+                context,
+                dialogKey: const Key('question'),
+                title: 'Delete this board?',
+                message: '“Grandmother’s house” is deleted. You can undo this.',
+                cancelLabel: 'Keep this board',
+                confirmLabel: 'Delete board',
+                cancelKey: const Key('keep'),
+                confirmKey: const Key('delete'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('ask')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows which answer a keyboard or switch is on, the safe one '
+        'first', (tester) async {
+      _useLargeText(tester);
+      for (final (presses, answer) in const [(1, 'keep'), (2, 'delete')]) {
+        await ask(tester);
+        expectWholeWords(tester);
+        for (var press = 0; press < presses; press++) {
+          await pressTab(tester);
+        }
+        expect(hasFocus(tester, Key(answer)), isTrue);
+        expect(
+          expectWholeRing(tester, answer).deflate(FocusRing.extent),
+          tester.getRect(find.byKey(Key(answer))),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(answers, [answer == 'delete']);
+      }
+    });
+
+    testWidgets('changes nothing when it is left without an answer', (
+      tester,
+    ) async {
+      await ask(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('question')), findsNothing);
+      expect(answers, [false]);
     });
   });
 

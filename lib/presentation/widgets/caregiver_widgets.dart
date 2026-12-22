@@ -34,8 +34,13 @@ bool _isCramped(BuildContext context, {required double taken}) =>
 /// Words on as many lines as they need, smaller only where one of them would
 /// otherwise be split or cut off, as large text would be on a narrow screen.
 class _WholeWords extends StatelessWidget {
-  const _WholeWords(this.text, {this.style = const TextStyle()});
+  const _WholeWords(
+    this.text, {
+    this.style = const TextStyle(),
+    this.textAlign = TextAlign.start,
+  });
   final String text;
+  final TextAlign textAlign;
 
   /// Added to the style around it.
   final TextStyle style;
@@ -45,7 +50,7 @@ class _WholeWords extends StatelessWidget {
     text,
     maxLines: 100,
     minFontSize: 18,
-    textAlign: TextAlign.start,
+    textAlign: textAlign,
     style: style,
   );
 }
@@ -565,7 +570,7 @@ class CaregiverStatus extends StatelessWidget {
   }
 }
 
-/// Asks before something that cannot be undone. Resolves to true only when
+/// Asks before something is replaced or deleted. Resolves to true only when
 /// the caregiver picks [confirmLabel]; dismissing keeps everything as it is.
 Future<bool> confirmCaregiverAction(
   BuildContext context, {
@@ -576,79 +581,135 @@ Future<bool> confirmCaregiverAction(
   required String confirmLabel,
   required Key cancelKey,
   required Key confirmKey,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    animationStyle: caregiverDialogAnimation(context),
-    builder: (context) {
-      final palette = CareBridgePalette.of(context);
-      final titleStyle = caregiverTitleStyle(context);
-      final shape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      );
-      return MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 2,
-        child: AlertDialog(
-          key: dialogKey,
-          scrollable: true,
-          // Large text needs the width of a narrow screen for whole words.
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 40,
-            vertical: 24,
-          ),
-          // A width of its own, so that a long name in the title is made
-          // smaller rather than split.
-          constraints: const BoxConstraints.tightFor(width: 560),
-          backgroundColor: palette.surface,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(
-              color: palette.outline,
-              width: palette.isHighContrast ? 3 : 2,
-            ),
-          ),
-          title: _WholeWords(title, style: titleStyle),
-          content: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(message, style: TextStyle(color: palette.ink, fontSize: 20)),
-              const SizedBox(height: 24),
-              // The safe choice comes first.
-              OutlinedButton(
+}) => askCaregiver(
+  context,
+  (context) => CaregiverQuestion(
+    dialogKey: dialogKey,
+    title: title,
+    cancelLabel: cancelLabel,
+    confirmLabel: confirmLabel,
+    cancelKey: cancelKey,
+    confirmKey: confirmKey,
+    children: [CaregiverQuestionText(message)],
+  ),
+);
+
+/// Shows a [CaregiverQuestion]. False when it is dismissed.
+Future<bool> askCaregiver(BuildContext context, WidgetBuilder question) async =>
+    await showDialog<bool>(
+      context: context,
+      animationStyle: caregiverDialogAnimation(context),
+      builder: question,
+    ) ??
+    false;
+
+/// A dialog that says what would happen in [children] and asks whether it
+/// should. The safe answer comes first.
+class CaregiverQuestion extends StatelessWidget {
+  const CaregiverQuestion({
+    required this.dialogKey,
+    required this.title,
+    required this.children,
+    required this.cancelLabel,
+    required this.confirmLabel,
+    required this.cancelKey,
+    required this.confirmKey,
+    super.key,
+  });
+  final Key dialogKey;
+  final String title;
+  final List<Widget> children;
+  final String cancelLabel;
+  final String confirmLabel;
+  final Key cancelKey;
+  final Key confirmKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = CareBridgePalette.of(context);
+    final titleStyle = caregiverTitleStyle(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+    );
+    const buttonSize = Size.fromHeight(72);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 2,
+      child: AlertDialog(
+        key: dialogKey,
+        scrollable: true,
+        // Large text needs the width of a narrow screen for whole words.
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: MediaQuery.sizeOf(context).width < 360 ? 16 : 40,
+          vertical: 24,
+        ),
+        // A width of its own, so that a long name in the title is made
+        // smaller rather than split.
+        constraints: const BoxConstraints.tightFor(width: 560),
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: caregiverBorder(palette),
+        ),
+        title: _WholeWords(title, style: titleStyle),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ...children,
+            const SizedBox(height: 24),
+            FocusRing(
+              child: OutlinedButton(
                 key: cancelKey,
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(72),
+                  minimumSize: buttonSize,
                   foregroundColor: palette.ink,
                   backgroundColor: palette.surface,
                   textStyle: titleStyle,
-                  side: BorderSide(color: palette.outline, width: 2),
+                  side: caregiverBorder(palette),
                   shape: shape,
                 ),
                 onPressed: () => Navigator.of(context).pop(false),
-                child: Text(cancelLabel, textAlign: TextAlign.center),
+                child: _WholeWords(cancelLabel, textAlign: TextAlign.center),
               ),
-              const SizedBox(height: 12),
-              FilledButton(
+            ),
+            const SizedBox(height: 16),
+            FocusRing(
+              child: FilledButton(
                 key: confirmKey,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(72),
+                  minimumSize: buttonSize,
                   backgroundColor: palette.selectedSurface,
                   foregroundColor: palette.onSelectedSurface,
                   textStyle: titleStyle,
                   shape: shape,
                 ),
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(confirmLabel, textAlign: TextAlign.center),
+                child: _WholeWords(confirmLabel, textAlign: TextAlign.center),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
-    },
+      ),
+    );
+  }
+}
+
+/// One thing a [CaregiverQuestion] says.
+class CaregiverQuestionText extends StatelessWidget {
+  const CaregiverQuestionText(this.text, {this.isBold = false, super.key});
+  final String text;
+  final bool isBold;
+
+  @override
+  Widget build(BuildContext context) => _WholeWords(
+    text,
+    style: TextStyle(
+      color: CareBridgePalette.of(context).ink,
+      fontSize: 20,
+      fontWeight: isBold ? FontWeight.w800 : FontWeight.w400,
+    ),
   );
-  return confirmed ?? false;
 }
 
 /// A caregiver screen: clamped text scaling, a large title, a centered,
@@ -691,16 +752,27 @@ class CaregiverScaffold extends StatelessWidget {
             toolbarHeight: 72,
             backgroundColor: palette.background,
             foregroundColor: palette.ink,
+            leadingWidth: 72,
+            leading: ModalRoute.canPopOf(context) ?? false
+                ? const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: FocusRing(radius: 28, child: BackButton()),
+                  )
+                : null,
+            titleSpacing: 4,
             // Two lines, smaller if need be, rather than a title cut off.
             title: DefaultTextStyle.merge(
               softWrap: true,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 68),
-                child: FittedText(
-                  title,
-                  minFontSize: 18,
-                  textAlign: TextAlign.start,
-                  style: caregiverTitleStyle(context).copyWith(height: 1.15),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 68),
+                  child: FittedText(
+                    title,
+                    minFontSize: 18,
+                    textAlign: TextAlign.start,
+                    style: caregiverTitleStyle(context).copyWith(height: 1.15),
+                  ),
                 ),
               ),
             ),

@@ -71,19 +71,14 @@ class BackupSettingsSection extends StatelessWidget {
     var confirmed = false;
     try {
       if (context.mounted) {
-        confirmed =
-            await showDialog<bool>(
-              context: context,
-              animationStyle: MediaQuery.disableAnimationsOf(context)
-                  ? AnimationStyle.noAnimation
-                  : null,
-              builder: (context) => ImportConfirmationDialog(
-                preferences: controller.preferences.preferences,
-                library: controller.library.library,
-                incoming: backup,
-              ),
-            ) ??
-            false;
+        confirmed = await askCaregiver(
+          context,
+          (context) => ImportQuestion(
+            preferences: controller.preferences.preferences,
+            library: controller.library.library,
+            incoming: backup,
+          ),
+        );
       }
     } finally {
       if (confirmed) {
@@ -115,19 +110,17 @@ class BackupSettingsSection extends StatelessWidget {
             const SizedBox(height: 8),
             Text(messages.backupBody, style: bodyStyle),
             const SizedBox(height: 16),
-            _BackupButton(
+            CaregiverButton(
               key: const Key('backup-export'),
               icon: Icons.save_alt_rounded,
               label: messages.backupExport,
-              textStyle: textStyle,
               onPressed: busy ? null : controller.export,
             ),
             const SizedBox(height: 12),
-            _BackupButton(
+            CaregiverButton(
               key: const Key('backup-import'),
               icon: Icons.restore_page_rounded,
               label: messages.backupImport,
-              textStyle: textStyle,
               onPressed: busy ? null : () => _import(context),
             ),
             // Below both buttons, so a message never moves them.
@@ -160,43 +153,6 @@ class BackupSettingsSection extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _BackupButton extends StatelessWidget {
-  const _BackupButton({
-    required this.icon,
-    required this.label,
-    required this.textStyle,
-    required this.onPressed,
-    super.key,
-  });
-  final IconData icon;
-  final String label;
-  final TextStyle textStyle;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = CareBridgePalette.of(context);
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(72),
-        alignment: AlignmentDirectional.centerStart,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        backgroundColor: palette.surface,
-        foregroundColor: palette.ink,
-        textStyle: textStyle,
-        side: BorderSide(
-          color: palette.outline,
-          width: palette.isHighContrast ? 3 : 2,
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-      onPressed: onPressed,
-      icon: Icon(icon, size: 36),
-      label: Text(label),
     );
   }
 }
@@ -256,8 +212,8 @@ class _BackupStatus extends StatelessWidget {
 }
 
 /// Shows exactly what an import would change and asks before replacing.
-class ImportConfirmationDialog extends StatelessWidget {
-  const ImportConfirmationDialog({
+class ImportQuestion extends StatelessWidget {
+  const ImportQuestion({
     required this.preferences,
     required this.library,
     required this.incoming,
@@ -297,125 +253,67 @@ class ImportConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
-    final palette = CareBridgePalette.of(context);
-    final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-    final titleStyle = TextStyle(
-      color: palette.ink,
-      fontSize: isTablet ? 28 : 24,
-      fontWeight: FontWeight.w800,
-    );
-    final bodyStyle = TextStyle(color: palette.ink, fontSize: 20);
     final now = preferences.display;
     final after = incoming.preferencesOver(preferences).display;
     final hasOneBoard =
         library.boards.length == 1 && incoming.library?.boards.length == 1;
-    final buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-    );
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 2,
-      child: AlertDialog(
-        key: const Key('import-confirmation'),
-        scrollable: true,
-        backgroundColor: palette.surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(
-            color: palette.outline,
-            width: palette.isHighContrast ? 3 : 2,
+    return CaregiverQuestion(
+      dialogKey: const Key('import-confirmation'),
+      title: messages.importTitle,
+      cancelLabel: messages.importCancel,
+      confirmLabel: messages.importConfirm,
+      cancelKey: const Key('import-cancel'),
+      confirmKey: const Key('import-confirm'),
+      children: [
+        CaregiverQuestionText(messages.importBody),
+        const SizedBox(height: 16),
+        CaregiverQuestionText(
+          messages.importHighContrast(
+            _onOff(messages, now.highContrast),
+            _onOff(messages, after.highContrast),
           ),
+          key: const Key('import-summary-high-contrast'),
+          isBold: true,
         ),
-        title: Text(messages.importTitle, style: titleStyle),
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(messages.importBody, style: bodyStyle),
-            const SizedBox(height: 16),
-            Text(
-              messages.importHighContrast(
-                _onOff(messages, now.highContrast),
-                _onOff(messages, after.highContrast),
+        if (incoming.hasAllPreferences) ...[
+          const SizedBox(height: 8),
+          CaregiverQuestionText(messages.importAllSettings),
+        ],
+        const SizedBox(height: 16),
+        if (incoming.library case final boards?) ...[
+          CaregiverQuestionText(
+            hasOneBoard
+                ? messages.importChoicesAfter(
+                    _choicesSummary(messages, boards.active),
+                  )
+                : messages.importBoardsAfter(_boardsSummary(messages, boards)),
+            key: const Key('import-summary-choices'),
+            isBold: true,
+          ),
+          if (incoming.media.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            CaregiverQuestionText(
+              messages.importMedia(
+                _count(incoming, MediaKind.photo),
+                _count(incoming, MediaKind.recording),
               ),
-              key: const Key('import-summary-high-contrast'),
-              style: bodyStyle.copyWith(fontWeight: FontWeight.w800),
-            ),
-            if (incoming.hasAllPreferences) ...[
-              const SizedBox(height: 8),
-              Text(messages.importAllSettings, style: bodyStyle),
-            ],
-            const SizedBox(height: 16),
-            if (incoming.library case final boards?) ...[
-              Text(
-                hasOneBoard
-                    ? messages.importChoicesAfter(
-                        _choicesSummary(messages, boards.active),
-                      )
-                    : messages.importBoardsAfter(
-                        _boardsSummary(messages, boards),
-                      ),
-                key: const Key('import-summary-choices'),
-                style: bodyStyle.copyWith(fontWeight: FontWeight.w800),
-              ),
-              if (incoming.media.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  messages.importMedia(
-                    _count(incoming, MediaKind.photo),
-                    _count(incoming, MediaKind.recording),
-                  ),
-                  key: const Key('import-summary-media'),
-                  style: bodyStyle,
-                ),
-              ],
-              const SizedBox(height: 8),
-              Text(
-                hasOneBoard
-                    ? messages.importChoicesNow(
-                        _choicesSummary(messages, library.active),
-                      )
-                    : messages.importBoardsNow(
-                        _boardsSummary(messages, library),
-                      ),
-                style: bodyStyle,
-              ),
-            ] else
-              Text(
-                messages.importNoChoices,
-                key: const Key('import-summary-choices'),
-                style: bodyStyle,
-              ),
-            const SizedBox(height: 24),
-            OutlinedButton(
-              key: const Key('import-cancel'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(72),
-                foregroundColor: palette.ink,
-                backgroundColor: palette.surface,
-                textStyle: titleStyle,
-                side: BorderSide(color: palette.outline, width: 2),
-                shape: buttonShape,
-              ),
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(messages.importCancel),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('import-confirm'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(72),
-                backgroundColor: palette.selectedSurface,
-                foregroundColor: palette.onSelectedSurface,
-                textStyle: titleStyle,
-                shape: buttonShape,
-              ),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(messages.importConfirm),
+              key: const Key('import-summary-media'),
             ),
           ],
-        ),
-      ),
+          const SizedBox(height: 8),
+          CaregiverQuestionText(
+            hasOneBoard
+                ? messages.importChoicesNow(
+                    _choicesSummary(messages, library.active),
+                  )
+                : messages.importBoardsNow(_boardsSummary(messages, library)),
+          ),
+        ] else
+          CaregiverQuestionText(
+            messages.importNoChoices,
+            key: const Key('import-summary-choices'),
+          ),
+      ],
     );
   }
 }

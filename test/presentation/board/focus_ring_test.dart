@@ -5,41 +5,13 @@ import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/vietnamese_self.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/board_harness.dart';
 import '../../support/fake_board_library_store.dart';
+import '../../support/focus_rings.dart';
 import '../../support/sdk_fonts.dart';
-
-final _ring = find.byWidgetPredicate(
-  (widget) => switch (widget.key) {
-    ValueKey<String>(:final value) => const {
-      'focus-ring',
-      'choice-focus-ring',
-      'stop-focus-ring',
-    }.contains(value),
-    _ => false,
-  },
-);
-
-/// The part of the screen in which [box] is painted.
-Rect _paintedArea(RenderObject box, Rect screen) {
-  var area = screen;
-  var child = box;
-  while (child.parent != null) {
-    final parent = child.parent!;
-    final clip = parent.describeApproximatePaintClip(child);
-    if (clip != null) {
-      area = area.intersect(
-        MatrixUtils.transformRect(parent.getTransformTo(null), clip),
-      );
-    }
-    child = parent;
-  }
-  return area.inflate(0.01);
-}
 
 /// Everything on the board that can be pressed, and the message.
 Map<String, Rect> _controls(WidgetTester tester, Board board) => {
@@ -97,20 +69,11 @@ void main() {
             BoardLibrary(boards: [board], activeId: board.id),
           ),
         );
-        final screen = Offset.zero & size;
         final reached = <String>{};
         for (var presses = 0; presses < 40; presses++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pumpAndSettle();
-          // After the last control a keyboard leaves the app.
-          if (_ring.evaluate().isEmpty) break;
-          final ring = tester.getRect(_ring);
+          if (!await pressTab(tester)) break;
+          final ring = expectWholeRing(tester, '$size');
           final where = '$size: the ring at $ring';
-          expect(
-            _paintedArea(tester.renderObject(_ring), screen).intersect(ring),
-            ring,
-            reason: '$where is whole',
-          );
           final controls = _controls(tester, board);
           final inside = [
             for (final MapEntry(:key, value: rect) in controls.entries)
