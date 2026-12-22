@@ -26,7 +26,8 @@ List<(BoardLanguage, String)> wordsIn(
 }
 
 /// One text, or one in each of two languages above each other with the first
-/// more prominent, whole and as large as their space allows.
+/// more prominent, whole and as large as their space allows. A space too
+/// small for both keeps the first.
 class BilingualText extends StatelessWidget {
   const BilingualText(
     this.lines, {
@@ -44,33 +45,24 @@ class BilingualText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget line(int index) {
-      final (language, text) = lines[index];
-      return FittedText(
-        text,
-        maxLines: maxLines,
-        minFontSize: index == 0 ? minFontSize : minFontSize - 2,
-        textAlign: textAlign,
-        // The language decides which letter forms and line breaks are used.
-        style: style.copyWith(
-          locale: language.locale,
-          fontSize: index == 0 ? null : style.fontSize! * 0.75,
-          fontWeight: index == 0 ? null : FontWeight.w600,
-        ),
-      );
-    }
-
-    if (lines.length < 2) return lines.isEmpty ? const SizedBox() : line(0);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: switch (textAlign) {
-        TextAlign.center => CrossAxisAlignment.center,
-        _ => CrossAxisAlignment.start,
-      },
-      children: [
-        for (var i = 0; i < lines.length; i++)
-          Flexible(flex: i == 0 ? 3 : 2, child: line(i)),
+    if (lines.isEmpty) return const SizedBox();
+    return FittedLines(
+      [
+        for (final (i, (language, text)) in lines.indexed)
+          FittedLine(
+            text,
+            // The language decides which letter forms and line breaks are
+            // used.
+            style.copyWith(
+              locale: language.locale,
+              fontWeight: i == 0 ? null : FontWeight.w600,
+            ),
+            share: i == 0 ? 1 : 0.75,
+          ),
       ],
+      maxLines: maxLines,
+      minFontSize: minFontSize,
+      textAlign: textAlign,
     );
   }
 }

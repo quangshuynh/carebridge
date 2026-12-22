@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show AttributedString;
 
@@ -67,10 +69,13 @@ class CommunicationChoiceCard extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final markSize = (constraints.biggest.shortestSide * 0.2).clamp(
-                34.0,
+              final size = constraints.biggest;
+              final isWide = _isWide(size);
+              final markSize = (size.shortestSide * 0.2).clamp(
+                math.min<double>(34, size.shortestSide * 0.3),
                 52.0,
               );
+              final markInset = markSize < 34 ? 5.0 : 8.0;
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -78,7 +83,8 @@ class CommunicationChoiceCard extends StatelessWidget {
                     choice: choice,
                     labels: labels,
                     colors: colors,
-                    size: constraints.biggest,
+                    size: size,
+                    isWide: isWide,
                   ),
                   // The light border of a dark board would run into a light
                   // card without a line between them.
@@ -90,20 +96,25 @@ class CommunicationChoiceCard extends StatelessWidget {
                     ),
                   if (choice.opensFolder)
                     Positioned(
-                      left: 8,
-                      top: 8,
+                      left: 6,
+                      top: 6,
                       child: _CardMark(
                         key: const Key('folder-mark'),
                         icon: Icons.grid_view_rounded,
-                        size: markSize,
+                        // Smaller, because it is always there and must leave
+                        // the picture clear.
+                        size: markSize * 0.7,
                         colors: colors,
                         shape: BoxShape.rectangle,
                       ),
                     ),
                   if (isSelected)
+                    // Never over the words.
                     Positioned(
-                      right: 8,
-                      top: 8,
+                      right: isWide ? null : markInset,
+                      top: isWide ? null : markInset,
+                      left: isWide ? markInset : null,
+                      bottom: isWide ? markInset : null,
                       child: _CardMark(
                         icon: Icons.check_rounded,
                         iconKey: const Key('selected-check'),
@@ -120,6 +131,11 @@ class CommunicationChoiceCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Wide cards, such as quick answers on a tablet, have their words beside
+  /// the picture instead of below it, and so do cards too low for both.
+  static bool _isWide(Size size) =>
+      size.width > size.height * (size.height < 76 ? 1.2 : 2);
 
   /// What choosing it does: the phrase it says, more choices, or both.
   AttributedString _hint() {
@@ -140,15 +156,13 @@ class _CardFace extends StatelessWidget {
     required this.labels,
     required this.colors,
     required this.size,
+    required this.isWide,
   });
   final BoardChoice choice;
   final List<(BoardLanguage, String)> labels;
   final CardColors colors;
   final Size size;
-
-  /// A card wider than this many times its height, such as a quick answer on
-  /// a tablet, has its words beside the picture instead of below it.
-  static const _wideAspect = 2.0;
+  final bool isWide;
 
   @override
   Widget build(BuildContext context) {
@@ -162,16 +176,21 @@ class _CardFace extends StatelessWidget {
         choice.picture is! NoPicture && cardContent != CardContent.words;
     // A choice without a picture is never left blank.
     final showsWords = !showsPicture || cardContent != CardContent.pictures;
-    final isWide = size.width > size.height * _wideAspect;
     final extent = size.shortestSide;
-    final padding = (extent * 0.08).clamp(8.0, 24.0);
-    final gap = padding * 0.5;
+    final isSmall = extent < 100;
+    // The selected border, and the line inside it on a dark board, never
+    // touch the words.
+    final palette = CareBridgePalette.of(context);
+    final border = palette.selectedBorderWidth + (palette.isDark ? 5 : 2);
+    final padding = (extent * 0.08).clamp(border, 24.0);
+    final gap = isSmall ? 2.0 : padding * 0.5;
     final fontSize = showsPicture
-        ? (extent * (isWide ? 0.24 : 0.15)).clamp(22.0, 40.0)
+        ? (extent * (isWide ? 0.24 : 0.15)).clamp(isSmall ? 18.0 : 22.0, 40.0)
         : (extent * 0.2).clamp(24.0, 56.0);
     final words = BilingualText(
       labels,
-      maxLines: showsPicture ? 2 : 3,
+      maxLines: 3,
+      minFontSize: 11,
       style: TextStyle(
         color: colors.ink,
         fontSize: fontSize * wordSize.scale,
@@ -182,7 +201,8 @@ class _CardFace extends StatelessWidget {
     final picture = ChoicePictureView(
       choice.picture,
       color: colors.picture,
-      widthShare: pictureSize.widthShare,
+      // A small card has no space to leave around it.
+      widthShare: isSmall ? 0.95 : pictureSize.widthShare,
     );
     return Padding(
       padding: EdgeInsets.all(padding),
@@ -190,13 +210,14 @@ class _CardFace extends StatelessWidget {
         (false, _) => Center(child: words),
         (true, false) => Center(child: picture),
         (true, true) when isWide => Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              width: size.height,
+              width: math.min(size.height, size.width * 0.36),
               child: Center(child: picture),
             ),
             SizedBox(width: gap),
-            Expanded(child: Center(child: words)),
+            Flexible(child: words),
           ],
         ),
         (true, true) => Column(
@@ -217,7 +238,7 @@ class _CardFace extends StatelessWidget {
 
   /// The most of a card's height its words take from the picture.
   static double _wordsShare(WordSize size) => switch (size) {
-    WordSize.standard => 0.45,
+    WordSize.standard => 0.47,
     WordSize.large => 0.52,
     WordSize.largest => 0.6,
   };
