@@ -37,6 +37,7 @@ dependencies:
   # On-device storage for display preferences such as high contrast.
   shared_preferences: ^2.5.6
   crypto: 3.0.8
+  path_provider: 2.1.7
 
 dev_dependencies:
   flutter_test:

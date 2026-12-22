@@ -1,0 +1,73 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/board/board_library.dart';
+
+/// How the saved boards were found when CareBridge opened.
+enum LibraryCondition {
+  /// They were read, or nothing has been saved yet.
+  fine,
+
+  /// They were damaged, so the newest earlier version that could be read is
+  /// used instead.
+  recovered,
+
+  /// They exist, but neither they nor an earlier version could be read.
+  unreadable,
+}
+
+@immutable
+class SavedLibrary {
+  const SavedLibrary(this.library, [this.condition = LibraryCondition.fine]);
+
+  /// Null when there is nothing to show but the original choices.
+  final BoardLibrary? library;
+  final LibraryCondition condition;
+}
+
+/// What a kept version is from before. [id] is part of its file name.
+enum VersionReason {
+  changes('changes'),
+  import('import'),
+  restore('restore'),
+  reset('reset');
+
+  const VersionReason(this.id);
+  final String id;
+}
+
+/// The boards as they were at one time, kept so a caregiver can go back.
+@immutable
+class LibraryVersion {
+  const LibraryVersion({
+    required this.id,
+    required this.savedAt,
+    required this.reason,
+    required this.library,
+  });
+  final String id;
+  final DateTime savedAt;
+  final VersionReason reason;
+  final BoardLibrary library;
+}
+
+/// Where the caregiver's boards, and earlier versions of them, are kept.
+abstract interface class BoardLibraryStore {
+  Future<SavedLibrary> load();
+
+  /// Replaces the saved boards with [library] or, when it throws, leaves
+  /// them exactly as they were.
+  Future<void> save(BoardLibrary library);
+
+  /// Every earlier version that can still be read, newest first.
+  Future<List<LibraryVersion>> versions();
+
+  /// Keeps [library] as an earlier version, letting go of the oldest ones.
+  Future<void> keepVersion(
+    BoardLibrary library, {
+    required VersionReason reason,
+    required DateTime at,
+  });
+
+  /// Deletes the boards and every earlier version.
+  Future<void> erase();
+}

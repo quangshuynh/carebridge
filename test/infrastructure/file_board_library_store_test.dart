@@ -1,0 +1,195 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/domain/board/board_problem.dart';
+import 'package:carebridge/infrastructure/file_board_library_store.dart';
+import 'package:carebridge/services/board_library_store.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/sample_boards.dart';
+import '../support/temporary_folder.dart';
+
+void main() {
+  late Directory folder;
+  late File saved;
+  final small = libraryOf([englishChoice('a')]);
+  final other = libraryOf([englishChoice('b')]);
+  final now = DateTime.utc(2026, 12, 22, 9, 30);
+
+  FileBoardLibraryStore store({
+    Future<BoardLibrary?> Function()? earlierBoard,
+  }) => FileBoardLibraryStore(
+    folder: () async => folder,
+    earlierBoard: earlierBoard,
+  );
+
+  Future<void> keep(BoardLibrary library, int minute) => store().keepVersion(
+    library,
+    reason: VersionReason.changes,
+    at: now.add(Duration(minutes: minute)),
+  );
+
+  setUp(() async {
+    folder = Directory('${(await temporaryFolder()).path}/carebridge');
+    saved = File('${folder.path}/boards.json');
+  });
+
+  test('has nothing before the first save', () async {
+    final result = await store().load();
+    expect(result.library, isNull);
+    expect(result.condition, LibraryCondition.fine);
+    expect(folder.existsSync(), isFalse, reason: 'reading writes nothing');
+  });
+
+  test('reads back exactly what was saved', () async {
+    await store().save(fullLibrary());
+    final result = await store().load();
+    expect(result.library, fullLibrary());
+    expect(result.condition, LibraryCondition.fine);
+    expect(folder.listSync(), hasLength(1), reason: 'no draft is left');
+  });
+
+  test('uses an earlier board only until something is saved', () async {
+    var reads = 0;
+    Future<BoardLibrary?> earlier() async {
+      reads++;
+      return other;
+    }
+
+    final upgrading = store(earlierBoard: earlier);
+    expect((await upgrading.load()).library, other);
+    expect(folder.existsSync(), isFalse, reason: 'nothing is copied over yet');
+    await upgrading.save(small);
+    expect((await upgrading.load()).library, small);
+    expect(reads, 1);
+  });
+
+  test('ignores a save that was interrupted', () async {
+    await store().save(small);
+    await File('${saved.path}.new').writeAsString('{"format":"carebri');
+    expect((await store().load()).library, small);
+    await store().save(other);
+    expect((await store().load()).library, other);
+  });
+
+  test('refuses to save a board that breaks a rule', () async {
+    await store().save(small);
+    final broken = BoardLibrary(boards: [boardOf([])], activeId: 'board-1');
+    await expectLater(store().save(broken), throwsA(isA<BoardException>()));
+    expect((await store().load()).library, small);
+  });
+
+  test('a failed save leaves the saved boards alone', () async {
+    await store().save(small);
+    // A folder where the draft belongs makes writing it fail.
+    await Directory('${saved.path}.new').create();
+    await expectLater(store().save(other), throwsA(isA<FileSystemException>()));
+    expect((await store().load()).library, small);
+  });
+
+  group('damaged boards', () {
+    Future<void> damage() async {
+      await saved.parent.create(recursive: true);
+      await saved.writeAsString('{"format":"carebridge.boards","sch');
+    }
+
+    test('are replaced by the newest version that can be read', () async {
+      await keep(small, 1);
+      await keep(other, 2);
+      await keep(small, 3);
+      final newest = Directory('${folder.path}/versions')
+          .listSync()
+          .cast<File>()
+          .reduce((a, b) => a.path.compareTo(b.path) > 0 ? a : b);
+      await newest.writeAsString('damaged too');
+      await damage();
+      final result = await store().load();
+      expect(result.library, other);
+      expect(result.condition, LibraryCondition.recovered);
+    });
+
+    test('fall back to an earlier board, then to nothing', () async {
+      await damage();
+      final earlier = await store(earlierBoard: () async => other).load();
+      expect(earlier.library, other);
+      expect(earlier.condition, LibraryCondition.recovered);
+
+      for (final none in [
+        store(),
+        store(earlierBoard: () => Future.error(Exception('unreadable'))),
+      ]) {
+        final result = await none.load();
+        expect(result.library, isNull);
+        expect(result.condition, LibraryCondition.unreadable);
+      }
+    });
+
+    test('are moved aside, not overwritten, by the next save', () async {
+      await damage();
+      final text = await saved.readAsString();
+      await store().save(small);
+      expect((await store().load()).library, small);
+      expect(
+        await File('${folder.path}/boards-unreadable.json').readAsString(),
+        text,
+      );
+      await store().save(other);
+      expect(
+        await File('${folder.path}/boards-unreadable.json').readAsString(),
+        text,
+        reason: 'a later save must not replace what was kept',
+      );
+    });
+
+    test('include boards from a newer CareBridge', () async {
+      await store().save(small);
+      final json =
+          jsonDecode(await saved.readAsString()) as Map<String, Object?>;
+      await saved.writeAsString(jsonEncode({...json, 'schemaVersion': 2}));
+      final result = await store().load();
+      expect(result.library, isNull);
+      expect(result.condition, LibraryCondition.unreadable);
+    });
+  });
+
+  group('earlier versions', () {
+    test('are listed newest first with why and when they were kept', () async {
+      await keep(small, 1);
+      await store().keepVersion(
+        other,
+        reason: VersionReason.import,
+        at: now.add(const Duration(minutes: 2)),
+      );
+      final versions = await store().versions();
+      expect(versions.map((version) => version.library), [other, small]);
+      expect(versions.first.reason, VersionReason.import);
+      expect(versions.first.savedAt, now.add(const Duration(minutes: 2)));
+    });
+
+    test('keep only the newest', () async {
+      const extra = 3;
+      for (var i = 0; i < FileBoardLibraryStore.maxVersions + extra; i++) {
+        await keep(small, i);
+      }
+      final versions = await store().versions();
+      expect(versions, hasLength(FileBoardLibraryStore.maxVersions));
+      expect(versions.last.savedAt, now.add(const Duration(minutes: extra)));
+    });
+
+    test('ignore files that are not versions', () async {
+      await keep(small, 1);
+      await File('${folder.path}/versions/notes.txt').writeAsString('hello');
+      expect(await store().versions(), hasLength(1));
+    });
+  });
+
+  test('erasing leaves nothing behind', () async {
+    await store().save(small);
+    await keep(small, 1);
+    await store().erase();
+    expect((await store().load()).library, isNull);
+    expect(await store().versions(), isEmpty);
+    expect(folder.listSync(), isEmpty);
+  });
+}
