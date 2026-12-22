@@ -16,7 +16,8 @@ abstract final class BoardLimits {
   /// Folders inside each other. The home page is not a folder.
   static const maxFolderDepth = 3;
 
-  /// Characters as a person counts them (an emoji is one).
+  /// Characters as a person counts them (an emoji is one, and so is a letter
+  /// with its accents).
   static const maxLabelLength = 24;
   static const maxPhraseLength = 150;
   static const maxBoardNameLength = 40;
@@ -27,6 +28,11 @@ abstract final class BoardLimits {
 abstract final class BoardText {
   static final _whitespace = RegExp(r'\s+');
   static final _control = RegExp(r'[\u0000-\u001F\u007F-\u009F]');
+
+  /// More code units than any emoji or accented letter takes. A thousand
+  /// accents on one letter still count as one character, but would keep a
+  /// device busy for minutes.
+  static const _maxUnitsPerCharacter = 16;
 
   /// What typed text becomes when saved: trimmed, with every run of spaces
   /// or line breaks turned into one space.
@@ -72,6 +78,7 @@ abstract final class BoardText {
     required BoardProblem tooLong,
   }) {
     if (text.isEmpty) return blank;
+    if (text.length > maxLength * _maxUnitsPerCharacter) return tooLong;
     if (text != normalize(text) || _control.hasMatch(text)) {
       return BoardProblem.invalidText;
     }

@@ -62,9 +62,6 @@ abstract final class BackupFormat {
   static const fileExtension = 'zip';
   static const mediaType = 'application/zip';
 
-  /// What an import offers to open: this version's files and the earlier ones.
-  static const importExtensions = [fileExtension, 'json'];
-
   static const _jsonName = 'backup.json';
 
   /// A sensible file name that names no person or device.
@@ -363,6 +360,9 @@ List<int> _long(int number) => [number & 0xFFFF, number >> 16];
 /// itself is never trusted: sizes are checked before anything is read, and in
 /// the end the ZIP must be, byte for byte, what [_zip] makes of the files that
 /// were expected in it. Nothing else can hide in it that way.
+///
+/// What comes after the ZIP is not looked at. Saved over a longer file, a
+/// backup keeps the end of that one behind it in some places.
 class _ZipReader {
   _ZipReader(this._bytes);
   final Uint8List _bytes;
@@ -402,9 +402,6 @@ class _ZipReader {
         throw const FormatException('the ZIP is not as CareBridge writes it');
       }
       _position += part.length;
-    }
-    if (_position != _bytes.length) {
-      throw const FormatException('something follows the ZIP');
     }
   }
 

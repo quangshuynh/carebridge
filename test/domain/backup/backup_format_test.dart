@@ -409,6 +409,17 @@ void main() {
       );
     });
 
+    test('works where the end of a longer file is still there', () {
+      // Some places to save write over a file without cutting it off.
+      final longer = BackupFormat.encode(fullBackup);
+      final bytes = BackupFormat.encode(smallBackup);
+      expect(longer.length, greaterThan(bytes.length));
+      expectSame(
+        BackupFormat.decode(Uint8List.fromList(longer)..setAll(0, bytes)),
+        smallBackup,
+      );
+    });
+
     test('works away from the main isolate', () async {
       final backup = fullBackup;
       final bytes = await Isolate.run(() => BackupFormat.encode(backup));
@@ -793,12 +804,9 @@ void main() {
         () => BackupFormat.decode(file),
         throwsProblem(BackupProblem.tooLarge),
       );
-      // At the limit it is read, and then refused for what follows the ZIP.
-      expect(
-        () => BackupFormat.decode(
-          Uint8List.sublistView(file, 0, file.length - 1),
-        ),
-        throwsProblem(BackupProblem.invalidContent),
+      expectSame(
+        BackupFormat.decode(Uint8List.sublistView(file, 0, file.length - 1)),
+        smallBackup,
       );
     });
 
@@ -960,10 +968,6 @@ void main() {
       'a date': zipWithPhoto(photoWith(date: 0x5C676A00)),
       'an extra field': zipWithPhoto(photoWith(extra: [1, 0, 1, 0, 9])),
       'a comment': zip([json, recording, photo], comment: 'hello'),
-      'something after it': Uint8List.fromList([
-        ...zip([json, recording, photo]),
-        0,
-      ]),
       'a directory that names another file': zip(
         [json, recording, photo],
         directory: [json, recording, unused],

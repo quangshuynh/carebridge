@@ -30,9 +30,10 @@ class FilePickerBackupFiles implements BackupFiles {
   @override
   Future<Uint8List?> open({required int maxBytes}) async {
     try {
+      // Any file: before Android 10, asking for certain kinds would leave out
+      // the JSON files of earlier versions. The import says when a chosen
+      // file is no backup.
       final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: BackupFormat.importExtensions,
         dialogTitle: 'Choose a CareBridge backup',
       );
       if (file == null) return null;

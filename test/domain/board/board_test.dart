@@ -408,11 +408,25 @@ void main() {
       );
     });
 
+    test('refuses a single letter with endless accents', () {
+      final endless = 'e${'\u0301' * 1000}';
+      refused(boardOf([worded(endless, 'Hi.')]), BoardProblem.labelTooLong);
+      final phrase = endless * 3;
+      refused(boardOf([worded('Hi', phrase)]), BoardProblem.phraseTooLong);
+    });
+
     test('counts characters as people do', () {
-      expect(
-        boardOf([worded('👩‍👩‍👧' * 24, 'Hi.')]).validate,
-        returnsNormally,
-      );
+      for (final character in [
+        '👩‍👩‍👧',
+        '👨🏻‍❤️‍💋‍👨🏽',
+        'e\u0323\u0302',
+      ]) {
+        expect(
+          boardOf([worded(character * 24, 'Hi.')]).validate,
+          returnsNormally,
+          reason: character,
+        );
+      }
       expect(
         boardOf([worded('Đồ ăn ế ẩm quá trời ơiii', 'Hi.')]).validate,
         returnsNormally,
