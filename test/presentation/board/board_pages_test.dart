@@ -497,6 +497,41 @@ void main() {
       expect(focused(), 'choice-food');
     });
 
+    testWidgets('held down does no more than pressed once', (tester) async {
+      final speech = FakeSpeechService();
+      await _pump(tester, _board(), speech: speech);
+
+      /// As Android reports it: again after 0.4 seconds, then every 50 ms.
+      Future<void> hold(LogicalKeyboardKey key) async {
+        _time = _time.add(const Duration(seconds: 2));
+        await tester.sendKeyDownEvent(key);
+        await tester.pump();
+        await tester.pump();
+        _time = _time.add(const Duration(milliseconds: 400));
+        for (var i = 0; i < 40; i++) {
+          await tester.sendKeyRepeatEvent(key);
+          await tester.pump();
+          await tester.pump();
+          _time = _time.add(const Duration(milliseconds: 50));
+        }
+        await tester.sendKeyUpEvent(key);
+        await tester.pump();
+      }
+
+      await press(tester, LogicalKeyboardKey.tab);
+      await hold(LogicalKeyboardKey.enter);
+      expect(_place(tester), 'Food');
+      expect(speech.spokenPhrases, ['I would like something to eat.']);
+      await hold(LogicalKeyboardKey.space);
+      expect(speech.spokenPhrases.skip(1), ['I want Rice.']);
+      await hold(LogicalKeyboardKey.tab);
+      expect(focused(), 'choice-fruit');
+      await hold(LogicalKeyboardKey.enter);
+      expect(_place(tester), 'Fruit');
+      await hold(LogicalKeyboardKey.escape);
+      expect(_place(tester), 'Food');
+    });
+
     testWidgets('stays on Back after the last page back', (tester) async {
       await _pump(tester, _board());
       await _tap(tester, choiceFinder('food'));

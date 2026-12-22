@@ -39,6 +39,11 @@ class BoardView extends StatelessWidget {
         autofocus: true,
         skipTraversal: true,
         includeSemantics: false,
+        // A key or switch that is held down counts once, or a folder would
+        // open and its first choice be said as well.
+        onKeyEvent: (_, event) => event is KeyRepeatEvent
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
