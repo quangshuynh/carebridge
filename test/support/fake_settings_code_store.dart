@@ -11,6 +11,7 @@ class FakeSettingsCodeStore implements SettingsCodeStore {
   Object? saveError;
   Object? eraseError;
   Completer<void>? pendingLoad;
+  Completer<void>? pendingSave;
 
   @override
   Future<SettingsCode?> load() async {
@@ -22,6 +23,7 @@ class FakeSettingsCodeStore implements SettingsCodeStore {
 
   @override
   Future<void> save(SettingsCode code) async {
+    await pendingSave?.future;
     if (saveError != null) throw saveError!;
     saved = code;
   }

@@ -9,6 +9,7 @@ import '../../domain/board/board_text.dart';
 import '../../domain/vocabulary/ready_made_boards.dart';
 import '../../l10n/app_localizations.dart';
 import '../care_bridge_theme.dart';
+import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
@@ -101,7 +102,7 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
       ),
     };
     if (!mounted) return;
-    if (result.isSaved) return Navigator.of(context).pop(done);
+    if (result.isSaved) return closePage(context, done);
     setState(() {
       _isSaving = false;
       _saveError = result.outcome == BoardEditOutcome.ignored
@@ -122,7 +123,7 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
       cancelKey: const Key('discard-cancel'),
       confirmKey: const Key('discard-confirm'),
     );
-    if (discard && mounted) Navigator.of(context).pop();
+    if (discard && mounted) closePage<void>(context);
   }
 
   @override

@@ -23,14 +23,17 @@ class _SettingsCodeScreenState extends State<SettingsCodeScreen> {
 
   Future<void> _enterNew() async {
     setState(() => _outcome = null);
-    final done = await Navigator.of(context).push(
-      caregiverRoute<String>(
+    await Navigator.of(context).push(
+      caregiverRoute<void>(
         context,
-        (context) => NewSettingsCodeScreen(settingsCode: widget.settingsCode),
+        (context) => NewSettingsCodeScreen(
+          settingsCode: widget.settingsCode,
+          onDone: (done) {
+            if (mounted) setState(() => _outcome = (done, isProblem: false));
+          },
+        ),
       ),
     );
-    if (!mounted || done == null) return;
-    setState(() => _outcome = (done, isProblem: false));
   }
 
   Future<void> _turnOff() async {
@@ -121,11 +124,17 @@ class _SettingsCodeScreenState extends State<SettingsCodeScreen> {
   );
 }
 
-/// Asks for a new code twice, so a slip is noticed, and turns it on. Closes
-/// with what it did.
+/// Asks for a new code twice, so a slip is noticed, turns it on, and closes.
 class NewSettingsCodeScreen extends StatefulWidget {
-  const NewSettingsCodeScreen({required this.settingsCode, super.key});
+  const NewSettingsCodeScreen({
+    required this.settingsCode,
+    required this.onDone,
+    super.key,
+  });
   final SettingsCodeController settingsCode;
+
+  /// Told what was done, also when someone went back while it was being saved.
+  final ValueChanged<String> onDone;
 
   @override
   State<NewSettingsCodeScreen> createState() => _NewSettingsCodeScreenState();
@@ -148,7 +157,8 @@ class _NewSettingsCodeScreenState extends State<NewSettingsCodeScreen> {
     if (!await widget.settingsCode.turnOn(digits)) {
       return messages.codeSaveFailed;
     }
-    if (mounted) Navigator.of(context).pop(done);
+    widget.onDone(done);
+    if (mounted) closePage<void>(context);
     return null;
   }
 

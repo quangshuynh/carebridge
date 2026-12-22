@@ -7,12 +7,13 @@ import '../../domain/board/board_library.dart';
 import '../../domain/board/board_text.dart';
 import '../board/board_preview.dart';
 import '../care_bridge_theme.dart';
+import '../caregiver_route.dart';
 import '../choices/choices_editor_screen.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
-import '../widgets/missing_page.dart';
 import '../widgets/fitted_text.dart';
+import '../widgets/missing_page.dart';
 import 'board_form_screen.dart';
 import 'board_layout_screen.dart';
 import 'board_summary.dart';
@@ -53,7 +54,7 @@ class _BoardScreenState extends State<BoardScreen> {
     BoardLibrary Function(BoardLibrary library) change,
   ) async {
     final result = await _library.change(change);
-    if (mounted && result.isSaved) Navigator.of(context).pop(done);
+    if (mounted && result.isSaved) closePage(context, done);
   }
 
   Future<void> _copy(Board board) {

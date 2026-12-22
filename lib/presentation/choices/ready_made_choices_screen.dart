@@ -7,6 +7,7 @@ import '../../domain/board/board.dart';
 import '../../domain/board/board_choice.dart';
 import '../../domain/vocabulary/ready_made_choices.dart';
 import '../../l10n/app_localizations.dart';
+import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
@@ -106,7 +107,7 @@ class _ReadyMadeChoicesScreenState extends State<ReadyMadeChoicesScreen>
       cancelKey: const Key('ready-leave-cancel'),
       confirmKey: const Key('ready-leave-confirm'),
     );
-    if (leave && mounted) Navigator.of(context).pop();
+    if (leave && mounted) closePage<void>(context);
   }
 
   @override

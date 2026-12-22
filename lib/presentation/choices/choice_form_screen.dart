@@ -9,6 +9,7 @@ import '../../domain/choice_visual_catalog.dart';
 import '../../services/care_bridge_services.dart';
 import '../../services/photo_source.dart';
 import '../../services/speech_service.dart';
+import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
@@ -207,7 +208,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     );
     if (!mounted) return;
     _isSaving = false;
-    if (result.isSaved) return _leave();
+    if (result.isSaved) return closePage<void>(context);
     setState(
       () => _status = FormStatus.notSaved(
         boardEditMessage(messages, result) ?? messages.formStillSaving,
@@ -217,16 +218,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
 
   Future<void> _confirmLeave() async {
     final isConfirmed = await confirmDiscardingChanges(context);
-    if (isConfirmed && mounted) _leave();
-  }
-
-  void _leave() {
-    if (_isLeft) return;
-    final page = ModalRoute.of(context);
-    Navigator.of(context)
-      // A question asked while saving needs no answer any more.
-      ..popUntil((route) => route == page)
-      ..pop();
+    if (isConfirmed && mounted) closePage<void>(context);
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../application/settings_code_controller.dart';
 import '../care_bridge_theme.dart';
+import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/caregiver_widgets.dart';
 import '../widgets/fitted_text.dart';
@@ -37,7 +38,7 @@ class ForgottenCodeScreen extends StatelessWidget {
     // Settings open even when the device could not remove the code, so
     // nobody is locked out.
     await settingsCode.turnOff();
-    if (context.mounted) Navigator.of(context).pop(true);
+    if (context.mounted) closePage(context, true);
   }
 
   @override

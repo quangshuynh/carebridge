@@ -4,6 +4,7 @@ import '../../application/care_bridge.dart';
 import '../../domain/board/board_library.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/board_library_store.dart';
+import '../caregiver_route.dart';
 import '../messages.dart';
 import '../widgets/board_edit_status.dart';
 import '../widgets/caregiver_widgets.dart';
@@ -218,7 +219,7 @@ class EarlierVersionScreen extends StatelessWidget {
     if (!confirmed) return;
     final result = await app.library.restore(version);
     if (result.isSaved && context.mounted) {
-      Navigator.of(context).pop(messages.editRestored);
+      closePage(context, messages.editRestored);
     }
   }
 

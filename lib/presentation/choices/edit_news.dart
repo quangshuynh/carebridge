@@ -46,7 +46,7 @@ mixin ClosingEdit<T extends StatefulWidget> on State<T> {
   bool get isClosing => _before != null;
 
   /// Changes a board, then closes the page with [words] about it. The page
-  /// stays when nothing was saved, or when the caregiver has already left it.
+  /// stays when nothing was saved.
   Future<void> editAndClose(
     String boardId,
     Board Function(Board board) change,
@@ -56,10 +56,7 @@ mixin ClosingEdit<T extends StatefulWidget> on State<T> {
     setState(() => _before = library.library);
     final result = await library.edit(boardId, change);
     if (!mounted) return;
-    if (result.isSaved && (ModalRoute.isCurrentOf(context) ?? false)) {
-      Navigator.of(context).pop(words);
-    } else {
-      setState(() => _before = null);
-    }
+    if (result.isSaved) return closePage(context, words);
+    setState(() => _before = null);
   }
 }
