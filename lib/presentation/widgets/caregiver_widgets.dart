@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/preferences/preferences.dart';
@@ -136,11 +138,15 @@ class CaregiverSmallButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.staysOnOneLine = false,
     super.key,
   });
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
+
+  /// Whether the words shrink, rather than wrap, where they lack room.
+  final bool staysOnOneLine;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +156,10 @@ class CaregiverSmallButton extends StatelessWidget {
       child: OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(56, 56),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: staysOnOneLine ? 8 : 16,
+            vertical: 8,
+          ),
           backgroundColor: palette.surface,
           foregroundColor: palette.ink,
           textStyle: caregiverLabelStyle(context, fontSize: 20),
@@ -161,7 +170,9 @@ class CaregiverSmallButton extends StatelessWidget {
         ),
         onPressed: onPressed,
         icon: Icon(icon, size: 28),
-        label: Text(label),
+        label: staysOnOneLine
+            ? FittedText(label, maxLines: 1, style: const TextStyle())
+            : Text(label),
       ),
     );
   }
@@ -548,40 +559,96 @@ class CaregiverStatus extends StatelessWidget {
   const CaregiverStatus({
     required this.message,
     required this.isProblem,
+    this.isNews = true,
+    this.inTurnWith = const [],
     super.key,
   });
   final String message;
   final bool isProblem;
 
+  /// Whether [message] tells what was just done. It then has a sign, and
+  /// screen readers read it aloud when it changes.
+  final bool isNews;
+
+  /// Messages that are shown here at other times. It is as tall as the
+  /// tallest of them needs, so nothing around it moves when they change.
+  final List<String> inTurnWith;
+
+  static const _signSize = 32.0;
+  static const _signGap = 12.0;
+
+  static double _height(
+    BuildContext context,
+    String message,
+    TextStyle style,
+    double width,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: message,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
+    final style = TextStyle(
+      color: palette.ink,
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+    );
+    final words = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _signGap,
+      children: [
+        if (isNews)
+          Icon(
+            isProblem ? Icons.error_rounded : Icons.check_circle_rounded,
+            color: palette.ink,
+            size: _signSize,
+          ),
+        Expanded(
+          child: _WholeWords(
+            message,
+            style: isNews ? style : style.copyWith(fontWeight: FontWeight.w400),
+          ),
+        ),
+      ],
+    );
     return Semantics(
       container: true,
-      liveRegion: true,
+      liveRegion: isNews,
       label: message,
       child: ExcludeSemantics(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              isProblem ? Icons.error_rounded : Icons.check_circle_rounded,
-              color: palette.ink,
-              size: 32,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _WholeWords(
-                message,
-                style: TextStyle(
-                  color: palette.ink,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+        child: inTurnWith.isEmpty
+            ? words
+            : LayoutBuilder(
+                builder: (context, constraints) => ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: [
+                      _signSize,
+                      for (final other in inTurnWith)
+                        _height(
+                          context,
+                          other,
+                          style,
+                          math.max(
+                            0,
+                            constraints.maxWidth - _signSize - _signGap,
+                          ),
+                        ),
+                    ].reduce(math.max),
+                  ),
+                  child: words,
                 ),
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -107,10 +107,9 @@ class _BoardScreenState extends State<BoardScreen> {
       return CaregiverScaffold(
         title: messages.boardTitle,
         listKey: const Key('board-list'),
-        status: boardEditStatus(
-          context,
-          _library,
-          key: const Key('board-status'),
+        status: BoardEditBar(
+          library: _library,
+          messageKey: const Key('board-status'),
           saved: _done ?? (isInUse ? null : messages.boardSavedNotInUse),
         ),
         children: _children(board, isInUse: isInUse, isFull: library.isFull),

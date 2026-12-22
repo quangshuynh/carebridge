@@ -95,10 +95,9 @@ class _ChoicesEditorScreenState extends State<ChoicesEditorScreen>
             ? messages.choicesTitle
             : ChoiceText(messages, board).title(_place),
         listKey: const Key('choices-editor-list'),
-        status: boardEditStatus(
-          context,
-          library,
-          key: const Key('choices-status'),
+        status: BoardEditBar(
+          library: library,
+          messageKey: const Key('choices-status'),
           saved:
               news ??
               (isInUse ? null : messages.editSavedAs(messages.choicesNotInUse)),

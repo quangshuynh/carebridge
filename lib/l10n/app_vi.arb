@@ -37,7 +37,7 @@
   "importHidden": "({count} đang ẩn)",
   "importCancel": "Giữ như hiện tại",
   "importConfirm": "Dùng bản sao lưu",
-  "editSaved": "Đã lưu. Bảng đã theo thay đổi này.",
+  "editSaved": "Đã lưu. Bảng đã đổi theo.",
   "editSaveFailed": "Không lưu được thay đổi này. Mọi thứ vẫn như cũ. Hãy thử lại.",
   "editNoneVisible": "Trên bảng phải còn ít nhất một lựa chọn. Mọi thứ vẫn như cũ.",
   "editTooMany": "Bảng đã có số lựa chọn tối đa ({count}). Mọi thứ vẫn như cũ.",
@@ -47,7 +47,7 @@
   "restoreBody": "Sáu lựa chọn ban đầu trở lại với chữ, hình và thứ tự như lúc đầu. {added, plural, =0{Các thay đổi} other{{added} lựa chọn đã thêm và các thay đổi}} sẽ bị xóa, kể cả trong nhóm, câu trả lời nhanh và yêu thích. Có thể hoàn tác.",
   "restoreCancel": "Giữ các lựa chọn hiện tại",
   "restoreConfirm": "Khôi phục",
-  "choicesIntro": "Bấm vào một lựa chọn để đổi chữ, hình, vị trí hoặc ẩn, hiện nó. Thay đổi được lưu ngay.",
+  "choicesIntro": "Bấm vào một lựa chọn để đổi chữ, hình hoặc vị trí, hay để ẩn hoặc hiện.",
   "choicesLoadProblem": "Không đọc được các bảng đã lưu, nên đang hiện các lựa chọn ban đầu. Nếu có bản sao lưu, có thể lấy lại các bảng từ đó trong phần Sao lưu của cài đặt.",
   "choicesAdd": "Thêm lựa chọn",
   "choicesFull": "Trang này chứa tối đa {count} lựa chọn, kể cả lựa chọn đang ẩn. Hãy chuyển hoặc xóa bớt một lựa chọn để có chỗ.",
@@ -489,5 +489,6 @@
   "photoNotStored": "Không giữ được hình chụp. Hãy thử lại.",
   "choicesRecovered": "Không đọc được các bảng đã lưu, nên đang dùng phiên bản trước đó gần nhất. Những phiên bản khác nằm trong “{page}”.",
   "importBoardsTitle": "Thay các bảng và cài đặt?",
-  "importBoardsBody": "Những gì đang có trong CareBridge sẽ được thay bằng bản sao lưu này."
+  "importBoardsBody": "Những gì đang có trong CareBridge sẽ được thay bằng bản sao lưu này.",
+  "editIdle": "Thay đổi được lưu ngay."
 }

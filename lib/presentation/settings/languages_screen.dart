@@ -75,10 +75,9 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
       return CaregiverScaffold(
         title: messages.languageTitle,
         listKey: const Key('languages-list'),
-        status: boardEditStatus(
-          context,
-          _library,
-          key: const Key('languages-status'),
+        status: BoardEditBar(
+          library: _library,
+          messageKey: const Key('languages-status'),
         ),
         children: [
           CaregiverSection(

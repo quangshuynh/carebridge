@@ -192,8 +192,10 @@ void main() {
         'separately', (tester) async {
       await start(tester, library: originalIn(BoardLanguages.english));
       await open(tester);
-      expect(isChosen(tester, 'shown-en'), isTrue);
-      expect(isChosen(tester, 'said-en'), isTrue);
+      for (final id in ['shown-en', 'said-en']) {
+        await reveal(tester, _list, find.byKey(Key(id)));
+        expect(isChosen(tester, id), isTrue);
+      }
       for (final id in ['vi', 'en-vi', 'vi-en', 'en']) {
         await tapIn(tester, _list, Key('shown-$id'));
         expect(isChosen(tester, 'shown-$id'), isTrue);

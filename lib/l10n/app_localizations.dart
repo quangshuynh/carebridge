@@ -384,7 +384,7 @@ abstract class AppLocalizations {
   /// No description provided for @choicesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.'**
+  /// **'Tap a choice to change its words, picture, or place, or to hide or show it.'**
   String get choicesIntro;
 
   /// Shown when neither the saved boards nor an earlier version could be read.
@@ -3044,6 +3044,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is in CareBridge now will be replaced by what is in this backup.'**
   String get importBoardsBody;
+
+  /// At the bottom of the pages that change boards, beside Undo and Redo, while there is nothing to say about a change.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are saved at once.'**
+  String get editIdle;
 }
 
 class _AppLocalizationsDelegate

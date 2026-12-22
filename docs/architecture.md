@@ -94,7 +94,7 @@ Runs export and import through the `BackupFiles` service. `BackupFormat` (domain
 - `FocusRing` marks what a keyboard or switch is on, outside its edge, and scrolls to it. Scrolling content on the board is clipped with `RingClip`, which leaves room for the ring.
 - `CareBridgePalette` is a theme extension with the colors and strokes of the board in light and dark, each in standard and high contrast. The high-contrast themes are also given to `MaterialApp`, so the device's own contrast request applies them too.
 - Material widgets come from [`material_ui`](https://pub.dev/packages/material_ui), which the Flutter team publishes apart from the SDK. Import it instead of `package:flutter/material.dart`, whose classes have the same names but are not the same classes.
-- `caregiver_widgets.dart` has the few controls all settings pages are made of. `CaregiverScaffold` gives each page the same result bar with undo and redo.
+- `caregiver_widgets.dart` has the few controls all settings pages are made of. `CaregiverScaffold` gives each page the same frame, and `BoardEditBar` those that change boards the same place for results, undo, and redo.
 
 ### Text
 

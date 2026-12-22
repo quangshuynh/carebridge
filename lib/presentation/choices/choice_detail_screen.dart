@@ -120,19 +120,17 @@ class _ChoiceDetailScreenState extends State<ChoiceDetailScreen>
       return CaregiverScaffold(
         title: text.labels(choice),
         listKey: const Key('choice-detail-list'),
-        status: isClosing
-            ? null
-            : boardEditStatus(
-                context,
-                library,
-                key: const Key('choice-status'),
-                // A saved change is described by where the choice now is.
-                saved:
-                    news ??
-                    messages.editSavedAs(
-                      messages.choicePlace(position, count, visibility),
-                    ),
+        status: BoardEditBar(
+          isClosing: isClosing,
+          library: library,
+          messageKey: const Key('choice-status'),
+          // A saved change is described by where the choice now is.
+          saved:
+              news ??
+              messages.editSavedAs(
+                messages.choicePlace(position, count, visibility),
               ),
+        ),
         children: [
           Center(
             child: SizedBox.square(

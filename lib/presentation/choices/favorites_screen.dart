@@ -93,10 +93,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> with EditNews {
       return CaregiverScaffold(
         title: messages.favoritesTitle,
         listKey: const Key('favorites-list'),
-        status: boardEditStatus(
-          context,
-          library,
-          key: const Key('favorites-status'),
+        status: BoardEditBar(
+          library: library,
+          messageKey: const Key('favorites-status'),
           saved: news,
         ),
         children: [

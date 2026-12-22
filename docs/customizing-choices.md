@@ -97,7 +97,7 @@ It takes the languages of the board in use and does not replace it until you say
 
 ## Going back
 
-- **Undo** and **Redo** are at the bottom of every page that changes boards. They cover the last 50 changes since CareBridge was opened, also deleting. An import is undone as one step, boards and settings together.
+- **Undo** and **Redo** are at the bottom of every page that changes boards, in the same place all the time. They cover the last 50 changes since CareBridge was opened, on whichever page they were made, also deleting. An import is undone as one step, boards and settings together.
 - **Earlier versions** keeps the boards as they were before the first change of each visit to settings, and before boards were imported, brought back, or started over. The last 20 are kept. Bringing one back asks first and can itself be undone.
 - **Restore original six choices** on the page of a board, and **Start over** in settings, bring back what CareBridge came with.
 - A [backup file](backup.md) is the only copy that survives a lost or broken device.
@@ -144,5 +144,5 @@ Colors are orange, blue, green, red, purple, gray, yellow, pink, teal, and white
 - Rows are announced as one sentence: the label, the phrase, whether the choice is shown, and its position.
 - Reordering uses ordinary buttons, so it works with TalkBack, VoiceOver, keyboards, and switch access. The buttons stay in place, so repeated presses never land on a different control, and focus is not lost while a change saves.
 - A page or a question takes touches only 0.6 seconds after it came up, so the second tap of a double tap never answers a question or changes something nobody has seen yet. Screen readers, keyboards, and switches do not wait.
-- Results appear in a bar fixed at the bottom of each page and are announced by screen readers. It never covers or moves the controls.
+- Results appear in a bar at the bottom of the page and are announced by screen readers. The bar is there from the start and keeps its height, so it never comes up over the button that was just pressed.
 - Pages honor text size up to twice the default, high contrast, a dark background, and reduced motion.

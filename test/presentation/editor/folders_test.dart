@@ -324,7 +324,7 @@ void main() {
     const speaks = Key('choice-folder-speaks-switch');
     await open(tester, _board);
     await openChoice(tester, 'play');
-    expect(find.text('Says: I want play.'), findsOneWidget);
+    await reveal(tester, detailList, find.text('Says: I want play.'));
     await reveal(tester, detailList, find.byKey(speaks));
     final before = tester.getRect(find.byKey(speaks));
     await tester.tap(find.byKey(speaks));

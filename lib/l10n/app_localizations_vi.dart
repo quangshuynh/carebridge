@@ -148,7 +148,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get importConfirm => 'Dùng bản sao lưu';
 
   @override
-  String get editSaved => 'Đã lưu. Bảng đã theo thay đổi này.';
+  String get editSaved => 'Đã lưu. Bảng đã đổi theo.';
 
   @override
   String get editSaveFailed =>
@@ -193,7 +193,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get choicesIntro =>
-      'Bấm vào một lựa chọn để đổi chữ, hình, vị trí hoặc ẩn, hiện nó. Thay đổi được lưu ngay.';
+      'Bấm vào một lựa chọn để đổi chữ, hình hoặc vị trí, hay để ẩn hoặc hiện.';
 
   @override
   String get choicesLoadProblem =>
@@ -1849,4 +1849,7 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get importBoardsBody =>
       'Những gì đang có trong CareBridge sẽ được thay bằng bản sao lưu này.';
+
+  @override
+  String get editIdle => 'Thay đổi được lưu ngay.';
 }

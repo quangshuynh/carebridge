@@ -23,6 +23,7 @@ import '../support/fake_board_library_store.dart';
 import '../support/fake_media_store.dart';
 import '../support/fake_preferences_store.dart';
 import '../support/sample_boards.dart';
+import '../support/temporary_folder.dart';
 
 /// Settings that all differ from the standard ones.
 const _changed = Preferences(
@@ -516,10 +517,9 @@ void main() {
     late TemporaryDirectoryBackupFiles diskFiles;
 
     setUp(() async {
-      directory = await Directory.systemTemp.createTemp('carebridge-backup');
+      directory = await temporaryFolder();
       diskFiles = TemporaryDirectoryBackupFiles(directory);
     });
-    tearDown(() => directory.delete(recursive: true));
 
     BoardBackupController backupOn(_Device device) => BoardBackupController(
       files: diskFiles,

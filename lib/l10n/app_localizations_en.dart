@@ -193,7 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choicesIntro =>
-      'Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.';
+      'Tap a choice to change its words, picture, or place, or to hide or show it.';
 
   @override
   String get choicesLoadProblem =>
@@ -1880,4 +1880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importBoardsBody =>
       'What is in CareBridge now will be replaced by what is in this backup.';
+
+  @override
+  String get editIdle => 'Changes are saved at once.';
 }

@@ -116,7 +116,7 @@
   },
   "restoreCancel": "Keep the choices here now",
   "restoreConfirm": "Restore original",
-  "choicesIntro": "Choose a choice to change its words, picture, place, or whether it is shown. Changes are saved at once.",
+  "choicesIntro": "Tap a choice to change its words, picture, or place, or to hide or show it.",
   "choicesLoadProblem": "The saved boards could not be read, so the original choices are shown. If you have a backup, you can import it in settings.",
   "@choicesLoadProblem": {
     "description": "Shown when neither the saved boards nor an earlier version could be read."
@@ -1337,5 +1337,9 @@
   "importBoardsBody": "What is in CareBridge now will be replaced by what is in this backup.",
   "@importBoardsBody": {
     "description": "What replaces what, in the question before a backup with boards is imported. The boards are named below it."
+  },
+  "editIdle": "Changes are saved at once.",
+  "@editIdle": {
+    "description": "At the bottom of the pages that change boards, beside Undo and Redo, while there is nothing to say about a change."
   }
 }

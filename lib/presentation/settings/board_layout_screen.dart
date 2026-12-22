@@ -46,10 +46,9 @@ class BoardLayoutScreen extends StatelessWidget {
       return CaregiverScaffold(
         title: messages.layoutTitle,
         listKey: const Key('layout-list'),
-        status: boardEditStatus(
-          context,
-          app.library,
-          key: const Key('layout-status'),
+        status: BoardEditBar(
+          library: app.library,
+          messageKey: const Key('layout-status'),
           saved: boardId == library.activeId
               ? null
               : messages.boardSavedNotInUse,
