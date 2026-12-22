@@ -872,6 +872,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Not chosen yet} =1{Chosen once} other{Chosen {count} times}}'**
   String touchTried(int count);
+
+  /// No description provided for @resetSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect and start over'**
+  String get resetSectionTitle;
+
+  /// No description provided for @resetSectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back earlier boards, ask for a code before settings open, or start over.'**
+  String get resetSectionHelp;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect settings'**
+  String get codeTitle;
+
+  /// No description provided for @codeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. A code is asked for.'**
+  String get codeOn;
+
+  /// No description provided for @codeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. No code is asked for.'**
+  String get codeOff;
+
+  /// No description provided for @codeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings can ask for a code of four digits, so they are not opened by accident. It is a guard, not security: anyone can remove it by holding a button for {seconds} seconds.'**
+  String codeIntro(int seconds);
+
+  /// No description provided for @codeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'CareBridge keeps the code on this device. It is never part of a board backup.'**
+  String get codeKept;
+
+  /// {forgotten} is the name of a button.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is forgotten, press “{forgotten}” where the code is asked for, then hold the button there for {seconds} seconds. Only the code is removed.'**
+  String codeIfForgotten(String forgotten, int seconds);
+
+  /// No description provided for @codeTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a code'**
+  String get codeTurnOn;
+
+  /// No description provided for @codeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the code'**
+  String get codeChange;
+
+  /// No description provided for @codeTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the code'**
+  String get codeTurnOff;
+
+  /// No description provided for @codeTurnOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the code?'**
+  String get codeTurnOffTitle;
+
+  /// No description provided for @codeTurnOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings then open without a code. A new one can be turned on at any time.'**
+  String get codeTurnOffBody;
+
+  /// No description provided for @codeTurnOffCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the code'**
+  String get codeTurnOffCancel;
+
+  /// No description provided for @codeTurnedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is on. It is asked for the next time settings are opened.'**
+  String get codeTurnedOn;
+
+  /// No description provided for @codeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The code was changed.'**
+  String get codeChanged;
+
+  /// No description provided for @codeTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is off. Settings open without one.'**
+  String get codeTurnedOff;
+
+  /// No description provided for @codeSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be saved. Nothing changed. Try again.'**
+  String get codeSaveFailed;
+
+  /// No description provided for @codeRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be turned off. It is still asked for. Try again.'**
+  String get codeRemoveFailed;
+
+  /// No description provided for @codeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new code of four digits.'**
+  String get codeNew;
+
+  /// No description provided for @codeRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the same code again.'**
+  String get codeRepeat;
+
+  /// No description provided for @codeDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'The two codes were different. Enter a new code of four digits.'**
+  String get codeDifferent;
+
+  /// No description provided for @codeEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code to open settings.'**
+  String get codeEnter;
+
+  /// No description provided for @codeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not the code. Try again.'**
+  String get codeWrong;
+
+  /// Read by a screen reader, which is never told which digits.
+  ///
+  /// In en, this message translates to:
+  /// **'{entered} of {total} digits entered'**
+  String codeDigits(int entered, int total);
+
+  /// No description provided for @codeDeleteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the last digit'**
+  String get codeDeleteDigit;
+
+  /// No description provided for @codeForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the code?'**
+  String get codeForgotten;
+
+  /// No description provided for @codeForgottenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the button below for {seconds} seconds. The code is then removed and settings open. Nothing else changes.'**
+  String codeForgottenBody(int seconds);
+
+  /// No description provided for @codeHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to remove the code'**
+  String get codeHold;
+
+  /// No description provided for @codeHoldLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Keep holding. 1 second left.} other{Keep holding. {seconds} seconds left.}}'**
+  String codeHoldLeft(int seconds);
 }
 
 class _AppLocalizationsDelegate

@@ -496,4 +496,117 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get resetSectionTitle => 'Protect and start over';
+
+  @override
+  String get resetSectionHelp =>
+      'Bring back earlier boards, ask for a code before settings open, or start over.';
+
+  @override
+  String get codeTitle => 'Protect settings';
+
+  @override
+  String get codeOn => 'On. A code is asked for.';
+
+  @override
+  String get codeOff => 'Off. No code is asked for.';
+
+  @override
+  String codeIntro(int seconds) {
+    return 'Settings can ask for a code of four digits, so they are not opened by accident. It is a guard, not security: anyone can remove it by holding a button for $seconds seconds.';
+  }
+
+  @override
+  String get codeKept =>
+      'CareBridge keeps the code on this device. It is never part of a board backup.';
+
+  @override
+  String codeIfForgotten(String forgotten, int seconds) {
+    return 'If it is forgotten, press “$forgotten” where the code is asked for, then hold the button there for $seconds seconds. Only the code is removed.';
+  }
+
+  @override
+  String get codeTurnOn => 'Turn on a code';
+
+  @override
+  String get codeChange => 'Change the code';
+
+  @override
+  String get codeTurnOff => 'Turn off the code';
+
+  @override
+  String get codeTurnOffTitle => 'Turn off the code?';
+
+  @override
+  String get codeTurnOffBody =>
+      'Settings then open without a code. A new one can be turned on at any time.';
+
+  @override
+  String get codeTurnOffCancel => 'Keep the code';
+
+  @override
+  String get codeTurnedOn =>
+      'The code is on. It is asked for the next time settings are opened.';
+
+  @override
+  String get codeChanged => 'The code was changed.';
+
+  @override
+  String get codeTurnedOff => 'The code is off. Settings open without one.';
+
+  @override
+  String get codeSaveFailed =>
+      'The code could not be saved. Nothing changed. Try again.';
+
+  @override
+  String get codeRemoveFailed =>
+      'The code could not be turned off. It is still asked for. Try again.';
+
+  @override
+  String get codeNew => 'Enter a new code of four digits.';
+
+  @override
+  String get codeRepeat => 'Enter the same code again.';
+
+  @override
+  String get codeDifferent =>
+      'The two codes were different. Enter a new code of four digits.';
+
+  @override
+  String get codeEnter => 'Enter the code to open settings.';
+
+  @override
+  String get codeWrong => 'That is not the code. Try again.';
+
+  @override
+  String codeDigits(int entered, int total) {
+    return '$entered of $total digits entered';
+  }
+
+  @override
+  String get codeDeleteDigit => 'Delete the last digit';
+
+  @override
+  String get codeForgotten => 'Forgot the code?';
+
+  @override
+  String codeForgottenBody(int seconds) {
+    return 'Hold the button below for $seconds seconds. The code is then removed and settings open. Nothing else changes.';
+  }
+
+  @override
+  String get codeHold => 'Hold to remove the code';
+
+  @override
+  String codeHoldLeft(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Keep holding. $seconds seconds left.',
+      one: 'Keep holding. 1 second left.',
+    );
+    return '$_temp0';
+  }
 }

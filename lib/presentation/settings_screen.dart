@@ -5,6 +5,7 @@ import 'backup_settings_section.dart';
 import 'caregiver_route.dart';
 import 'choices/choices_editor_screen.dart';
 import 'messages.dart';
+import 'settings/settings_code_screen.dart';
 import 'widgets/caregiver_widgets.dart';
 
 /// Caregiver-facing settings, reached from the board by a deliberate hold.
@@ -68,6 +69,29 @@ class SettingsScreen extends StatelessWidget {
                 (context) => ChoicesEditorScreen(
                   app: app,
                   boardId: app.library.active.id,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 48),
+        CaregiverSection(
+          title: messages.resetSectionTitle,
+          help: messages.resetSectionHelp,
+          children: [
+            ListenableBuilder(
+              listenable: app.settingsCode,
+              builder: (context, _) => CaregiverLink(
+                key: const Key('settings-code'),
+                icon: Icons.lock_rounded,
+                title: messages.codeTitle,
+                value: app.settingsCode.isOn
+                    ? messages.codeOn
+                    : messages.codeOff,
+                onPressed: () => _open(
+                  context,
+                  (context) =>
+                      SettingsCodeScreen(settingsCode: app.settingsCode),
                 ),
               ),
             ),

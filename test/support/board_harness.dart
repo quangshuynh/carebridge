@@ -11,6 +11,7 @@ import 'package:carebridge/services/media_store.dart';
 import 'package:carebridge/services/photo_source.dart';
 import 'package:carebridge/services/preferences_store.dart';
 import 'package:carebridge/services/recent_choices_store.dart';
+import 'package:carebridge/services/settings_code_store.dart';
 import 'package:carebridge/services/voice_recorder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,7 @@ Future<void> pumpCareBridge(
   FakeSpeechService? speech,
   FakeTactileFeedback? haptics,
   PreferencesStore? store,
+  SettingsCodeStore? codeStore,
   BackupFiles? backupFiles,
   BoardLibraryStore? boardStore,
   RecentChoicesStore? recentStore,
@@ -56,6 +58,7 @@ Future<void> pumpCareBridge(
         speech: speech ?? FakeSpeechService(),
         tactileFeedback: haptics,
         preferences: store,
+        settingsCode: codeStore,
         boards: boardStore,
         recentChoices: recentStore,
         media: media,

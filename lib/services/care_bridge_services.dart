@@ -6,6 +6,7 @@ import 'media_store.dart';
 import 'photo_source.dart';
 import 'preferences_store.dart';
 import 'recent_choices_store.dart';
+import 'settings_code_store.dart';
 import 'speech_service.dart';
 import 'tactile_feedback.dart';
 import 'voice_recorder.dart';
@@ -19,6 +20,7 @@ class CareBridgeServices {
     this.tactileFeedback,
     this.boards,
     this.preferences,
+    this.settingsCode,
     this.recentChoices,
     this.media,
     this.photos,
@@ -29,6 +31,7 @@ class CareBridgeServices {
   final TactileFeedback? tactileFeedback;
   final BoardLibraryStore? boards;
   final PreferencesStore? preferences;
+  final SettingsCodeStore? settingsCode;
   final RecentChoicesStore? recentChoices;
   final MediaStore? media;
   final PhotoSource? photos;

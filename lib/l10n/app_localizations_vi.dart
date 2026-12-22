@@ -493,4 +493,115 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get resetSectionTitle => 'Bảo vệ và bắt đầu lại';
+
+  @override
+  String get resetSectionHelp =>
+      'Trở về các bảng trước đó, hỏi mã trước khi mở cài đặt, hoặc bắt đầu lại.';
+
+  @override
+  String get codeTitle => 'Bảo vệ cài đặt';
+
+  @override
+  String get codeOn => 'Đang bật. Phải nhập mã.';
+
+  @override
+  String get codeOff => 'Đang tắt. Không hỏi mã.';
+
+  @override
+  String codeIntro(int seconds) {
+    return 'Có thể đặt mã bốn số để cài đặt không bị mở nhầm. Mã chỉ để tránh mở nhầm, không phải để bảo mật: ai cũng có thể bỏ mã bằng cách giữ một nút trong $seconds giây.';
+  }
+
+  @override
+  String get codeKept =>
+      'CareBridge giữ mã trên thiết bị này. Mã không bao giờ nằm trong bản sao lưu.';
+
+  @override
+  String codeIfForgotten(String forgotten, int seconds) {
+    return 'Nếu quên mã, bấm “$forgotten” ở trang hỏi mã, rồi giữ nút ở đó trong $seconds giây. Chỉ có mã bị bỏ.';
+  }
+
+  @override
+  String get codeTurnOn => 'Đặt mã';
+
+  @override
+  String get codeChange => 'Đổi mã';
+
+  @override
+  String get codeTurnOff => 'Bỏ mã';
+
+  @override
+  String get codeTurnOffTitle => 'Bỏ mã?';
+
+  @override
+  String get codeTurnOffBody =>
+      'Cài đặt sẽ mở mà không hỏi mã. Lúc nào cũng có thể đặt mã mới.';
+
+  @override
+  String get codeTurnOffCancel => 'Giữ mã';
+
+  @override
+  String get codeTurnedOn => 'Đã đặt mã. Lần sau mở cài đặt sẽ hỏi mã.';
+
+  @override
+  String get codeChanged => 'Đã đổi mã.';
+
+  @override
+  String get codeTurnedOff => 'Đã bỏ mã. Cài đặt mở mà không hỏi mã.';
+
+  @override
+  String get codeSaveFailed =>
+      'Không lưu được mã. Mọi thứ vẫn như cũ. Hãy thử lại.';
+
+  @override
+  String get codeRemoveFailed =>
+      'Không bỏ được mã. Vẫn còn hỏi mã. Hãy thử lại.';
+
+  @override
+  String get codeNew => 'Nhập mã mới gồm bốn số.';
+
+  @override
+  String get codeRepeat => 'Nhập lại mã đó một lần nữa.';
+
+  @override
+  String get codeDifferent =>
+      'Hai lần nhập khác nhau. Hãy nhập mã mới gồm bốn số.';
+
+  @override
+  String get codeEnter => 'Nhập mã để mở cài đặt.';
+
+  @override
+  String get codeWrong => 'Mã chưa đúng. Hãy nhập lại.';
+
+  @override
+  String codeDigits(int entered, int total) {
+    return 'Đã nhập $entered trong $total số';
+  }
+
+  @override
+  String get codeDeleteDigit => 'Xóa số cuối';
+
+  @override
+  String get codeForgotten => 'Quên mã?';
+
+  @override
+  String codeForgottenBody(int seconds) {
+    return 'Giữ nút bên dưới trong $seconds giây. Mã sẽ được bỏ và cài đặt mở ra. Không có gì khác thay đổi.';
+  }
+
+  @override
+  String get codeHold => 'Giữ để bỏ mã';
+
+  @override
+  String codeHoldLeft(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Giữ tiếp. Còn $seconds giây.',
+    );
+    return '$_temp0';
+  }
 }

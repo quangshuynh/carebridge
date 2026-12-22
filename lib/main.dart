@@ -13,6 +13,7 @@ import 'infrastructure/platform_tactile_feedback.dart';
 import 'infrastructure/recording_player.dart';
 import 'infrastructure/shared_preferences_earlier_board.dart';
 import 'infrastructure/shared_preferences_preferences_store.dart';
+import 'infrastructure/shared_preferences_settings_code_store.dart';
 import 'services/care_bridge_services.dart';
 
 void main() {
@@ -30,6 +31,7 @@ void main() {
           earlierBoard: SharedPreferencesEarlierBoard().read,
         ),
         preferences: SharedPreferencesPreferencesStore(),
+        settingsCode: SharedPreferencesSettingsCodeStore(),
         recentChoices: FileRecentChoicesStore(),
         media: media,
         photos: ImagePickerPhotoSource(),

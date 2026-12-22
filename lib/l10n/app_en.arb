@@ -372,5 +372,78 @@
         "type": "int"
       }
     }
+  },
+  "resetSectionTitle": "Protect and start over",
+  "resetSectionHelp": "Bring back earlier boards, ask for a code before settings open, or start over.",
+  "codeTitle": "Protect settings",
+  "codeOn": "On. A code is asked for.",
+  "codeOff": "Off. No code is asked for.",
+  "codeIntro": "Settings can ask for a code of four digits, so they are not opened by accident. It is a guard, not security: anyone can remove it by holding a button for {seconds} seconds.",
+  "@codeIntro": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeKept": "CareBridge keeps the code on this device. It is never part of a board backup.",
+  "codeIfForgotten": "If it is forgotten, press “{forgotten}” where the code is asked for, then hold the button there for {seconds} seconds. Only the code is removed.",
+  "@codeIfForgotten": {
+    "description": "{forgotten} is the name of a button.",
+    "placeholders": {
+      "forgotten": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeTurnOn": "Turn on a code",
+  "codeChange": "Change the code",
+  "codeTurnOff": "Turn off the code",
+  "codeTurnOffTitle": "Turn off the code?",
+  "codeTurnOffBody": "Settings then open without a code. A new one can be turned on at any time.",
+  "codeTurnOffCancel": "Keep the code",
+  "codeTurnedOn": "The code is on. It is asked for the next time settings are opened.",
+  "codeChanged": "The code was changed.",
+  "codeTurnedOff": "The code is off. Settings open without one.",
+  "codeSaveFailed": "The code could not be saved. Nothing changed. Try again.",
+  "codeRemoveFailed": "The code could not be turned off. It is still asked for. Try again.",
+  "codeNew": "Enter a new code of four digits.",
+  "codeRepeat": "Enter the same code again.",
+  "codeDifferent": "The two codes were different. Enter a new code of four digits.",
+  "codeEnter": "Enter the code to open settings.",
+  "codeWrong": "That is not the code. Try again.",
+  "codeDigits": "{entered} of {total} digits entered",
+  "@codeDigits": {
+    "description": "Read by a screen reader, which is never told which digits.",
+    "placeholders": {
+      "entered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "codeDeleteDigit": "Delete the last digit",
+  "codeForgotten": "Forgot the code?",
+  "codeForgottenBody": "Hold the button below for {seconds} seconds. The code is then removed and settings open. Nothing else changes.",
+  "@codeForgottenBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeHold": "Hold to remove the code",
+  "codeHoldLeft": "{seconds, plural, =1{Keep holding. 1 second left.} other{Keep holding. {seconds} seconds left.}}",
+  "@codeHoldLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ import 'board_backup_controller.dart';
 import 'board_controller.dart';
 import 'board_library_controller.dart';
 import 'preferences_controller.dart';
+import 'settings_code_controller.dart';
 
 /// The app behind the screens: one controller for each part, connected to
 /// each other here and nowhere else.
@@ -11,7 +12,8 @@ class CareBridge {
   CareBridge(this.services, {DateTime Function()? now})
     : _now = now,
       library = BoardLibraryController(store: services.boards, now: now),
-      preferences = PreferencesController(store: services.preferences) {
+      preferences = PreferencesController(store: services.preferences),
+      settingsCode = SettingsCodeController(store: services.settingsCode) {
     board = BoardController(
       speechService: services.speech,
       board: library.active,
@@ -40,6 +42,9 @@ class CareBridge {
   final BoardLibraryController library;
   final PreferencesController preferences;
 
+  /// The optional code asked for before settings open.
+  final SettingsCodeController settingsCode;
+
   /// The communicator's side: the board in use.
   late final BoardController board;
 
@@ -48,8 +53,12 @@ class CareBridge {
 
   /// Reads everything saved on the device. Never fails: what cannot be read
   /// is replaced by what CareBridge starts with.
-  Future<void> load() =>
-      Future.wait([preferences.load(), library.load(), board.loadRecent()]);
+  Future<void> load() => Future.wait([
+    preferences.load(),
+    settingsCode.load(),
+    library.load(),
+    board.loadRecent(),
+  ]);
 
   /// [board] as the communicator would use it, to try out: what is chosen on
   /// it is not remembered. Whoever asked for it disposes of it. Unless
@@ -73,5 +82,6 @@ class CareBridge {
     board.dispose();
     library.dispose();
     preferences.dispose();
+    settingsCode.dispose();
   }
 }

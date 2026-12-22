@@ -6,7 +6,7 @@ import '../application/care_bridge.dart';
 import 'board/board_view.dart';
 import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
-import 'settings_screen.dart';
+import 'settings/settings_entrance.dart';
 import 'widgets/settings_hold_button.dart';
 
 /// The first and, for the communicator, only screen.
@@ -25,7 +25,7 @@ class CommunicationBoardScreen extends StatelessWidget {
     app.backup?.clearOutcome();
     app.library.beginVisit();
     await Navigator.of(context).push(
-      caregiverRoute<void>(context, (context) => SettingsScreen(app: app)),
+      caregiverRoute<void>(context, (context) => SettingsEntrance(app: app)),
     );
   }
 
