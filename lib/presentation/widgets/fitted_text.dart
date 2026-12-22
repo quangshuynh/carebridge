@@ -70,7 +70,14 @@ class FittedLines extends StatelessWidget {
       for (final line in this.lines)
         FittedLine(
           line.text,
-          defaultStyle.merge(line.style),
+          defaultStyle
+              .merge(line.style)
+              // Measured the way it will be drawn.
+              .copyWith(
+                fontWeight: MediaQuery.boldTextOf(context)
+                    ? FontWeight.bold
+                    : null,
+              ),
           share: line.share,
         ),
     ];

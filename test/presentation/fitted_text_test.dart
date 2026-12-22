@@ -50,11 +50,15 @@ Future<List<RenderParagraph>> _pump(
   Widget child, {
   required Size size,
   double textScale = 1,
+  bool isBold = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        data: MediaQueryData(
+          textScaler: TextScaler.linear(textScale),
+          boldText: isBold,
+        ),
         child: Center(
           child: SizedBox.fromSize(
             size: size,
@@ -164,6 +168,26 @@ void main() {
     );
     expect(texts.single.text.toPlainText(), 'Không có ở đây');
     expect(texts.single.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('allows for the bold text a person turned on on the device', (
+    tester,
+  ) async {
+    for (var width = 90.0; width <= 240; width += 4) {
+      final [text] = await _pump(
+        tester,
+        FittedText(
+          'Headphones with my music',
+          maxLines: 1,
+          style: _style.copyWith(fontSize: 22, fontWeight: FontWeight.w500),
+          minFontSize: 5,
+        ),
+        size: Size(width, 40),
+        isBold: true,
+      );
+      expect(text.text.style!.fontWeight, FontWeight.bold);
+      expect(text.didExceedMaxLines, isFalse, reason: '$width');
+    }
   });
 
   testWidgets('ends with a whole line when even one text is too long', (
