@@ -38,6 +38,9 @@ class ChoiceColorOption {
   };
 }
 
+/// What a picture shows, so that one can be found among many.
+enum PictureGroup { food, home, outside, play, people, signs }
+
 /// The built-in pictures and colors for choices. They ship with the app
 /// (Material Symbols, Apache 2.0), so customization needs no files, network,
 /// or permission. Ids are part of the saved format: add new ones, but never
@@ -320,6 +323,93 @@ abstract final class ChoiceVisualCatalog {
       Icons.search_rounded,
     ),
   ];
+
+  /// The ids of [icons] by what they show. Every picture is in one group,
+  /// which the first of its pictures stands for.
+  static const iconGroups = <PictureGroup, List<String>>{
+    PictureGroup.food: [
+      'food',
+      'drink',
+      'water',
+      'rice',
+      'noodles',
+      'soup',
+      'bread',
+      'cookie',
+      'cake',
+      'icecream',
+    ],
+    PictureGroup.home: [
+      'home',
+      'door',
+      'bed',
+      'sofa',
+      'toilet',
+      'bath',
+      'shower',
+      'clothes',
+      'light',
+      'phone',
+      'clock',
+      'first-aid',
+    ],
+    PictureGroup.outside: [
+      'tree',
+      'sun',
+      'moon',
+      'snow',
+      'pet',
+      'walk',
+      'bike',
+      'car',
+      'bus',
+      'cart',
+      'school',
+    ],
+    PictureGroup.play: [
+      'ball',
+      'toy',
+      'swim',
+      'game',
+      'tv',
+      'tablet',
+      'music',
+      'headphones',
+      'book',
+      'paint',
+      'camera',
+    ],
+    PictureGroup.people: [
+      'people',
+      'person',
+      'family',
+      'heart',
+      'happy',
+      'neutral',
+      'sad',
+    ],
+    PictureGroup.signs: [
+      'yes',
+      'no',
+      'check',
+      'cross',
+      'plus',
+      'stop',
+      'pause',
+      'hand',
+      'point',
+      'speech',
+      'question',
+      'swap',
+      'back',
+      'repeat',
+      'search',
+      'flag',
+      'star',
+      'loud',
+      'quiet',
+    ],
+  };
 
   static const colors = <ChoiceColorOption>[
     ChoiceColorOption('orange', 'Orange', 'Cam', Color(0xFFFFD9A8)),
