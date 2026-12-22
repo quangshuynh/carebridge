@@ -102,6 +102,8 @@ Future<void> _fillForm(
       phrase,
     );
   }
+  // The field being typed in scrolls itself into view first.
+  await tester.pumpAndSettle();
   if (icon != null) await _tapIn(tester, _formList, Key('choice-icon-$icon'));
   if (color != null) {
     await _tapIn(tester, _formList, Key('choice-color-$color'));
