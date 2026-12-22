@@ -4,6 +4,8 @@ A board can show and say English, Vietnamese, or both. The two are set separatel
 
 ## On the board
 
+![A board on a phone with Vietnamese first and English below it. No is selected, and the message says "Dạ không." and "No."](images/screenshots/everyday-phone-vietnamese.png){ width="260" }
+
 - With two languages shown, the first is larger. Both shrink together where there is little room. Where both would become too small to read, on a very small card or for a very long phrase, only the first is shown.
 - With two languages spoken, a phrase is said in the first and then in the second.
 - A choice that has words in only one of the languages is shown and said in the language it has. It is never left blank or silent because of a missing translation.

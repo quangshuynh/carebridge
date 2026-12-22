@@ -20,7 +20,7 @@ A local-first communication board that helps nonverbal people say everyday thing
 </figure>
 
 <figure markdown>
-![CareBridge on a tablet in landscape with Food selected](images/screenshots/tablet-landscape-selected.png)
+![A larger board in English and Vietnamese on a tablet, with folders and the quick answers Yes, No, Stop, and Help. More is selected.](images/screenshots/everyday-tablet.png)
 </figure>
 
 </div>

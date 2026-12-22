@@ -24,7 +24,7 @@ CareBridge is a local-first communication app. It helps nonverbal people say eve
 <p align="center">
   <img src="docs/images/screenshots/phone-portrait-selected.png" alt="CareBridge on a phone in portrait with Drink selected" height="420">
   &nbsp;
-  <img src="docs/images/screenshots/tablet-landscape-selected.png" alt="CareBridge on a tablet in landscape with Food selected" height="420">
+  <img src="docs/images/screenshots/everyday-tablet.png" alt="A larger board in English and Vietnamese on a tablet, with folders and the quick answers Yes, No, Stop, and Help. More is selected." height="420">
 </p>
 
 ## What it does

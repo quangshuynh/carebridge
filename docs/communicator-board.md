@@ -54,6 +54,8 @@ Otherwise the selection stays until another choice is selected. There is no time
 
 All of this is optional. The original board has none of it.
 
+![The folder Things to do is open on a phone, with twelve activities in English and Vietnamese. Music is selected. The quick answers are below, then Back, the name of the folder, and Clear.](images/screenshots/everyday-phone-folder.png){ width="260" }
+
 - **Folders.** A choice can open a page with more choices, for example Food with rice, noodles, and fruit. A mark in the corner shows that it opens. A folder can also say its own phrase when it opens. While a folder is open, a sign shows its name, and a **Back** button leads to the page before.
 - **Quick answers.** Up to four choices, such as Yes, No, Stop, and Help, that stay in the same place on every page.
 - **More pages.** When a page holds more choices than a caregiver wants at once, **Previous** and **Next** turn to the others. Choices never move from one page to another by themselves.
@@ -99,6 +101,10 @@ Brief interruptions that do not hide the app, such as pulling down the notificat
 
 <figure markdown>
 ![The board on a tablet in portrait with Rest selected](images/screenshots/tablet-portrait-selected.png)
+</figure>
+
+<figure markdown>
+![The board on a tablet in landscape with Food selected](images/screenshots/tablet-landscape-selected.png)
 </figure>
 
 </div>

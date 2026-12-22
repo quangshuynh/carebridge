@@ -49,6 +49,8 @@ The board has four looks: a light or a dark background, each in standard or high
 
 These ratios are calculated from the colors in the source code, and tests fail if they drop. Screen brightness, glare, and a person's vision still affect what is visible in practice. CareBridge does not check the contrast inside photographs.
 
+![A board with a dark background on a tablet. Choices keep their light colors, and Break is selected.](images/screenshots/everyday-tablet-dark.png){ width="520" }
+
 ### High contrast
 
 <figure markdown>

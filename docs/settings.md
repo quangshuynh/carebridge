@@ -2,6 +2,18 @@
 
 Settings are for caregivers. They are kept apart from the board, and nothing on the board starts them by accident.
 
+<div class="cb-screens" markdown>
+
+<figure markdown>
+![The first page of settings, with high contrast, the way back to the board, and what can be done with choices and boards](images/screenshots/settings.png)
+</figure>
+
+<figure markdown>
+![The page for the look of the board, with a small picture of the board above the options](images/screenshots/settings-look.png)
+</figure>
+
+</div>
+
 ## Opening them
 
 Hold the round button on the board for about one second, until the ring around it is full. When choices have to be held too, it takes one second longer than they do. With a screen reader, use its long-press gesture on "Settings". With a keyboard, move to the button and hold Enter or Space.

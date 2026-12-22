@@ -34,6 +34,8 @@ New choices go at the end, so the others stay where they are.
 
 The label is what the choice shows, and the phrase is what CareBridge says. They are independent: a choice can show "Banh" and say "Con muốn chơi banh." With two languages on the board, each has its own label and phrase.
 
+![The page for changing a choice: the choice as it will look, then for each language the words on the button, what CareBridge says, and buttons to hear it or to record a familiar voice](images/screenshots/settings-choice.png){ width="260" }
+
 **Hear it** says exactly what is typed at that moment, with the voice and speed of the board. Nothing is said unless it is pressed, nothing is saved by it, and nothing on the board changes.
 
 ### Pictures
