@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 /// The app-private folder holding boards, earlier versions, photographs, and
-/// recordings. The iOS and Android projects refer to it by this name to keep
-/// it out of cloud backups.
+/// recordings. `ios/Runner/AppDelegate.swift` refers to it by this name to
+/// keep it out of cloud backups; on Android nothing at all goes into one.
 Future<Directory> careBridgeFolder() async {
   final support = await getApplicationSupportDirectory();
   return Directory('${support.path}/carebridge');

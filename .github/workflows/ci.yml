@@ -34,6 +34,44 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug
+      # Merges the release app's manifest with those of all plugins and
+      # libraries, as a release build does, but compiles nothing. The build
+      # above has set up Gradle for it.
+      - run: ./gradlew --quiet :app:processReleaseMainManifest
+        working-directory: android
+      - name: Check the permissions of the release app
+        shell: python
+        run: |
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          # Above all, there is no internet access: see docs/privacy.md.
+          expected = {
+              "android.permission.RECORD_AUDIO",
+              # androidx.core guards the app's own messages with it. It gives
+              # access to nothing.
+              "org.carebridge.carebridge.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+          }
+
+          manifests = [
+              path
+              for path in pathlib.Path("build/app/intermediates").rglob("AndroidManifest.xml")
+              if "release" in str(path).lower()
+          ]
+          if not manifests:
+              sys.exit("The merged release manifest was not found.")
+          requested = {
+              element.get("{http://schemas.android.com/apk/res/android}name")
+              for path in manifests
+              for element in ET.parse(path).getroot()
+              if element.tag.startswith("uses-permission")
+          }
+          print("The release app asks for:", *sorted(requested), sep="\n  ")
+          problems = [f"Not expected: {name}" for name in sorted(requested - expected)]
+          problems += [f"Expected, but missing: {name}" for name in sorted(expected - requested)]
+          if problems:
+              sys.exit("\n".join(problems))
   ios-build:
     runs-on: macos-latest
     steps:
