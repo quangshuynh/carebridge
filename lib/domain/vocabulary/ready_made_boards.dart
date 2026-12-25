@@ -39,9 +39,13 @@ abstract final class ReadyMadeBoards {
     VietnameseSelf self = VietnameseSelf.omitted,
   ]) => _choices(originalIds, self);
 
-  /// The name of the board CareBridge starts with. Settings show another in
-  /// their own language until a caregiver names it.
+  /// The board CareBridge starts with. Settings show another name in their
+  /// own language until a caregiver gives it one.
   static const firstName = 'My choices';
+  static const _firstId = 'board-1';
+
+  static bool isUnnamed(Board board) =>
+      board.id == _firstId && board.name == firstName;
 
   /// What CareBridge shows until a caregiver saves something: one board with
   /// the original six choices, in English.
@@ -54,7 +58,7 @@ abstract final class ReadyMadeBoards {
         self: VietnameseSelf.omitted,
       ),
     ],
-    activeId: 'board-1',
+    activeId: _firstId,
   );
 
   static Board build(
@@ -64,7 +68,7 @@ abstract final class ReadyMadeBoards {
     required VietnameseSelf self,
   }) {
     final base = Board(
-      id: 'board-1',
+      id: _firstId,
       name: name,
       choices: const [],
       languages: languages,

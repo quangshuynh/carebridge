@@ -21,7 +21,7 @@ extension Messages on BuildContext {
 extension BoardNames on AppLocalizations {
   /// What settings call [board].
   String nameOf(Board board) =>
-      board.name == ReadyMadeBoards.firstName ? boardFirstName : board.name;
+      ReadyMadeBoards.isUnnamed(board) ? boardFirstName : board.name;
 }
 
 /// The board's own words, in a language the board uses rather than the one

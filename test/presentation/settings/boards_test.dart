@@ -437,6 +437,25 @@ void main() {
     expect(names(), [first.active.name, '$name (bản sao)']);
   });
 
+  testWidgets('another board that is given the same name in English keeps '
+      'it', (tester) async {
+    const typed = ReadyMadeBoards.firstName;
+    final boards = ReadyMadeBoards.originalLibrary();
+    store = FakeBoardLibraryStore(
+      boards.withAdded(boardOf([englishChoice('bus')], name: typed)),
+    );
+    await pumpCareBridge(
+      tester,
+      boardStore: store,
+      store: FakePreferencesStore(
+        const Preferences(menuLanguage: MenuLanguage.vietnamese),
+      ),
+    );
+    await openFromSettings(tester, const Key('settings-boards'));
+    expect(textIn('boards-row-board-1', 'Bảng đầu tiên'), findsOneWidget);
+    expect(textIn('boards-row-board-2', typed), findsOneWidget);
+  });
+
   testWidgets('a copy goes next to its board under a name of its own, and is '
       'not in use', (tester) async {
     final before = store.saved!;
