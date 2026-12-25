@@ -34,11 +34,10 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug
-      # Merges the release app's manifest with those of all plugins and
-      # libraries, as a release build does, but compiles nothing. The build
-      # above has set up Gradle for it.
-      - run: ./gradlew --quiet :app:processReleaseMainManifest
-        working-directory: android
+      # What a family installs. It is compiled ahead of time and leaves out
+      # unused code, resources, and icons, so it can fail when a debug build
+      # does not.
+      - run: flutter build apk --release
       - name: Check the permissions of the release app
         shell: python
         run: |
@@ -82,3 +81,4 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build ios --debug --no-codesign
+      - run: flutter build ios --release --no-codesign

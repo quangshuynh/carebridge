@@ -65,6 +65,6 @@ The project targets iOS 15.0 and later.
 ## Platform limitations
 
 - Only Android, iOS, and iPadOS are supported. The repository contains no web or desktop platform projects.
-- CI compiles an Android debug APK and an unsigned iOS debug build. These are build checks only. They do not install or run the app on a device.
+- CI compiles debug and release builds for Android and iOS, the ones for iOS unsigned. These are build checks only. They do not install or run the app on a device.
 - Emulators and simulators often have no Vietnamese voice, camera, or microphone. Use a physical device to try those.
 - Speech uses the device's own text-to-speech engine. Voice quality, available voices, and offline behavior vary by device and settings. See [Privacy](privacy.md#text-to-speech).

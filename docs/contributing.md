@@ -18,7 +18,7 @@ flutter test
 flutter build apk --debug
 ```
 
-CI also checks which permissions the release Android app asks for, and builds an unsigned iOS debug build on macOS with `flutter build ios --debug --no-codesign`.
+CI also makes the release build for Android and checks which permissions it asks for. On macOS it makes unsigned debug and release builds for iOS with `flutter build ios --no-codesign`.
 
 ## Texts and translations
 

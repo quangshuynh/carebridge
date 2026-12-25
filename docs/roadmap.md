@@ -4,7 +4,7 @@ What CareBridge has, what has not been checked, and what could come next. Priori
 
 ## What has been checked
 
-Checked by automated tests on every change: the rules of boards and storage, backups, speech and touch behavior with stand-ins for the device, screen-reader labels, contrast, and layouts for phones and tablets in both languages. CI also builds the app for Android and iOS.
+Checked by automated tests on every change: the rules of boards and storage, backups, speech and touch behavior with stand-ins for the device, screen-reader labels, contrast, and layouts for phones and tablets in both languages. CI also makes debug and release builds for Android and iOS.
 
 ## What has not been checked
 
