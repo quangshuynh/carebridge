@@ -24,16 +24,18 @@ class DeviceSpeechService implements SpeechService {
     await _silence();
     final withoutVoice = <BoardLanguage>{};
     var hasFailed = false;
-    var endsWithRecording = false;
+    // After a phrase that was said to its end, the plugin itself lets other
+    // apps be heard again.
+    var endsWithPhrase = false;
     for (final phrase in phrases) {
       if (isSuperseded()) break;
       if (phrase.recording case final recording?) {
+        endsWithPhrase = false;
         final wasPlayed = await recordings.play(
           recording,
           volume: sound.volume.level,
         );
         // A recording that is missing or damaged is read by the device.
-        endsWithRecording = wasPlayed;
         if (wasPlayed || isSuperseded()) continue;
       }
       if (!await voice.isAvailable(phrase.language)) {
@@ -41,17 +43,16 @@ class DeviceSpeechService implements SpeechService {
         continue;
       }
       if (isSuperseded()) break;
-      endsWithRecording = false;
-      final wasSaid = await voice.say(
+      endsWithPhrase = await voice.say(
         phrase.text,
         language: phrase.language,
         voice: sound.voices[phrase.language],
         pace: sound.pace,
         volume: sound.volume,
       );
-      if (!wasSaid) hasFailed = true;
+      if (!endsWithPhrase) hasFailed = true;
     }
-    if (endsWithRecording && !isSuperseded()) voice.letOthersBeHeard();
+    if (!endsWithPhrase && !isSuperseded()) voice.letOthersBeHeard();
     return SpeechResult(
       isSuperseded()
           ? SpeechOutcome.interrupted

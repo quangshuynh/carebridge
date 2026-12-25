@@ -473,6 +473,30 @@ void main() {
       expect(tts.calls.last, asLoudAsBefore);
     });
 
+    test('is as loud as before when nothing can say what replaces a '
+        'phrase', () async {
+      tts
+        ..isAutomatic = false
+        ..voices = [
+          {'name': 'Sam', 'locale': 'en-US'},
+        ];
+      final first = say('I need help.');
+      await pumpEventQueue();
+      tts.onStart();
+      final second = say('Con muốn ăn.', language: vietnamese);
+      await pumpEventQueue();
+      tts.onCancel();
+      expect((await first).outcome, SpeechOutcome.interrupted);
+      expect((await second).withoutVoice, {vietnamese});
+      expect(tts.calls.last, asLoudAsBefore);
+    });
+
+    test('is as loud as before after a phrase that failed', () async {
+      tts.speakResult = 0;
+      await say('I need help.');
+      expect(tts.calls.last, asLoudAsBefore);
+    });
+
     test('stays quiet for a phrase that follows at once', () async {
       player.isAutomatic = false;
       final first = service.speak([eat], sound: const SoundPreferences());
