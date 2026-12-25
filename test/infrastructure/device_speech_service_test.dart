@@ -23,6 +23,9 @@ class _FakeTts implements FlutterTts {
   final calls = <String>[];
   Object? voices = [linh];
   Object? speakResult = 1;
+
+  /// 0 when the engine does not know a language.
+  Object? languageResult = 1;
   Completer<void>? pendingLanguage;
   final failing = <String>{};
 
@@ -56,9 +59,9 @@ class _FakeTts implements FlutterTts {
 
   @override
   Future<dynamic> setLanguage(String language) async {
-    final result = await _call('setLanguage', language);
+    await _call('setLanguage', language);
     await pendingLanguage?.future;
-    return result;
+    return languageResult;
   }
 
   @override
@@ -337,6 +340,29 @@ void main() {
         expect(tts.said.last, 'Con muốn ăn.');
       });
     }
+
+    test('Vietnamese is not read by the voice of another language', () async {
+      tts
+        ..languageResult = 0
+        ..failing.add('setVoice');
+      final result = await service.speak(const [
+        SpokenPhrase('Con muốn ăn.', vietnamese),
+        SpokenPhrase('I want to eat.', english),
+      ], sound: const SoundPreferences());
+      expect(result.outcome, SpeechOutcome.failed);
+      expect(tts.said, ['I want to eat.']);
+    });
+
+    test('one installed while CareBridge runs is used by its name, where the '
+        'device does not know its language before a restart', () async {
+      tts.languageResult = 0;
+      final result = await say('Con muốn ăn.', language: vietnamese);
+      expect(result.outcome, SpeechOutcome.finished);
+      expect(
+        tts.calls,
+        containsAllInOrder(['setVoice Linh', 'speak Con muốn ăn.']),
+      );
+    });
 
     test('an engine that lists no voices is asked instead', () async {
       tts.failing.add('getVoices');

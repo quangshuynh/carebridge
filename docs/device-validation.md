@@ -58,11 +58,13 @@ Record the device model, operating system version, CareBridge commit, date, and 
 - [ ] The message remains usable when speech is unavailable or interrupted.
 - [ ] On Android 11 and later, CareBridge finds the voices of the device.
 - [ ] With the speech engine turned off in Android's settings, the first, second, and third choice still show at once. After it is turned on again, they are said.
+- [ ] After the speech engine was updated from the app store while CareBridge stayed open, the next Vietnamese phrase is still said by the Vietnamese voice.
 - [ ] On iPhone and iPad, choosing in turns between a recorded choice and one with the device's voice says each of them in full.
 
 ### Vietnamese
 
 - [ ] **Languages and voices** lists the Vietnamese voices that are installed. Without one, it explains how to add one, and the steps match the device.
+- [ ] A Vietnamese voice that is installed while CareBridge stays open is used without a restart, also on iPhone and iPad.
 - [ ] A Vietnamese phrase is said with the chosen voice, also after a restart. A person who speaks Vietnamese at home finds it understandable. Note the voice's name, and leave the accent to that person's ears.
 - [ ] With both languages, a phrase is said in the first and then the second, without cutting off the end of either.
 - [ ] Letters with stacked accents, such as in "Muốn nghỉ" and "Cần giúp đỡ", are whole at every text size.

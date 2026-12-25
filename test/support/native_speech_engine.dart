@@ -24,6 +24,9 @@ class NativeSpeechEngine {
   /// How long every phrase takes.
   static const phraseTime = Duration(seconds: 1);
 
+  /// How long it takes to connect to an engine again.
+  static const connectingTime = Duration(milliseconds: 400);
+
   /// False while the engine still starts: calls wait, unanswered.
   bool isReady = true;
 
@@ -41,11 +44,34 @@ class NativeSpeechEngine {
   final asked = <String>[];
   final heard = <String>[];
 
+  /// The language of the voice that read each phrase in [heard].
+  final heardIn = <String>[];
+  final calls = <String>[];
+
+  /// What an engine reads in until it is told another.
+  static const _defaultLanguage = 'en-US';
+  String _language = _defaultLanguage;
+  bool _isConnected = true;
+
   final _calls = Queue<(MethodCall, Completer<Object?>)>();
   bool _isWorking = false;
   String? _phrase;
   bool _hasBegun = false;
   Timer? _speaking;
+
+  /// The system closes the engine, for example to update it. Nothing reports
+  /// that. All it was told is forgotten.
+  void close() {
+    _isConnected = false;
+    _phrase = null;
+    _speaking?.cancel();
+  }
+
+  Future<void> _connect() async {
+    await Future<void>.delayed(connectingTime);
+    _isConnected = true;
+    _language = _defaultLanguage;
+  }
 
   /// The engine has started, and carries out what waited for it.
   void start() {
@@ -55,6 +81,7 @@ class NativeSpeechEngine {
 
   Future<Object?> _receive(MethodCall call) {
     final answer = Completer<Object?>();
+    calls.add(call.method);
     _calls.add((call, answer));
     unawaited(_work());
     onCall?.call(call.method);
@@ -67,15 +94,17 @@ class NativeSpeechEngine {
     while (isReady && _calls.isNotEmpty) {
       await Future<void>.delayed(callTime);
       final (call, answer) = _calls.removeFirst();
-      _carryOut(call, answer);
+      await _carryOut(call, answer);
     }
     _isWorking = false;
   }
 
-  void _carryOut(MethodCall call, Completer<Object?> answer) {
+  Future<void> _carryOut(MethodCall call, Completer<Object?> answer) async {
     switch (call.method) {
       case 'speak':
         if (!canSpeak) return;
+        // The only call for which the plugin connects by itself.
+        if (!_isConnected) await _connect();
         final arguments = call.arguments;
         _speak(arguments is Map ? arguments['text'] as String : '$arguments');
         answer.complete(1);
@@ -83,9 +112,26 @@ class NativeSpeechEngine {
         _stop();
         answer.complete(1);
       case 'getVoices':
-        answer.complete([
-          {'name': 'Linh', 'locale': 'vi-VN'},
-        ]);
+        answer.complete(
+          _isConnected
+              ? [
+                  {'name': 'Sam', 'locale': 'en-US'},
+                  {'name': 'Linh', 'locale': 'vi-VN'},
+                ]
+              : null,
+        );
+      case 'isLanguageAvailable':
+        answer.complete(_isConnected);
+      case 'setLanguage':
+        if (_isConnected) _language = call.arguments as String;
+        answer.complete(_isConnected ? 1 : 0);
+      case 'setVoice' when !_isConnected:
+        answer.completeError(PlatformException(code: 'error'));
+      case 'getDefaultEngine':
+        answer.complete('org.example.engine');
+      case 'setEngine':
+        await _connect();
+        answer.complete(1);
       default:
         answer.complete(1);
     }
@@ -94,6 +140,7 @@ class NativeSpeechEngine {
   void _speak(String phrase) {
     asked.add(phrase);
     _phrase = phrase;
+    final language = _language;
     _hasBegun = false;
     _speaking?.cancel();
     _speaking = Timer(latency, () {
@@ -101,6 +148,7 @@ class NativeSpeechEngine {
       _report('speak.onStart');
       _speaking = Timer(phraseTime, () {
         heard.add(phrase);
+        heardIn.add(language);
         _phrase = null;
         _report('speak.onComplete');
       });

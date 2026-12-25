@@ -110,7 +110,7 @@ Words on choices are not messages. They are the caregiver's data, in `ChoiceWord
 
 | Interface | Implementation | |
 | --- | --- | --- |
-| `SpeechService` | `DeviceSpeechService` | Plays a recording with [`audioplayers`](https://pub.dev/packages/audioplayers) or says a phrase with [`flutter_tts`](https://pub.dev/packages/flutter_tts), one after another. A newer request supersedes an older one, so nothing is said late. |
+| `SpeechService` | `DeviceSpeechService` | Plays a recording with [`audioplayers`](https://pub.dev/packages/audioplayers) or says a phrase with [`flutter_tts`](https://pub.dev/packages/flutter_tts), one after another. A newer request supersedes an older one, so nothing is said late. Both plugins can leave out a report, so every step has a limit. |
 | `TactileFeedback` | `PlatformTactileFeedback` | One light impact through Flutter's `HapticFeedback`. |
 | `BoardLibraryStore` | `FileBoardLibraryStore` | One JSON file, replaced whole at each save, and one file for each earlier version. |
 | `PreferencesStore` | `SharedPreferencesPreferencesStore` | One JSON value. One unreadable setting falls back to its default and never takes the others with it. |

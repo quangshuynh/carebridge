@@ -38,6 +38,9 @@ class FlutterTtsVoice {
 
   _Utterance? _utterance;
 
+  /// Set while connecting to the engine again.
+  Future<void>? _connecting;
+
   /// Languages known to have a voice. A language without one is looked up
   /// again each time, because a caregiver may install one meanwhile.
   final _available = <BoardLanguage>{};
@@ -61,38 +64,73 @@ class FlutterTtsVoice {
     required SpeechVolume volume,
   }) async {
     final utterance = _utterance = _Utterance(startLimit, _sayingLimit(text));
-    unawaited(
-      _ask(utterance, text, [
-        // Each setting is optional: failing to apply one must not prevent
-        // speaking with the device's default voice.
-        () => _tts.setLanguage(_localeTags[language]!),
-        if (voice != null)
-          () => _tts.setVoice({'name': voice.name, 'locale': voice.localeTag}),
-        () => _tts.setSpeechRate(pace.rate),
-        () => _tts.setVolume(volume.level),
-        // iOS only (a no-op elsewhere): the playback category keeps the
-        // communicator's voice audible when the ring/silent switch is on
-        // silent. Set again each time, because recording a voice changes it.
-        () => _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
-          IosTextToSpeechAudioCategoryOptions.duckOthers,
-        ]),
-      ]),
-    );
+    unawaited(() async {
+      if (await _chooseVoice(utterance, language, voice)) {
+        await _ask(utterance, text, pace, volume);
+      } else {
+        utterance.end(wasSaid: false);
+      }
+    }());
     final wasSaid = await utterance.wasSaid;
     if (_utterance == utterance) _utterance = null;
-    if (!wasSaid) _available.remove(language);
+    if (!wasSaid && !utterance.isStopped) _available.remove(language);
     return wasSaid;
   }
+
+  /// Whether what comes next is read by a voice for [language], [chosen] if
+  /// the device still has it.
+  Future<bool> _chooseVoice(
+    _Utterance utterance,
+    BoardLanguage language,
+    DeviceVoice? chosen,
+  ) async {
+    Future<bool> setLanguage() =>
+        _set(utterance, () => _tts.setLanguage(_localeTags[language]!));
+    Future<bool> use(DeviceVoice voice) => _set(
+      utterance,
+      () => _tts.setVoice({'name': voice.name, 'locale': voice.localeTag}),
+    );
+
+    var isFound = await setLanguage();
+    var others = const <DeviceVoice>[];
+    if (!isFound && utterance.isWanted) {
+      // Looking for voices also connects to an engine that was closed.
+      others = await voicesFor(language);
+      isFound = await setLanguage();
+    }
+    if (chosen != null && await use(chosen)) return true;
+    if (isFound) return true;
+    // An iPhone knows the languages of the voices there were when CareBridge
+    // started, and those of others only by the voice's name.
+    for (final voice in others) {
+      if (await use(voice)) return true;
+    }
+    return _canUseAnyVoice(language);
+  }
+
+  /// English is tried with whatever voice the device has. Vietnamese read by
+  /// the voice of another language would not be understood.
+  static bool _canUseAnyVoice(BoardLanguage language) =>
+      language == BoardLanguage.english;
 
   Future<void> _ask(
     _Utterance utterance,
     String text,
-    List<Future<Object?> Function()> settings,
+    SpeechPace pace,
+    SpeechVolume volume,
   ) async {
-    for (final setting in settings) {
-      if (!utterance.isWanted) return;
-      await _attempt(setting);
-    }
+    // Failing to apply one of these must not prevent speaking.
+    await _set(utterance, () => _tts.setSpeechRate(pace.rate));
+    await _set(utterance, () => _tts.setVolume(volume.level));
+    // iOS only (a no-op elsewhere): the playback category keeps the
+    // communicator's voice audible when the ring/silent switch is on silent.
+    // Set again each time, because recording a voice changes it.
+    await _set(
+      utterance,
+      () => _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
+        IosTextToSpeechAudioCategoryOptions.duckOthers,
+      ]),
+    );
     if (!utterance.isWanted) return;
     utterance.isAsked = true;
     try {
@@ -101,6 +139,13 @@ class FlutterTtsVoice {
       utterance.fail();
     }
   }
+
+  /// Whether the engine applied a setting. One for an utterance that is no
+  /// longer wanted would change how the next is said.
+  Future<bool> _set(
+    _Utterance utterance,
+    Future<Object?> Function() setting,
+  ) async => utterance.isWanted && await _attempt(setting) == 1;
 
   /// Far longer than any engine needs, so only an end that was never
   /// reported reaches it.
@@ -121,12 +166,9 @@ class FlutterTtsVoice {
     }
   }
 
-  /// Whether the device can say something in [language]. English is always
-  /// tried, with whatever voice the device has; Vietnamese read by an
-  /// English voice would not be understood, so it needs its own.
+  /// Whether the device can say something in [language].
   Future<bool> isAvailable(BoardLanguage language) async {
-    if (language == BoardLanguage.english) return true;
-    if (_available.contains(language)) return true;
+    if (_canUseAnyVoice(language) || _available.contains(language)) return true;
     final isFound = await _attempt(() => _finds(language)) == true;
     if (isFound) _available.add(language);
     return isFound;
@@ -158,8 +200,29 @@ class FlutterTtsVoice {
       language.code;
 
   Future<List<Object?>> _listVoices() async {
-    final listed = await _attempt(() async => await _tts.getVoices);
-    return listed is List ? listed : const [];
+    try {
+      var listed = await _tts.getVoices.timeout(startLimit);
+      if (listed == null) {
+        await (_connecting ??= _connect()).whenComplete(
+          () => _connecting = null,
+        );
+        listed = await _tts.getVoices.timeout(startLimit);
+      }
+      return listed is List ? listed : const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Android closes the engine at times, for example to update it, and then
+  /// has no list of voices at all. Asked to speak, the plugin connects again
+  /// by itself, but would read the phrase with the voice an engine starts
+  /// with, whatever its language.
+  Future<void> _connect() async {
+    if (await _tts.getDefaultEngine.timeout(startLimit) case final String name
+        when name.isNotEmpty) {
+      await _tts.setEngine(name).timeout(startLimit);
+    }
   }
 
   /// The voices that are already installed and work without a network.
