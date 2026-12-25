@@ -369,11 +369,28 @@ void main() {
   test('erasing deletes everything and shows the original board', () async {
     await start(fullLibrary());
     await controller.edit('board-1', (board) => board.withName('Other'));
+    await controller.edit('board-1', (board) => board.withName('Another'));
+    await controller.undo();
+    expect((controller.canUndo, controller.canRedo), (true, true));
     await controller.erase();
     expect(controller.library, original);
     expect(store.savedText, isNull);
     expect(store.kept, isEmpty);
-    expect(controller.canUndo, isFalse);
+    expect((controller.canUndo, controller.canRedo), (false, false));
+    expect(controller.lastResult, isNull);
+    // What comes after it begins afresh, with an earlier version of its own.
+    await hide('food');
+    expect(store.kept.single.library, original);
+  });
+
+  test('erasing also ends the warning about damaged boards', () async {
+    store = FakeBoardLibraryStore(fullLibrary())
+      ..condition = LibraryCondition.recovered;
+    controller = BoardLibraryController(preferences: preferences, store: store);
+    await controller.load();
+    expect(controller.condition, LibraryCondition.recovered);
+    await controller.erase();
+    expect(controller.condition, LibraryCondition.fine);
   });
 
   test('boards that cannot be erased are still shown', () async {

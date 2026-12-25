@@ -429,6 +429,19 @@ void main() {
       controller.showBoard(board.withVisibility('drinks', visible: false));
       expect(controller.page, BoardPage.home);
     });
+
+    test('of another board start at its first, also when it is a copy with '
+        'the same folders', () async {
+      controller.turnTo(1);
+      wait(400);
+      await choose('drinks');
+      final visit = controller.visit;
+      controller.showBoard(board.copyWith(id: 'board-2'));
+      expect(controller.page, BoardPage.home);
+      expect(controller.turnedTo, 0);
+      expect(controller.canGoBack, isFalse);
+      expect(controller.visit, isNot(visit));
+    });
   });
 
   group('recent choices', () {
@@ -617,6 +630,19 @@ void main() {
         );
       });
     }
+
+    test(
+      'that takes the message away lets the same be chosen at once',
+      () async {
+        await choose('drive');
+        final board = controller.board;
+        controller
+          ..showBoard(board.withVisibility('drive', visible: false))
+          ..showBoard(board);
+        expect(await choose('drive'), isTrue);
+        expect(chosen(), 'drive');
+      },
+    );
 
     test('of nothing notifies nobody', () {
       controller.showBoard(controller.board);
