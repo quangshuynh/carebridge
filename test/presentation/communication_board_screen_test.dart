@@ -114,6 +114,26 @@ void main() {
     expect(find.byKey(const Key('selected-check')), findsOneWidget);
   });
 
+  testWidgets('a choice looks chosen at once instead of easing in', (
+    tester,
+  ) async {
+    await _pumpBoard(tester);
+    final card = find.ancestor(
+      of: _choice('help'),
+      matching: find.byType(PhysicalShape),
+    );
+    ShapeBorder drawn() =>
+        (tester.widget<PhysicalShape>(card.first).clipper as ShapeBorderClipper)
+            .shape;
+    final before = drawn();
+    await tester.tap(_choice('help'));
+    await tester.pump();
+    final atOnce = drawn();
+    expect(atOnce, isNot(before));
+    await tester.pumpAndSettle();
+    expect(drawn(), atOnce);
+  });
+
   testWidgets('choice exposes accessible button semantics', (tester) async {
     final handle = tester.ensureSemantics();
     await _pumpBoard(tester);

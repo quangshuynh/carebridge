@@ -162,6 +162,50 @@ void main() {
       ]);
     });
 
+    testWidgets('tells a screen reader what it says and that it opens more', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final toys = BoardChoice(
+        id: 'toys',
+        words: const {
+          BoardLanguage.english: ChoiceWords(
+            label: 'Toys',
+            phrase: 'I want to play.',
+          ),
+          BoardLanguage.vietnamese: ChoiceWords(
+            label: 'Đồ chơi',
+            phrase: 'Con muốn chơi.',
+          ),
+        },
+        picture: const NoPicture(),
+        colorId: 'white',
+        folder: ChoiceFolder(
+          choices: [englishChoice('ball', label: 'Ball')],
+          saysPhrase: false,
+        ),
+      );
+      await _pump(
+        tester,
+        _board(
+          choices: [_food, toys],
+          languages: const BoardLanguages(
+            shown: [BoardLanguage.vietnamese, BoardLanguage.english],
+            spoken: [BoardLanguage.english],
+          ),
+        ),
+      );
+
+      String hint(String label) =>
+          tester.getSemantics(find.bySemanticsLabel(label)).hint;
+      expect(
+        hint('Food'),
+        'Says: I would like something to eat. Opens more choices.',
+      );
+      expect(hint('Đồ chơi, Toys'), 'Mở thêm lựa chọn.');
+      handle.dispose();
+    });
+
     testWidgets('moves nothing but the choices', (tester) async {
       for (final size in const [Size(390, 844), Size(844, 390)]) {
         await _pump(tester, _board(), size: size);

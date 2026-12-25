@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
+import 'package:carebridge/presentation/widgets/caregiver_widgets.dart';
 import 'package:carebridge/services/speech_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -201,6 +202,26 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await answer(tester, 'discard-confirm');
+    expect(isFormOpen(), isFalse);
+    expect(device.boards.saveCount, 0);
+  });
+
+  testWidgets('nor does Save on a page that is already going away', (
+    tester,
+  ) async {
+    await device.start(tester);
+    await openForm(tester, editing: 'food');
+    await press(tester, 'choice-color-teal');
+    final save = find.byKey(const Key('choice-save'));
+    await show(tester, save);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('discard-confirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // As a key or switch would, which are not kept waiting.
+    tester.widget<CaregiverButton>(save).onPressed!();
+    await tester.pumpAndSettle();
     expect(isFormOpen(), isFalse);
     expect(device.boards.saveCount, 0);
   });
