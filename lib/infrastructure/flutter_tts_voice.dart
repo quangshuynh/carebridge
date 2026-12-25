@@ -166,6 +166,14 @@ class FlutterTtsVoice {
     }
   }
 
+  /// Lets other apps be as loud as before. On iPhones they get quieter while
+  /// CareBridge is heard, until it says that it is done. The plugin says so
+  /// after a phrase, though not after one that was stopped, and nothing does
+  /// after a recording.
+  void letOthersBeHeard() => unawaited(
+    _tts.setSharedInstance(false).then((_) {}, onError: (Object _) {}),
+  );
+
   /// Whether the device can say something in [language].
   Future<bool> isAvailable(BoardLanguage language) async {
     if (_canUseAnyVoice(language) || _available.contains(language)) return true;

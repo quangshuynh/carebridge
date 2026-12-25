@@ -52,7 +52,7 @@ Record the device model, operating system version, CareBridge commit, date, and 
 ### Speech
 
 - [ ] Each phrase is understandable through the device speaker at the volume of the intended environment. Also check muted and low-volume behavior.
-- [ ] On iPhone and iPad, speech stays audible with the ring/silent switch or silent mode on, and other audio briefly lowers rather than stopping.
+- [ ] On iPhone and iPad, speech stays audible with the ring/silent switch or silent mode on, and other audio briefly lowers rather than stopping. It is as loud as before after a phrase, after a recording, and after either was stopped.
 - [ ] The first choice after launch is spoken without a noticeably longer delay than later choices.
 - [ ] Tapping the message stops the voice at once, and the choice stays selected.
 - [ ] The message remains usable when speech is unavailable or interrupted.

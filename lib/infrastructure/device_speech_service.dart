@@ -24,6 +24,7 @@ class DeviceSpeechService implements SpeechService {
     await _silence();
     final withoutVoice = <BoardLanguage>{};
     var hasFailed = false;
+    var endsWithRecording = false;
     for (final phrase in phrases) {
       if (isSuperseded()) break;
       if (phrase.recording case final recording?) {
@@ -32,6 +33,7 @@ class DeviceSpeechService implements SpeechService {
           volume: sound.volume.level,
         );
         // A recording that is missing or damaged is read by the device.
+        endsWithRecording = wasPlayed;
         if (wasPlayed || isSuperseded()) continue;
       }
       if (!await voice.isAvailable(phrase.language)) {
@@ -39,6 +41,7 @@ class DeviceSpeechService implements SpeechService {
         continue;
       }
       if (isSuperseded()) break;
+      endsWithRecording = false;
       final wasSaid = await voice.say(
         phrase.text,
         language: phrase.language,
@@ -48,6 +51,7 @@ class DeviceSpeechService implements SpeechService {
       );
       if (!wasSaid) hasFailed = true;
     }
+    if (endsWithRecording && !isSuperseded()) voice.letOthersBeHeard();
     return SpeechResult(
       isSuperseded()
           ? SpeechOutcome.interrupted
@@ -60,8 +64,9 @@ class DeviceSpeechService implements SpeechService {
 
   @override
   Future<void> stop() async {
-    _latestRequest++;
+    final request = ++_latestRequest;
     await _silence();
+    if (request == _latestRequest) voice.letOthersBeHeard();
   }
 
   /// Best effort: a player or engine that fails to stop must not drop the

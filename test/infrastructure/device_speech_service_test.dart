@@ -79,6 +79,9 @@ class _FakeTts implements FlutterTts {
   ]) => _call('setIosAudioCategory', category.name);
   @override
   Future<dynamic> stop() => _call('stop');
+  @override
+  Future<dynamic> setSharedInstance(bool sharedSession) =>
+      _call('setSharedInstance', sharedSession);
 
   @override
   Future<dynamic> speak(String text, {bool focus = false}) async {
@@ -409,6 +412,54 @@ void main() {
       await service.stop();
       expect((await speech).outcome, SpeechOutcome.interrupted);
       expect(tts.said, isEmpty);
+    });
+  });
+
+  group('the music of another app, which gets quieter meanwhile,', () {
+    const asLoudAsBefore = 'setSharedInstance false';
+    final eat = SpokenPhrase(
+      'I want to eat.',
+      english,
+      recording: sampleRecording,
+    );
+
+    test('is as loud as before after the last recording', () async {
+      await service.speak([
+        const SpokenPhrase('I need help.', english),
+        eat,
+        eat,
+      ], sound: const SoundPreferences());
+      await pumpEventQueue();
+      expect(tts.calls.last, asLoudAsBefore);
+      expect(tts.calls.where((call) => call == asLoudAsBefore), hasLength(1));
+    });
+
+    test('is as loud as before after a stop', () async {
+      player.isAutomatic = false;
+      final speech = service.speak([eat], sound: const SoundPreferences());
+      await pumpEventQueue();
+      expect(tts.calls, isNot(contains(asLoudAsBefore)));
+      await service.stop();
+      await speech;
+      await pumpEventQueue();
+      expect(tts.calls.last, asLoudAsBefore);
+    });
+
+    test('stays quiet for a phrase that follows at once', () async {
+      player.isAutomatic = false;
+      final first = service.speak([eat], sound: const SoundPreferences());
+      await pumpEventQueue();
+      final second = say('I need help.');
+      await first;
+      await second;
+      expect(tts.calls, isNot(contains(asLoudAsBefore)));
+    });
+
+    test('and an engine that refuses is no problem', () async {
+      tts.failing.add('setSharedInstance');
+      final result = await say('I need help.', recording: sampleRecording);
+      expect(result.outcome, SpeechOutcome.finished);
+      await service.stop();
     });
   });
 
