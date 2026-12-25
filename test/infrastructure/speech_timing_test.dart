@@ -167,6 +167,26 @@ void main() {
     });
   }
 
+  for (final startsLate in [false, true]) {
+    testWidgets('a late report about what was replaced'
+        '${startsLate ? ', which was just beginning,' : ''} does not cut '
+        'short what is said now', (tester) async {
+      start(tester);
+      engine
+        ..startsWhileStopping = startsLate
+        ..reportTime = const Duration(milliseconds: 60);
+      unawaited(board.activate(yes));
+      await wait(tester, const Duration(milliseconds: 150));
+      expect(engine.asked, ['Yes.']);
+      unawaited(board.activate(drink));
+      await wait(tester, const Duration(seconds: 1));
+      expect(board.isSpeaking, isTrue);
+      await wait(tester, const Duration(seconds: 3));
+      expect(engine.heard, ['I would like a drink.', 'Con muốn uống.']);
+      expect(board.isSpeaking, isFalse);
+    });
+  }
+
   group('while the engine starts', () {
     testWidgets('a recorded voice is heard without waiting', (tester) async {
       start(tester);

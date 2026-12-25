@@ -38,6 +38,10 @@ class NativeSpeechEngine {
   /// Whether a phrase begins at the very moment it is stopped.
   bool startsWhileStopping = false;
 
+  /// How long the report about a phrase that was stopped takes. The engine
+  /// reports from threads of its own.
+  Duration reportTime = const Duration(milliseconds: 1);
+
   /// Called as soon as a call arrives, before it is carried out.
   void Function(String method)? onCall;
 
@@ -173,8 +177,7 @@ class NativeSpeechEngine {
     if (_phrase == null) return;
     _phrase = null;
     final begins = startsWhileStopping && !_hasBegun;
-    // The engine reports from threads of its own, so a little later.
-    Timer(const Duration(milliseconds: 1), () {
+    Timer(reportTime, () {
       if (begins) _report('speak.onStart');
       _report('speak.onCancel');
     });

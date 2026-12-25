@@ -38,6 +38,9 @@ class FlutterTtsVoice {
 
   _Utterance? _utterance;
 
+  /// How many phrases were stopped whose end is still to be reported.
+  int _unreported = 0;
+
   /// Set while connecting to the engine again.
   Future<bool>? _connecting;
 
@@ -51,8 +54,18 @@ class FlutterTtsVoice {
   };
 
   void _onEnd({required bool wasSaid}) {
+    final utterance = _utterance;
+    if (wasSaid) {
+      // Reports come in order, so none about an earlier phrase follows.
+      _unreported = 0;
+    } else if (_unreported > 0 && !(utterance?.isStopped ?? false)) {
+      _unreported--;
+      return;
+    }
     // An end before the start is the previous utterance's, arriving late.
-    if (_utterance?.hasStarted ?? false) _utterance!.end(wasSaid: wasSaid);
+    if (utterance != null && utterance.hasStarted) {
+      utterance.end(wasSaid: wasSaid);
+    }
   }
 
   /// Says [text] and completes with whether all of it was said.
@@ -167,7 +180,10 @@ class FlutterTtsVoice {
         await utterance.wasSaid.timeout(stopLimit, onTimeout: () => false);
       }
     } finally {
-      utterance?.end(wasSaid: false);
+      if (utterance != null) {
+        if (utterance.isAsked && !utterance.hasEnded) _unreported++;
+        utterance.end(wasSaid: false);
+      }
     }
   }
 
@@ -290,7 +306,8 @@ class _Utterance {
   bool _hasStarted = false;
 
   bool get hasStarted => _hasStarted;
-  bool get isWanted => !isStopped && !_ended.isCompleted;
+  bool get hasEnded => _ended.isCompleted;
+  bool get isWanted => !isStopped && !hasEnded;
   Future<bool> get wasSaid => _ended.future;
 
   void start() {
