@@ -62,6 +62,34 @@ flutter run -d <apple-device-id>
 
 The project targets iOS 15.0 and later.
 
+## Put it on someone's device
+
+`flutter run` is for development. It installs a debug build, which is slower, and which an iPhone or iPad does not open from its home screen. Someone who uses CareBridge needs a release build.
+
+!!! danger "Updating can erase everything"
+    Removing CareBridge from a device erases all its boards, photographs, and recordings. `flutter install` always removes the old app first. `flutter run` does so on Android if the app there was built on another computer. Neither asks.
+
+    [Save a backup](backup.md) before every update, keep it somewhere other than the device, and install only as described here.
+
+**Android**
+
+```sh
+flutter build apk --release
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+`adb` comes with the Android SDK Platform-Tools. With `-r` it replaces the app and keeps what is stored in it.
+
+The project has no signing key of its own yet, so a build is signed with the debug key of the computer that made it, and Android accepts an update only with the same key. If the app was built on another computer, `adb` refuses and changes nothing. Then save a backup, remove the app, install the new one, and import the backup.
+
+**iPhone and iPad**
+
+```sh
+flutter run --release -d <apple-device-id>
+```
+
+The app then opens from the home screen without the Mac. With a free Apple account it stops opening after seven days and has to be installed again from the Mac. With a paid developer account that takes about a year. Write the date down, so that the board does not stop opening when someone needs it.
+
 ## Platform limitations
 
 - Only Android, iOS, and iPadOS are supported. The repository contains no web or desktop platform projects.

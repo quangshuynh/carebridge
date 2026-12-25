@@ -9,6 +9,8 @@ The current build has not yet completed this checklist on physical devices. Fami
 
 ## Before each session
 
+Install a release build, as described in [Put it on someone's device](getting-started.md#put-it-on-someones-device). A debug build is slower and may use the network.
+
 Record the device model, operating system version, CareBridge commit, date, and orientation. Do not record private information in the repository. Use made-up boards, not a family's own, for anything that is shared.
 
 ## Device checks

@@ -23,6 +23,7 @@ These are open, and nobody should assume that they work:
 - A photograph taken with the camera is lost if Android closes CareBridge while the camera is open. Everything already saved stays.
 - An import replaces all boards. It cannot add one board to those that are there.
 - There is no message made of several choices.
+- There is no published app and no signing key. On Android, an update has to be built on the same computer as the app it replaces. See [Put it on someone's device](getting-started.md#put-it-on-someones-device).
 
 ## Next: real devices and real words
 

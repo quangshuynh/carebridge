@@ -60,7 +60,7 @@ Trong phần **Các bảng**, nút **Thêm bảng** có sẵn vài bảng để 
 - [ ] Bấm **Dùng thử bảng** rồi thử hết từng lựa chọn. Những gì chọn ở đó không được lưu lại.
 - [ ] Nghe từng câu. Người dùng bảng có muốn câu đó được nói thay cho mình không?
 - [ ] Nếu bảng đọc tiếng Việt, giọng đọc nghe có quen tai với gia đình không? Thiết bị không cho biết giọng đọc nói giọng vùng nào, nên chỉ có tai mình mới biết được. Cũng có thể ghi âm giọng của người thân.
-- [ ] Trong phần **Sao lưu**, tạo một bản sao lưu và cất ở chỗ an toàn.
+- [ ] Trong phần **Sao lưu**, tạo một bản sao lưu và cất ở chỗ an toàn, đừng chỉ để trên thiết bị. Xóa ứng dụng là mất hết bảng, hình chụp, và bản ghi âm.
 
 ## Bắt đầu từ từ
 

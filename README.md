@@ -54,7 +54,7 @@ flutter run
 flutter test
 ```
 
-iPhone and iPad builds require macOS with Xcode. See [Getting started](https://quangshuynh.github.io/carebridge/getting-started/) for device setup.
+iPhone and iPad builds require macOS with Xcode. See [Getting started](https://quangshuynh.github.io/carebridge/getting-started/) for device setup, and for [updating the app on someone's device](https://quangshuynh.github.io/carebridge/getting-started/#put-it-on-someones-device) without losing their boards.
 
 ## Documentation
 

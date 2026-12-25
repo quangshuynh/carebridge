@@ -58,7 +58,7 @@ Under **Boards**, **Add a board** offers a few to start from: the six original c
 - [ ] Use **Try the board** and go through every choice. Nothing you choose there is remembered.
 - [ ] Listen to every phrase. Is it something the communicator would want said in their name?
 - [ ] If the board speaks Vietnamese, does the voice sound right to your family? The device does not say which regional accent a voice has, so only your ears can tell. A recording of someone you know is another way.
-- [ ] Under **Backup**, export a copy and keep it somewhere safe.
+- [ ] Under **Backup**, export a copy and keep it somewhere safe, not only on the device. Removing the app erases the boards, photographs, and recordings.
 
 ## A slow way to begin
 

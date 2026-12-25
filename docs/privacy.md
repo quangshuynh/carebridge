@@ -58,7 +58,7 @@ CareBridge asks the system to leave its files out of cloud backups. What the sys
 - **Android.** Nothing goes into a cloud backup. On Android 9 and later, everything moves along when a new device is set up directly from the old one.
 - **iPhone and iPad.** Boards, earlier versions, photographs, and recordings are left out of iCloud and computer backups. Settings for look, sound, and touch, and the settings code, are kept in the system's preferences, which are part of the device's own backup if the person has turned that on. So is the board of an earlier CareBridge version, if it was never erased.
 
-To keep the boards themselves safe, export a [backup file](backup.md).
+Removing CareBridge from a device erases everything in it. To keep the boards safe, export a [backup file](backup.md).
 
 ## Network access
 

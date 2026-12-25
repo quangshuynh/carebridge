@@ -13,6 +13,8 @@ A message under the buttons reports every result: saved, cancelled, could not be
 
 An import can be taken back. **Undo the import**, in the same section, brings back boards and settings together, as long as CareBridge stays open and no board is changed. The boards that were replaced are also kept as an [earlier version](customizing-choices.md#going-back). That brings back only boards, not settings.
 
+Save a backup once a board is set up, after larger changes, and always before CareBridge is [updated](getting-started.md#put-it-on-someones-device) or removed. Removing the app erases everything in it. Keep the file somewhere other than the device.
+
 !!! warning "A backup is private"
     It holds your photographs, the recorded voices, and every word on your boards. It is not encrypted. Keep it where you would keep family photographs, and never attach it to a public bug report.
 
