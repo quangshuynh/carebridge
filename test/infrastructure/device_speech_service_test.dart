@@ -405,6 +405,20 @@ void main() {
       expect(tts.said, ['I need help.']);
     });
 
+    test('that is replaced or stopped before it starts is not heard', () async {
+      final replaced = say('I want to eat.', recording: sampleRecording);
+      final next = say('I need help.');
+      expect((await replaced).outcome, SpeechOutcome.interrupted);
+      expect((await next).outcome, SpeechOutcome.finished);
+
+      final stopped = say('I want to eat.', recording: sampleRecording);
+      await service.stop();
+      expect((await stopped).outcome, SpeechOutcome.interrupted);
+
+      expect(player.played, isEmpty);
+      expect(tts.said, ['I need help.']);
+    });
+
     test('stops, and is not read out as well', () async {
       player.isAutomatic = false;
       final speech = say('I need help.', recording: sampleRecording);
