@@ -15,7 +15,9 @@ class NativeAudioPlayer {
   final TestDefaultBinaryMessenger _messenger;
 
   static const _callTime = Duration(milliseconds: 5);
-  static const recordingTime = Duration(milliseconds: 100);
+
+  /// How long a recording is heard.
+  Duration recordingTime = const Duration(milliseconds: 100);
 
   /// Called as soon as a call arrives, before it is carried out.
   void Function(String method)? onCall;
@@ -37,6 +39,9 @@ class NativeAudioPlayer {
 
   /// How many players there are, those not disposed of.
   int get players => _players.length;
+
+  /// Whether a recording is heard right now.
+  bool get isHeard => _players.values.any((player) => player.isHeard);
 
   void _answer(String channel, Future<Object?> Function(MethodCall) handler) {
     _messenger.setMockMethodCallHandler(MethodChannel(channel), handler);
@@ -66,7 +71,7 @@ class NativeAudioPlayer {
       case 'resume':
         final source = player.source;
         if (source == null) break;
-        player.start(silentAfter, () async {
+        player.start(recordingTime, silentAfter, () async {
           heard.add(source.split(RegExp(r'[/\\]')).last);
           _report(id, 'audio.onComplete');
           await Future<void>.delayed(puttingAwayTime);
@@ -104,6 +109,7 @@ class _Player {
   final _heard = Stopwatch();
 
   Duration? get position => source == null ? null : _heard.elapsed;
+  bool get isHeard => _heard.isRunning;
 
   /// Never completes when the source is put away meanwhile.
   Future<void> prepare(String url) {
@@ -114,12 +120,12 @@ class _Player {
     return isReady.future;
   }
 
-  void start(Duration? silentAfter, void Function() onEnd) {
+  void start(Duration time, Duration? silentAfter, void Function() onEnd) {
     _sounding?.cancel();
     if (silentAfter == Duration.zero) return;
     _heard.start();
     _sounding = silentAfter == null
-        ? Timer(NativeAudioPlayer.recordingTime, onEnd)
+        ? Timer(time, onEnd)
         : Timer(silentAfter, _heard.stop);
   }
 

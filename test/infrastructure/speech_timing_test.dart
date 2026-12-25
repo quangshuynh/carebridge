@@ -6,6 +6,7 @@ import 'package:carebridge/application/board_controller.dart';
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/board/media_ref.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/infrastructure/device_speech_service.dart';
 import 'package:carebridge/infrastructure/flutter_tts_voice.dart';
 import 'package:carebridge/infrastructure/recording_player.dart';
@@ -281,6 +282,19 @@ void main() {
       await wait(tester, const Duration(seconds: 4));
       expect(engine.heard, ['Yes.']);
       expect(engine.heardIn, ['en-US']);
+    });
+
+    testWidgets('its voices can still be chosen in settings', (tester) async {
+      start(tester);
+      engine.close();
+      var voices = const <DeviceVoice>[];
+      unawaited(
+        FlutterTtsVoice()
+            .voicesFor(BoardLanguage.vietnamese)
+            .then((found) => voices = found),
+      );
+      await wait(tester, const Duration(seconds: 4));
+      expect(voices, isNotEmpty);
     });
   });
 

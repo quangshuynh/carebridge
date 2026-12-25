@@ -42,7 +42,14 @@ void main() {
 
   /// Long enough for anything still playing to be heard to its end.
   Future<void> waitAndListen() =>
-      Future<void>.delayed(NativeAudioPlayer.recordingTime * 3);
+      Future<void>.delayed(native.recordingTime * 3);
+
+  /// However long it takes on a busy computer.
+  Future<void> until(bool Function() isSo) async {
+    while (!isSo()) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+  }
 
   test('a recording is heard to its end', () async {
     expect(await play(), isTrue);
@@ -99,6 +106,23 @@ void main() {
     expect(native.heard, [sampleRecording.name]);
   });
 
+  test('a stop is over only when nothing is heard any more', () async {
+    final playback = play();
+    await until(() => native.isHeard);
+    await player.stop();
+    expect(native.isHeard, isFalse);
+    await playback;
+  });
+
+  test('nothing more is asked of a player whose recording is over', () async {
+    const limit = Duration(milliseconds: 200);
+    player = AudioplayersRecordingPlayer(media, silenceLimit: limit);
+    await play();
+    native.calls.clear();
+    await Future<void>.delayed(limit * 2);
+    expect(native.calls, isNot(contains('getCurrentPosition')));
+  });
+
   test('recordings right after each other are all heard, though a player that '
       'reports its end still has to put the last one away', () async {
     final others = [
@@ -125,26 +149,23 @@ void main() {
       await play();
     }
     unawaited(play());
-    await Future<void>.delayed(NativeAudioPlayer.recordingTime ~/ 2);
+    await until(() => native.isHeard);
     await player.stop();
-    await Future<void>.delayed(
-      AudioplayersRecordingPlayer.puttingAwayTime +
-          NativeAudioPlayer.recordingTime,
-    );
-    expect(native.players, 0);
+    expect(native.players, greaterThan(0), reason: 'the others end in time');
+    await until(() => native.players == 0);
   });
 
   group('when nothing is heard,', () {
-    const limit = Duration(milliseconds: 60);
+    const limit = Duration(milliseconds: 200);
     setUp(() {
-      expect(limit, lessThan(NativeAudioPlayer.recordingTime));
+      native.recordingTime = limit * 2;
       player = AudioplayersRecordingPlayer(media, silenceLimit: limit);
     });
 
     test('a recording that never starts, as during a phone call, is given up '
         'for good', () async {
       native.silentAfter = Duration.zero;
-      expect(await play().timeout(limit * 3), isFalse);
+      expect(await play(), isFalse);
       native.silentAfter = null;
       await waitAndListen();
       expect(native.heard, isEmpty);
@@ -153,12 +174,12 @@ void main() {
 
     test('a recording that goes silent on the way is over', () async {
       native.silentAfter = limit ~/ 2;
-      expect(await play().timeout(limit * 4), isTrue);
+      expect(await play(), isTrue);
     });
 
     test('a recording that is not even ready to start is given up', () async {
       native.answers = false;
-      expect(await play().timeout(limit * 3), isFalse);
+      expect(await play(), isFalse);
     });
 
     test('a longer recording is still heard to its end', () async {

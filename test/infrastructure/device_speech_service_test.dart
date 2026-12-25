@@ -275,17 +275,20 @@ void main() {
       expect(tts.said, ['I need to rest.']);
     });
 
-    test('that refuses or fails is reported', () async {
+    test('that refuses or fails is reported at once', () async {
       tts.speakResult = 0;
       expect((await say('I need help.')).outcome, SpeechOutcome.failed);
+      tts.failing.add('speak');
+      expect((await say('I need help.')).outcome, SpeechOutcome.failed);
       tts
+        ..failing.clear()
         ..speakResult = 1
         ..isAutomatic = false;
       final speech = say('I need help.');
       await pumpEventQueue();
       tts.onError('synthesis');
       expect((await speech).outcome, SpeechOutcome.failed);
-    });
+    }, timeout: const Timeout(Duration(seconds: 5)));
 
     testWidgets('that reports nothing never waits forever', (tester) async {
       tts.isAutomatic = false;
@@ -354,7 +357,8 @@ void main() {
       ], sound: const SoundPreferences());
       expect(result.outcome, SpeechOutcome.failed);
       expect(tts.said, ['I want to eat.']);
-    });
+      // English follows at once, not when Vietnamese has had time to begin.
+    }, timeout: const Timeout(Duration(seconds: 5)));
 
     test('one installed while CareBridge runs is used by its name, where the '
         'device does not know its language before a restart', () async {
@@ -446,6 +450,16 @@ void main() {
       await pumpEventQueue();
       expect(tts.calls.last, asLoudAsBefore);
       expect(tts.calls.where((call) => call == asLoudAsBefore), hasLength(1));
+    });
+
+    test('is left to the plugin after a phrase the device says last', () async {
+      await service.speak([
+        eat,
+        const SpokenPhrase('I need help.', english),
+      ], sound: const SoundPreferences());
+      await pumpEventQueue();
+      expect(tts.said, ['I need help.']);
+      expect(tts.calls, isNot(contains(asLoudAsBefore)));
     });
 
     test('is as loud as before after a stop', () async {
