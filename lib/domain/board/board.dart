@@ -166,6 +166,15 @@ class Board {
     return null;
   }
 
+  /// Whether [id] is still the choice it was on [since], with other words
+  /// than then at most in a language it did not have. Devices give the same
+  /// ids to different choices, so on an imported board it can be another.
+  bool stillHas(String id, {required Board since}) {
+    final now = byId(id);
+    final before = since.byId(id);
+    return now != null && before != null && now.saysTheSameAs(before);
+  }
+
   /// Every place on the board: the home page, the quick answers, and each
   /// folder, an outer one before those inside it.
   List<BoardPlace> get places => [

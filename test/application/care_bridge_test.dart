@@ -182,6 +182,36 @@ void main() {
       expect(recent.saved['board-2'], ['food']);
     });
 
+    test('forget a choice whose id an import gave to another', () async {
+      final other = BoardLibrary(
+        activeId: 'board-2',
+        boards: [
+          for (final board in library.boards)
+            boardOf(
+              [
+                englishChoice('food'),
+                englishChoice('drink'),
+                englishChoice('custom-1', label: 'Hospital'),
+              ],
+              id: board.id,
+              options: showsRecent,
+            ),
+        ],
+      );
+      // Whichever board is in use before and after.
+      for (final before in ['board-1', 'board-2']) {
+        await start(library.withActive(before), saved);
+        await app.library.change((_) => other);
+        await pumpEventQueue();
+        expect(recent.saved, {
+          'board-1': ['drink'],
+          'board-2': ['food'],
+        });
+        app.board.openPage(BoardPage.recent);
+        expect([for (final choice in app.board.slots) choice!.id], ['food']);
+      }
+    });
+
     test('that cannot be forgotten never stop a change', () async {
       await start(library, saved);
       recent.error = StateError('io');

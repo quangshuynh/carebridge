@@ -181,6 +181,17 @@ class BoardChoice {
   String labelIn(List<BoardLanguage> wanted) =>
       words[languagesFor(wanted).first]!.label;
 
+  /// Whether this says what [other] says, in every language both have.
+  bool saysTheSameAs(BoardChoice other) {
+    final inBoth = words.keys.where(other.words.containsKey);
+    return inBoth.isNotEmpty &&
+        inBoth.every(
+          (language) =>
+              words[language]!.withRecording(null) ==
+              other.words[language]!.withRecording(null),
+        );
+  }
+
   /// The photographs and recordings this choice uses, not those of choices
   /// inside its folder.
   Iterable<MediaRef> get media sync* {

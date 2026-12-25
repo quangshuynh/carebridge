@@ -292,10 +292,12 @@ class BoardController extends ChangeNotifier {
 
   /// Shows [board] from now on. What was communicated stays only while its
   /// choice is still shown exactly as it was, so the message never shows
-  /// words or a picture that were not the ones communicated.
-  void showBoard(Board board) {
+  /// words or a picture that were not the ones communicated. The recent
+  /// choices saved for it are read when [recentIsReady].
+  void showBoard(Board board, {Future<void>? recentIsReady}) {
     if (_isDisposed || board == _board) return;
     final before = _board;
+    final recentBefore = _recentIds.length;
     _board = board;
     if (_message case final message?
         when board.id != before.id || !message.isStillOn(board)) {
@@ -310,14 +312,17 @@ class BoardController extends ChangeNotifier {
           .takeWhile((open) => open.page.isOpenOn(board))
           .toList();
       if (open.length < _path.length) _path = open;
+      bool isStillOn(String id) => board.stillHas(id, since: before);
+      _recentIds = List.unmodifiable(_recentIds.where(isStillOn));
+      _openRecentIds = List.unmodifiable(_openRecentIds.where(isStillOn));
     }
     notifyListeners();
     if (board.id != before.id || !before.options.showsRecent) {
-      unawaited(loadRecent());
+      unawaited(loadRecent(when: recentIsReady));
     } else if (!board.options.showsRecent) {
       unawaited(forgetRecent());
-    } else {
-      _dropRemovedRecent();
+    } else if (_recentIds.length < recentBefore) {
+      unawaited(_saveRecent());
     }
   }
 
@@ -325,27 +330,20 @@ class BoardController extends ChangeNotifier {
 
   /// Reads the recent choices of the board in use. Ones made meanwhile are
   /// newer and stay first.
-  Future<void> loadRecent() => _recentLoading = _loadRecent();
+  Future<void> loadRecent({Future<void>? when}) =>
+      _recentLoading = _loadRecent(when);
 
-  Future<void> _loadRecent() async {
+  Future<void> _loadRecent(Future<void>? isReady) async {
     if (!_board.options.showsRecent) return;
     final boardId = _board.id;
     try {
+      await isReady;
       final saved = await recentStore?.load(boardId) ?? const [];
       if (_isDisposed || _board.id != boardId) return;
       _recentIds = List.unmodifiable({..._recentIds, ...saved}.take(maxRecent));
     } catch (_) {
       // Recent choices are a convenience; the board works without them.
     }
-  }
-
-  /// A removed choice must not come back as recent when its id is used again.
-  void _dropRemovedRecent() {
-    bool isOnBoard(String id) => _board.byId(id) != null;
-    if (_recentIds.every(isOnBoard)) return;
-    _recentIds = List.unmodifiable(_recentIds.where(isOnBoard));
-    _openRecentIds = List.unmodifiable(_openRecentIds.where(isOnBoard));
-    unawaited(_saveRecent());
   }
 
   Future<void> forgetRecent() async {

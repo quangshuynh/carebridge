@@ -59,7 +59,7 @@ All of this is optional. The original board has none of it.
 - **Folders.** A choice can open a page with more choices, for example Food with rice, noodles, and fruit. A mark in the corner shows that it opens. A folder can also say its own phrase when it opens. While a folder is open, a sign shows its name, and a **Back** button leads to the page before.
 - **Quick answers.** Up to four choices, such as Yes, No, Stop, and Help, that stay in the same place on every page.
 - **More pages.** When a page holds more choices than a caregiver wants at once, or than the screen can show at a size that is easy to touch, **Previous** and **Next** turn to the others. The same number and arrangement of choices comes back every time.
-- **Favorites** opens the choices marked as favorites. **Recent** opens the last choices made, most recent first. Its order does not change while it is open.
+- **Favorites** opens the choices marked as favorites. **Recent** opens the last choices made, most recent first. Its order does not change while it is open. A choice that gets other words leaves it, so it never shows something that was not said.
 
 A touch that begins within 0.4 seconds of a page opening chooses nothing on it, so the second tap of a double tap never lands on whatever appeared there. Quick answers, which do not move, are the exception.
 

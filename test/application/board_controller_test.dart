@@ -493,6 +493,57 @@ void main() {
       expect(recent.saved['board-1'], ['music']);
     });
 
+    group('when a choice gets other words, as an import gives its id to '
+        'another choice,', () {
+      final other = boardOf([
+        englishChoice('drinks', inside: [englishChoice('water')]),
+        englishChoice('drive', label: 'Hospital', phrase: 'To the hospital.'),
+        englishChoice('music'),
+      ], options: const BoardOptions(showsRecent: true));
+
+      test('do not claim that it was chosen', () async {
+        await choose('drive');
+        await choose('music');
+        controller
+          ..openPage(BoardPage.recent)
+          ..showBoard(other);
+        await pumpEventQueue();
+        expect(onPage(), ['music']);
+        expect(recent.saved['board-1'], ['music']);
+      });
+
+      test('do not claim so either when they were off before', () async {
+        start(board.withOptions(const BoardOptions()));
+        await choose('drive');
+        await choose('music');
+        controller.showBoard(other);
+        await pumpEventQueue();
+        controller.openPage(BoardPage.recent);
+        expect(onPage(), ['music']);
+      });
+    });
+
+    test('keep a choice that gets another picture, or words in a second '
+        'language', () async {
+      await choose('drive');
+      controller.showBoard(
+        board.withEvery(
+          (choice) => choice.copyWith(
+            picture: const SymbolPicture('🚙'),
+            words: {
+              ...choice.words,
+              BoardLanguage.vietnamese: const ChoiceWords(
+                label: 'Đi chơi',
+                phrase: 'Con muốn đi chơi.',
+              ),
+            },
+          ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(recent.saved['board-1'], ['drive']);
+    });
+
     test('can be forgotten', () async {
       await choose('drive');
       await controller.forgetRecent();

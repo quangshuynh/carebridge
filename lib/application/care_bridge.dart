@@ -112,17 +112,17 @@ class CareBridge {
     final before = _boards;
     final after = _boards = library.library;
     if (identical(after, before)) return;
-    board.showBoard(after.active);
-    unawaited(_forgetRecent(before, after));
+    board.showBoard(after.active, recentIsReady: _forgetRecent(before, after));
   }
 
   /// Forgets the recent choices of a board that is gone or no longer shows
-  /// them, and those that were deleted from it. A board that stays in use
-  /// looks after its own.
+  /// them, and those that are gone from it. A board that stays in use looks
+  /// after its own.
   Future<void> _forgetRecent(BoardLibrary before, BoardLibrary after) async {
     final store = services.recentChoices;
     if (store == null) return;
-    for (final Board(:id, :options) in before.boards) {
+    for (final board in before.boards) {
+      final Board(:id, :options) = board;
       final staysInUse = id == before.activeId && id == after.activeId;
       if (staysInUse || !options.showsRecent) continue;
       final now = after.byId(id);
@@ -131,7 +131,7 @@ class CareBridge {
         final kept = [
           if (now != null && now.options.showsRecent)
             for (final choiceId in saved)
-              if (now.byId(choiceId) != null) choiceId,
+              if (now.stillHas(choiceId, since: board)) choiceId,
         ];
         if (kept.length < saved.length) await store.save(id, kept);
       } catch (_) {
