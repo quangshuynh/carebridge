@@ -153,8 +153,11 @@ void main() {
 
     test('asked for while another is saving are ignored', () async {
       store.pendingSave = Completer();
+      var isShownAsSaving = false;
+      controller.addListener(() => isShownAsSaving |= controller.isSaving);
       final first = hide('food');
       expect(controller.isSaving, isTrue);
+      expect(isShownAsSaving, isTrue);
       expect((await hide('drink')).outcome, BoardEditOutcome.ignored);
       expect((await controller.undo()).outcome, BoardEditOutcome.ignored);
       expect(controller.library, original, reason: 'not saved yet');
@@ -163,6 +166,18 @@ void main() {
       expect(isHidden('food'), isTrue);
       expect(isHidden('drink'), isFalse);
       expect(store.saveCount, 1);
+    });
+
+    test('have a result until it is no longer needed', () async {
+      await hide('food');
+      expect(controller.lastResult?.isSaved, isTrue);
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+      controller.clearResult();
+      expect(controller.lastResult, isNull);
+      expect(notifications, 1);
+      controller.clearResult();
+      expect(notifications, 1, reason: 'nothing on the screen changes');
     });
 
     test('of nothing are fine and are not saved', () async {
@@ -381,6 +396,17 @@ void main() {
     // What comes after it begins afresh, with an earlier version of its own.
     await hide('food');
     expect(store.kept.single.library, original);
+  });
+
+  test('nothing changes while everything is erased, which would bring the '
+      'boards back', () async {
+    await start(fullLibrary());
+    store.pendingSave = Completer();
+    final erasing = controller.erase();
+    expect((await controller.startOver()).outcome, BoardEditOutcome.ignored);
+    store.pendingSave!.complete();
+    await erasing;
+    expect(store.savedText, isNull);
   });
 
   test('erasing also ends the warning about damaged boards', () async {

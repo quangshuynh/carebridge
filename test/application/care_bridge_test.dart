@@ -309,6 +309,7 @@ void main() {
       await start(ReadyMadeBoards.originalLibrary());
       await app.board.activate(app.board.board.byId('food')!);
       await app.eraseEverything();
+      expect(app.board.message, isNull);
       await app.library.edit(
         'board-1',
         (board) => board.withOptions(const BoardOptions(showsRecent: true)),

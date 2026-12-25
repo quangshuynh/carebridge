@@ -24,7 +24,7 @@ class FakeBoardLibraryStore implements BoardLibraryStore {
   Object? mediaError;
   Object? eraseError;
 
-  /// While set, loading or saving waits for it.
+  /// While set, loading, or saving and erasing, waits for it.
   Completer<void>? pendingLoad;
   Completer<void>? pendingSave;
 
@@ -86,6 +86,7 @@ class FakeBoardLibraryStore implements BoardLibraryStore {
 
   @override
   Future<void> erase() async {
+    await pendingSave?.future;
     if (eraseError != null) throw eraseError!;
     savedText = null;
     kept.clear();
