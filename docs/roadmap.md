@@ -39,6 +39,7 @@ The recommended next interval is validation, not features.
 4. A backup with photographs and recordings has moved from Android to iPhone or iPad and back without a difference.
 5. TalkBack, VoiceOver, and one switch have each been used to choose, stop, open a folder, and go back.
 6. A family has used the [guide](family-guide.md) at least once, and what they found unclear in it is corrected.
+7. Android release builds are signed with a key of the project's own, kept outside the repository, so that updates do not depend on one computer.
 
 ## Later, if families ask for it
 
