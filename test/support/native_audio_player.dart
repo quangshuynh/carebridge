@@ -33,6 +33,9 @@ class NativeAudioPlayer {
   /// How long a player that reported the end of a recording still has it.
   Duration puttingAwayTime = const Duration(milliseconds: 10);
 
+  /// How long a busy device takes to say where a recording is.
+  Duration positionTime = Duration.zero;
+
   /// Whether calls are answered.
   bool answers = true;
   final _players = <String, _Player>{};
@@ -79,6 +82,7 @@ class NativeAudioPlayer {
           player.release();
         });
       case 'getCurrentPosition':
+        await Future<void>.delayed(positionTime);
         return player.position?.inMilliseconds;
       case 'stop' || 'release':
         player.release();

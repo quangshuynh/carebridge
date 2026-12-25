@@ -186,6 +186,16 @@ void main() {
       expect(await play(), isTrue);
       expect(native.heard, [sampleRecording.name]);
     });
+
+    test('nor is a recording cut off because the device is busy', () async {
+      const limit = Duration(milliseconds: 700);
+      native
+        ..recordingTime = limit * 2
+        ..positionTime = const Duration(milliseconds: 400);
+      player = AudioplayersRecordingPlayer(media, silenceLimit: limit);
+      expect(await play(), isTrue);
+      expect(native.heard, [sampleRecording.name]);
+    });
   });
 
   test('a player that gives no answer does not hold up a stop', () async {

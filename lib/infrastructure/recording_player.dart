@@ -74,7 +74,9 @@ class _Playback {
     unawaited(_start(player, file, volume));
     var position = Duration.zero;
     final watch = Timer.periodic(silenceLimit, (_) async {
-      final reached = _hasStarted ? await _positionOf(player) : Duration.zero;
+      final reached = _hasStarted
+          ? await _positionOf(player, silenceLimit)
+          : Duration.zero;
       if (reached <= position) _giveUp(position > Duration.zero);
       position = reached;
     });
@@ -101,9 +103,11 @@ class _Playback {
     }
   }
 
-  Future<Duration> _positionOf(AudioPlayer player) async {
+  /// Where [player] is in its recording. A busy device may take a while to
+  /// say so, which must not cut the recording off.
+  Future<Duration> _positionOf(AudioPlayer player, Duration limit) async {
     try {
-      final position = await player.getCurrentPosition().timeout(_stopLimit);
+      final position = await player.getCurrentPosition().timeout(limit);
       return position ?? Duration.zero;
     } catch (_) {
       return Duration.zero;
