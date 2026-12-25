@@ -54,12 +54,14 @@ Record the device model, operating system version, CareBridge commit, date, and 
 ### Speech
 
 - [ ] Each phrase is understandable through the device speaker at the volume of the intended environment. Also check muted and low-volume behavior.
-- [ ] On iPhone and iPad, speech stays audible with the ring/silent switch or silent mode on, and other audio briefly lowers rather than stopping. It is as loud as before after a phrase, after a recording, and after either was stopped.
+- [ ] On iPhone and iPad, speech stays audible with the ring/silent switch or silent mode on, and other audio briefly lowers rather than stopping. It is as loud as before after a phrase, after a recording, after either was stopped, and after either was replaced by a choice that no voice can say.
 - [ ] The first choice after launch is spoken without a noticeably longer delay than later choices.
+- [ ] The first choice after launch is read by a voice of its own language: an English one on a device set to Vietnamese, and a Vietnamese one on a device set to English.
+- [ ] Choosing one thing after another as fast as possible, on the slowest device at hand, says the last choice in full, in both languages.
 - [ ] Tapping the message stops the voice at once, and the choice stays selected.
 - [ ] The message remains usable when speech is unavailable or interrupted.
 - [ ] On Android 11 and later, CareBridge finds the voices of the device.
-- [ ] With the speech engine turned off in Android's settings, the first, second, and third choice still show at once. After it is turned on again, they are said.
+- [ ] With the speech engine turned off in Android's settings, three choices more than a second apart still show at once, CareBridge stays open, and the message soon stops showing that something is said. After the engine is turned on again, the next choice is said, and none of the earlier ones.
 - [ ] After the speech engine was updated from the app store while CareBridge stayed open, the next Vietnamese phrase is still said by the Vietnamese voice.
 - [ ] On iPhone and iPad, choosing in turns between a recorded choice and one with the device's voice says each of them in full.
 
