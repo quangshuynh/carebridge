@@ -89,11 +89,11 @@ Runs export and import through the `BackupFiles` service. `BackupFormat` (domain
 ## Presentation
 
 - `BoardView` draws one board from a `BoardController`: message, sign of the open folder, choices, quick answers, and buttons. The communicator's screen and the caregiver's preview are the same widget.
-- `BoardPlan` decides where each of those parts goes on a given screen, and `BoardGridLayout` which columns make the choices largest. Both are plain calculations with their own tests. Their results depend on the screen and the board, never on what is selected.
+- `BoardPlan` decides where each of those parts goes on a given screen, how many choices a page shows, and whether pages can be turned. `BoardGridLayout` finds the columns that make the choices largest. Both are plain calculations with their own tests. Their results depend on the screen and the board, never on what is selected.
 - `CommunicationChoiceCard` draws one choice with its semantics, and `CommunicationConfirmation` the message.
 - `PreferencesScope` hands the preferences to the widgets that need them.
 - `FittedLines` finds one size at which every line of a card fits without splitting words.
-- `FocusRing` marks what a keyboard or switch is on, outside its edge, and scrolls to it. Scrolling content on the board is clipped with `RingClip`, which leaves room for the ring.
+- `FocusRing` marks what a keyboard or switch is on, outside its edge, and scrolls to it. A board that scrolls, in a very small window, is clipped with `RingClip`, which leaves room for the ring.
 - `CareBridgePalette` is a theme extension with the colors and strokes of the board in light and dark, each in standard and high contrast. The high-contrast themes are also given to `MaterialApp`, so the device's own contrast request applies them too.
 - Material widgets come from [`material_ui`](https://pub.dev/packages/material_ui), which the Flutter team publishes apart from the SDK. Import it instead of `package:flutter/material.dart`, whose classes have the same names but are not the same classes.
 - `caregiver_widgets.dart` has the few controls all settings pages are made of. `CaregiverScaffold` gives each page the same frame, and `BoardEditBar` those that change boards the same place for results, undo, and redo.

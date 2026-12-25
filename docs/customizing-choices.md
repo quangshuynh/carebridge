@@ -73,7 +73,7 @@ The switch **Favorite** also puts a choice on the favorites page. Its place on t
 
 **Board layout** belongs to one board.
 
-- **Choices on one page.** **All at once** shows every choice, as large as they fit. With a number, every choice keeps its size and place when others are added after it, and more choices go to further pages.
+- **Choices on one page.** **All at once** shows every choice, as large as they fit. With a number, every choice keeps its place when others are added after it. Either way, choices that do not fit go to further pages. When a board gets its first further page, all choices become a little smaller, once, to make room for the buttons that turn pages.
 - **Keep places.** A hidden choice leaves its place empty instead of moving the others up.
 - **Buttons on the board.** **Favorites**, **Recent**, and **Clear**, which takes the message back. All are off at first.
 

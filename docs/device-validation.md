@@ -29,6 +29,7 @@ Record the device model, operating system version, CareBridge commit, date, and 
 - [ ] Choices are large, do not overlap, and respond across their full visible area.
 - [ ] One tap immediately shows the configured phrase and a border and check on the selected choice. The message does not cover another choice.
 - [ ] Selection requires no swipe, long press, hover, or other gesture-only action.
+- [ ] With 24 choices and **All at once**, every choice can be reached by tapping alone, in portrait and landscape.
 
 ### Folders, quick answers, and pages
 

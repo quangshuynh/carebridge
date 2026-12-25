@@ -149,15 +149,24 @@ void main() {
 
     testWidgets('that slides chooses, and a swipe scrolls, where a window is '
         'too small for the board', (tester) async {
-      await pumpBoard(tester, size: const Size(320, 300));
-      final grid = positionOf(tester, const Key('communication-grid'));
-      expect(grid.maxScrollExtent, greaterThan(0));
+      await pumpBoard(tester, size: const Size(320, 220));
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .ancestor(
+                  of: find.byKey(const Key('communication-grid')),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      expect(position.maxScrollExtent, greaterThan(30));
       await tapAndSlide(tester, choiceFinder('food'), const Offset(5, -24));
       expect(chosen(tester), 'food');
-      expect(grid.pixels, 0);
+      expect(position.pixels, 0);
       await tapAndSlide(tester, choiceFinder('drink'), const Offset(0, -90));
       expect(chosen(tester), 'food');
-      expect(grid.pixels, greaterThan(0));
+      expect(position.pixels, greaterThan(0));
       await tester.pumpAndSettle();
     });
 

@@ -212,7 +212,7 @@ void main() {
       await pumpBoard(
         tester,
         hold: HoldTime.long,
-        size: const Size(320, 360),
+        size: const Size(320, 220),
         boards: FakeBoardLibraryStore(ReadyMadeBoards.originalLibrary()),
       );
       final finger = await tester.startGesture(
@@ -232,7 +232,7 @@ void main() {
       await pumpBoard(
         tester,
         hold: HoldTime.long,
-        size: const Size(320, 360),
+        size: const Size(320, 220),
         boards: FakeBoardLibraryStore(ReadyMadeBoards.originalLibrary()),
       );
       final before = tester.getTopLeft(choiceFinder('food'));

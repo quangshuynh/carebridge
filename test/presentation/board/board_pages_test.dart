@@ -247,8 +247,8 @@ void main() {
       expect(choiceFinder('rice'), findsOneWidget);
     });
 
-    testWidgets('that is scrolled to is still there after Back, and each '
-        'folder begins at its top', (tester) async {
+    testWidgets('leads back to the part of the page it was opened from, and '
+        'begins with its own first part', (tester) async {
       await _pump(
         tester,
         _board(
@@ -261,27 +261,16 @@ void main() {
           ],
         ),
       );
-      final grid = find.byKey(const Key('communication-grid'));
-      ScrollPosition position() => tester
-          .state<ScrollableState>(
-            find.descendant(of: grid, matching: find.byType(Scrollable)),
-          )
-          .position;
-      Future<void> scrollDown() async {
-        await tester.fling(grid, const Offset(0, -900), 3000);
-        await tester.pumpAndSettle();
-        expect(position().pixels, position().maxScrollExtent);
-      }
-
-      await scrollDown();
-      final before = position().pixels;
-      expect(before, greaterThan(0));
+      expect(_place(tester), '1 / 2');
+      await _tap(tester, _button('next'));
       for (var visit = 0; visit < 2; visit++) {
         await _tap(tester, choiceFinder('last'));
-        expect(position().pixels, 0);
-        await scrollDown();
+        expect(choiceFinder('in1'), findsOneWidget);
+        await _tap(tester, _button('next'));
+        expect(choiceFinder('in24'), findsOneWidget);
         await _tap(tester, _button('back'));
-        expect(position().pixels, before);
+        expect(_place(tester), '2 / 2');
+        expect(choiceFinder('last'), findsOneWidget);
       }
     });
 
@@ -439,6 +428,47 @@ void main() {
       final before = tester.getRect(choiceFinder('drink'));
       await _tap(tester, choiceFinder('drink'));
       expect(tester.getRect(choiceFinder('drink')), before);
+    });
+
+    testWidgets('open the latest choices that fit on one page when a board '
+        'shows all at once', (tester) async {
+      await _pump(
+        tester,
+        _board(
+          choices: [
+            for (final folder in ['a', 'b'])
+              englishChoice(
+                folder,
+                inside: [
+                  for (var i = 1; i <= 6; i++) englishChoice('$folder$i'),
+                ],
+              ),
+          ],
+          options: const BoardOptions(showsRecent: true),
+        ),
+        size: const Size(320, 568),
+      );
+      for (final folder in ['a', 'b']) {
+        await _tap(tester, choiceFinder(folder));
+        for (var i = 1; i <= 6; i++) {
+          await _tap(tester, choiceFinder('$folder$i'));
+        }
+        await _tap(tester, _button('back'));
+      }
+      await _tap(tester, _button('recent'));
+      expect(_place(tester), 'Recent');
+      expect(_button('next'), findsNothing);
+      final isShown = [
+        for (final choice in boardController(tester).slots)
+          choiceFinder(choice!.id).evaluate().isNotEmpty,
+      ];
+      expect(isShown, hasLength(12));
+      expect(
+        isShown.sublist(isShown.indexOf(false)),
+        everyElement(isFalse),
+        reason: 'only the oldest are left out',
+      );
+      expect(isShown.indexOf(false), greaterThanOrEqualTo(6));
     });
 
     testWidgets('take the message back', (tester) async {

@@ -23,9 +23,10 @@ Accessibility is part of CareBridge's architecture, not a later layer. This page
 ## Large, stable targets
 
 - Choices are sized to fill the available space, and the whole visible area of a choice responds to a tap.
-- Targets do not move under a finger. The board does not scroll when it fits, the message area has a fixed size that never depends on the phrase, and buttons that cannot be used at the moment are faded rather than removed.
+- Targets do not move under a finger. The board does not scroll, the message area has a fixed size that never depends on the phrase, and buttons that cannot be used at the moment are faded rather than removed.
+- Nothing is hidden below an edge. When a page has more choices than fit at a size that is easy to touch, two buttons turn to the others.
 - Everything on the board needs only a single tap. There are no swipes, double taps, or drags, and a hold only if a caregiver turns it on. Reordering in settings uses ordinary buttons.
-- In an unusually small window, choices keep a minimum size and the grid scrolls instead of shrinking them further.
+- In a window much smaller than a phone, choices and buttons keep a minimum size, and the board scrolls as a whole instead of shrinking them further.
 
 ## Selection without relying on color
 

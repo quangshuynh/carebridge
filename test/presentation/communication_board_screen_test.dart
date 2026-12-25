@@ -1,5 +1,6 @@
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_library.dart';
+import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -392,23 +393,36 @@ void main() {
     });
   }
 
-  testWidgets('a very small window scrolls instead of shrinking targets', (
-    tester,
-  ) async {
-    await _pumpBoard(tester, size: const Size(320, 360));
-    expect(tester.takeException(), isNull);
-    expect(
-      tester.getRect(_choice('food')).shortestSide,
-      greaterThanOrEqualTo(110),
-    );
-    await tester.scrollUntilVisible(
-      _choice('finished'),
-      200,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('communication-grid')),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    expect(_choice('finished').hitTestable(), findsOneWidget);
+  testWidgets('a small window shows every choice at once while they are large '
+      'enough, and turns pages otherwise', (tester) async {
+    var time = DateTime(2026);
+    for (final (size, pages) in const [
+      (Size(320, 320), 1),
+      (Size(230, 400), 1),
+      (Size(300, 340), 3),
+      (Size(200, 480), 3),
+    ]) {
+      await pumpCareBridge(tester, size: size, now: () => time);
+      expect(tester.takeException(), isNull);
+      final seen = <String>[];
+      for (var page = 1; page <= pages; page++) {
+        for (final id in ReadyMadeBoards.originalIds) {
+          if (_choice(id).evaluate().isEmpty) continue;
+          expect(_choice(id).hitTestable(), findsOneWidget);
+          expect(
+            tester.getSize(_choice(id)).shortestSide,
+            greaterThanOrEqualTo(84),
+          );
+          seen.add(id);
+        }
+        final next = find.byKey(const Key('board-next'));
+        expect(next, pages == 1 ? findsNothing : findsOneWidget);
+        if (page < pages) await tester.tap(next);
+        time = time.add(const Duration(seconds: 1));
+        await tester.pump();
+      }
+      expect(seen, ReadyMadeBoards.originalIds, reason: '$size');
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

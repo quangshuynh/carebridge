@@ -672,7 +672,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get layoutPageHelp =>
-      '“Tất cả cùng lúc” hiện hết các lựa chọn, lớn hết mức có thể. Khi chọn một con số, mỗi lựa chọn giữ nguyên cỡ và chỗ khi thêm lựa chọn khác ở phía sau, và phần nhiều hơn nằm ở các trang sau.';
+      '“Tất cả cùng lúc” hiện hết các lựa chọn, lớn hết mức có thể. Khi chọn một con số, mỗi lựa chọn giữ nguyên chỗ khi thêm lựa chọn khác ở phía sau. Cách nào thì lựa chọn không đủ chỗ cũng nằm ở các trang sau.';
 
   @override
   String get layoutAllAtOnce => 'Tất cả cùng lúc';

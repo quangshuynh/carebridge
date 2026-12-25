@@ -678,7 +678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layoutPageHelp =>
-      '“All at once” shows every choice, as large as they fit. With a number, each choice keeps its size and place when others are added after it, and more choices go to further pages.';
+      '“All at once” shows every choice, as large as they fit. With a number, each choice keeps its place when others are added after it. Either way, choices that do not fit go to the next pages.';
 
   @override
   String get layoutAllAtOnce => 'All at once';

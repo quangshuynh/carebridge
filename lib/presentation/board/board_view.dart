@@ -108,15 +108,17 @@ class _BoardLayout extends StatelessWidget {
     final board = controller.board;
     final languages = board.languages.shown;
     final selectedId = controller.message?.choice.id;
-    final BoardPlan(:frame, :buttons, :pageLayout) = BoardPlan.of(
+    final plan = BoardPlan.of(
       board,
       area: area,
       spacing: spacing,
       showsMessage: showsMessage,
     );
+    final BoardPlan(:frame, :buttons) = plan;
     final slots = controller.slots;
-    final places = pageLayout?.places ?? math.max(1, slots.length);
-    final turns = math.max(1, (slots.length / places).ceil());
+    final layout = plan.layoutFor(slots.length);
+    final places = math.max(1, layout.places);
+    final turns = plan.turns ? math.max(1, (slots.length / places).ceil()) : 1;
     final turn = math.min(controller.turnedTo, turns - 1);
     final quickAnswers = board.slotsIn(BoardPlace.quickAnswers);
     bool isSettling() => controller.isSettling;
@@ -169,7 +171,7 @@ class _BoardLayout extends StatelessWidget {
                 languages.first,
                 _whenEmpty(boardMessages(languages.first)),
               ),
-              layout: pageLayout,
+              layout: layout,
             ),
           ),
         ),

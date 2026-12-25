@@ -107,23 +107,68 @@ final _boards = {
       showsClear: true,
     ),
   ),
-  'as many long choices as a page may have': boardOf(
-    [
-      _wordy('folder', inside: [_wordy('inside')]),
-      for (var i = 2; i <= 24; i++) _wordy('c$i'),
-    ],
-    quickAnswers: _everyday(_bothLanguages).quickAnswers,
-    languages: _bothLanguages,
-    options: const BoardOptions(
-      choicesPerPage: 24,
-      showsFavorites: true,
-      showsRecent: true,
-      showsClear: true,
+  for (final (name, choicesPerPage) in const [
+    ('as many long choices as a page may have', 24),
+    ('as many long choices as a page may have, all at once', null),
+  ])
+    name: boardOf(
+      [
+        _wordy('folder', inside: [_wordy('inside')]),
+        for (var i = 2; i <= 24; i++) _wordy('c$i'),
+      ],
+      quickAnswers: _everyday(_bothLanguages).quickAnswers,
+      languages: _bothLanguages,
+      options: BoardOptions(
+        choicesPerPage: choicesPerPage,
+        showsFavorites: true,
+        showsRecent: true,
+        showsClear: true,
+      ),
     ),
-  ),
+  // The most that the narrowest phone shows on one page.
+  'twelve long choices, all at once': boardOf([
+    for (var i = 1; i <= 12; i++) _wordy('n$i'),
+  ], languages: _bothLanguages),
 };
 
 Finder _part(String key) => find.byKey(Key(key));
+
+/// What has a key below [top]. These pages are full, and a finder walks all of
+/// one for each question; this walks it once.
+Map<String, Element> _keyed(Element top) {
+  final found = <String, Element>{};
+  void visit(Element element) {
+    if (element.widget.key case ValueKey<String>(:final value)) {
+      found.putIfAbsent(value, () => element);
+    }
+    element.debugVisitOnstageChildren(visit);
+  }
+
+  visit(top);
+  return found;
+}
+
+List<RenderParagraph> _paragraphsIn(Element top) {
+  final found = <RenderParagraph>[];
+  void visit(Element element) {
+    if (element.renderObject case final RenderParagraph paragraph
+        when element is RenderObjectElement) {
+      found.add(paragraph);
+    }
+    element.debugVisitOnstageChildren(visit);
+  }
+
+  visit(top);
+  return found;
+}
+
+Rect _rectOf(RenderObject? object) {
+  final box = object! as RenderBox;
+  return MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+}
 
 /// Checks one page as it is shown and returns the choices on it.
 Set<String> _checkPage(
@@ -135,28 +180,30 @@ Set<String> _checkPage(
 }) {
   expect(tester.takeException(), isNull, reason: where);
   final screen = Offset.zero & size;
-  final shown = [
+  final keyed = _keyed(tester.binding.rootElement!);
+  final shown = {
     for (final choice in board.everyChoice)
-      if (choiceFinder(choice.id).evaluate().isNotEmpty) choice,
-  ];
+      choice: ?keyed['choice-${choice.id}'],
+  };
+  expect(keyed, contains('settings-button'), reason: where);
+  if (showsMessage) {
+    expect(keyed, contains('confirmation-banner'), reason: where);
+  }
   final parts = <String, Rect>{
-    for (final key in [
-      if (showsMessage) 'confirmation-banner',
+    for (final key in const [
+      'confirmation-banner',
       'settings-button',
-      for (final name in [
-        'back',
-        'place',
-        'favorites',
-        'recent',
-        'clear',
-        'previous',
-        'next',
-      ])
-        if (_part('board-$name').evaluate().isNotEmpty) 'board-$name',
+      'board-back',
+      'board-place',
+      'board-favorites',
+      'board-recent',
+      'board-clear',
+      'board-previous',
+      'board-next',
     ])
-      key: tester.getRect(_part(key)),
-    for (final choice in shown)
-      choice.id: tester.getRect(choiceFinder(choice.id)),
+      if (keyed[key] case final part?) key: _rectOf(part.renderObject),
+    for (final MapEntry(key: choice, value: card) in shown.entries)
+      choice.id: _rectOf(card.renderObject),
   };
   for (final MapEntry(key: name, value: rect) in parts.entries) {
     expect(
@@ -173,21 +220,28 @@ Set<String> _checkPage(
       );
     }
   }
-  for (final choice in shown) {
-    final card = choiceFinder(choice.id);
-    expect(card.hitTestable(), findsOneWidget, reason: '$where: ${choice.id}');
+  for (final MapEntry(key: choice, value: card) in shown.entries) {
+    final rect = parts[choice.id]!;
+    expect(
+      tester
+          .hitTestOnBinding(rect.center)
+          .path
+          .any((entry) => entry.target == card.renderObject),
+      isTrue,
+      reason: '$where: ${choice.id} can be touched',
+    );
     final isQuick = board.placeOf(choice.id) == BoardPlace.quickAnswers;
     expect(
-      tester.getSize(card).shortestSide,
-      greaterThanOrEqualTo(isQuick ? 56 : BoardPlan.minCellExtentOnSmallScreen),
+      rect.shortestSide,
+      greaterThanOrEqualTo(isQuick ? 56 : BoardPlan.minCellExtent),
       reason: '$where: ${choice.id}',
     );
     final label = choice.labelIn(board.languages.shown);
-    final words = find.descendant(of: card, matching: find.text(label));
-    expect(words, findsOneWidget, reason: '$where: $label');
-    final paragraph = tester.renderObject<RenderParagraph>(
-      find.descendant(of: words, matching: find.byType(RichText)),
-    );
+    final words = _paragraphsIn(card)
+        .where((paragraph) => paragraph.text.toPlainText() == label)
+        .toList();
+    expect(words, hasLength(1), reason: '$where: $label');
+    final paragraph = words.single;
     expect(
       paragraph.didExceedMaxLines,
       isFalse,
@@ -198,23 +252,24 @@ Set<String> _checkPage(
       lessThanOrEqualTo(paragraph.size.height + 0.01),
       reason: '$where: "$label" has the height it needs',
     );
-    final wordsRect = tester.getRect(words);
+    final wordsRect = _rectOf(paragraph);
     expect(
-      tester.getRect(card).deflate(6).inflate(0.01).intersect(wordsRect),
+      rect.deflate(6).inflate(0.01).intersect(wordsRect),
       wordsRect,
       reason: '$where: "$label" is clear of the border of its card',
     );
+    final marks = _keyed(card);
     for (final mark in ['selected-check', 'folder-mark']) {
-      final found = find.descendant(of: card, matching: _part(mark));
-      if (found.evaluate().isEmpty) continue;
-      expect(
-        tester.getRect(found).overlaps(wordsRect),
-        isFalse,
-        reason: '$where: $mark covers "$label"',
-      );
+      if (marks[mark] case final found?) {
+        expect(
+          _rectOf(found.renderObject).overlaps(wordsRect),
+          isFalse,
+          reason: '$where: $mark covers "$label"',
+        );
+      }
     }
   }
-  return {for (final choice in shown) choice.id};
+  return {for (final choice in shown.keys) choice.id};
 }
 
 void main() {
@@ -281,8 +336,10 @@ void main() {
             final last = board.choices.last;
             await tap(choiceFinder(last.id));
             check();
-            await tap(choiceFinder(board.quickAnswers.last.id));
-            check();
+            if (board.quickAnswers.lastOrNull case final answer?) {
+              await tap(choiceFinder(answer.id));
+              check();
+            }
             await tester.pumpWidget(const SizedBox());
           }
         }
@@ -298,7 +355,7 @@ void main() {
       (Size(360, 640), FakeViewPadding(top: 24, bottom: 48), 6),
       (Size(568, 320), FakeViewPadding.zero, 6),
       (Size(640, 360), FakeViewPadding(top: 24), 9),
-      (Size(844, 390), _phoneLandscape, 9),
+      (Size(844, 390), _phoneLandscape, 12),
       (Size(390, 844), _phone, 12),
     ]) {
       for (final languages in const [BoardLanguages.english, _bothLanguages]) {

@@ -197,13 +197,13 @@ class _CardFace extends StatelessWidget {
         : (extent * 0.2).clamp(24.0, 56.0);
     final words = BilingualText(
       labels,
-      maxLines: 3,
-      minFontSize: 11,
+      maxLines: _maxLines,
+      minFontSize: _minFontSize,
       style: TextStyle(
         color: colors.ink,
         fontSize: fontSize * wordSize.scale,
         fontWeight: FontWeight.w800,
-        height: 1.1,
+        height: _lineHeight,
       ),
     );
     // Without a picture the words have the card to themselves, and a mark
@@ -244,7 +244,15 @@ class _CardFace extends StatelessWidget {
             SizedBox(height: gap),
             ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: (size.height - padding * 2) * _wordsShare(wordSize),
+                maxHeight: math.max(
+                  (size.height - padding * 2) * _wordsShare(wordSize),
+                  // On the smallest cards the longest words need more than
+                  // their share to be shown whole, up to where the marks are.
+                  math.min(
+                    (_maxLines * _minFontSize * _lineHeight).ceilToDouble(),
+                    size.height - padding - marks.top - 2,
+                  ),
+                ),
               ),
               child: words,
             ),
@@ -253,6 +261,10 @@ class _CardFace extends StatelessWidget {
       },
     );
   }
+
+  static const _maxLines = 3;
+  static const _minFontSize = 11.0;
+  static const _lineHeight = 1.1;
 
   /// The most of a card's height its words take from the picture.
   static double _wordsShare(WordSize size) => switch (size) {

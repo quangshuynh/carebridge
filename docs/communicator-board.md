@@ -58,7 +58,7 @@ All of this is optional. The original board has none of it.
 
 - **Folders.** A choice can open a page with more choices, for example Food with rice, noodles, and fruit. A mark in the corner shows that it opens. A folder can also say its own phrase when it opens. While a folder is open, a sign shows its name, and a **Back** button leads to the page before.
 - **Quick answers.** Up to four choices, such as Yes, No, Stop, and Help, that stay in the same place on every page.
-- **More pages.** When a page holds more choices than a caregiver wants at once, **Previous** and **Next** turn to the others. Choices never move from one page to another by themselves.
+- **More pages.** When a page holds more choices than a caregiver wants at once, or than the screen can show at a size that is easy to touch, **Previous** and **Next** turn to the others. The same number and arrangement of choices comes back every time.
 - **Favorites** opens the choices marked as favorites. **Recent** opens the last choices made, most recent first. Its order does not change while it is open.
 
 A touch that begins within 0.4 seconds of a page opening chooses nothing on it, so the second tap of a double tap never lands on whatever appeared there. Quick answers, which do not move, are the exception.
@@ -117,9 +117,9 @@ Brief interruptions that do not hide the app, such as pulling down the notificat
 
 - **Message area.** It sits in a fixed band above the choices. On short landscape screens it moves to a panel beside them, leaving the height for the choices. Its size depends only on the screen, never on the phrase, so a long phrase shrinks rather than pushing the choices. Two languages are shown together where both are large enough to read, and otherwise the first alone. A caregiver can hide the message area; the selected choice is still marked.
 - **Not an overlay.** The message is never a dialog or popup. The next choice can be tapped immediately.
-- **Every choice at once.** Unless a caregiver sets a number, the page shows every choice, in the arrangement that makes them largest.
-- **A number of places.** With a fixed number of choices on a page, each choice keeps its size and its place when others are added after it. With **Keep places**, hiding a choice leaves its place empty, so the others do not move either. A small screen shows fewer at a time rather than choices too small to touch.
-- **Scrolling.** The board does not scroll when the choices fit. Only in an unusually small window does the grid keep a minimum size and scroll.
+- **Every choice at once.** Unless a caregiver sets a number, the page shows every choice, in the arrangement that makes them largest. Most phones have room for 12 to 18, fewer beside quick answers and other buttons, and a tablet for all 24 a page can hold. Where more would get too small to touch easily, they are divided over further pages.
+- **A number of places.** With a fixed number of choices on a page, each choice keeps its place when others are added after it. With **Keep places**, hiding a choice leaves its place empty, so the others do not move either. A small screen shows fewer at a time rather than choices too small to touch. The size of the choices stays the same as well, except once: when the first further page is needed, they get a little smaller to make room for the buttons that turn pages.
+- **Nothing below the edge.** Everything on a page is in sight. The board does not scroll, so no choice is hidden where only a swipe would find it, and nothing moves under a finger. Only a window much smaller than a phone, such as one that shares a phone's screen with another app, scrolls the board as a whole.
 - **Orientation.** Portrait and landscape are both supported on phones and tablets.
 
 ## Settings button

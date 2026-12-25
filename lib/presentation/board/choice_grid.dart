@@ -6,11 +6,10 @@ import '../../domain/board/board_language.dart';
 import '../care_bridge_theme.dart';
 import '../widgets/communication_choice_card.dart';
 import '../widgets/fitted_text.dart';
-import '../widgets/focus_ring.dart';
 import '../widgets/touch_gate.dart';
 import 'board_grid_layout.dart';
 
-/// The choices on the open page.
+/// The choices on the open page, all of them in sight.
 class ChoiceGrid extends StatefulWidget {
   const ChoiceGrid({
     required this.page,
@@ -21,12 +20,11 @@ class ChoiceGrid extends StatefulWidget {
     required this.isSettling,
     required this.onActivate,
     required this.whenEmpty,
-    this.layout,
+    required this.layout,
     super.key,
   });
 
-  /// Tells one page, or one part of it, from another. Where it was scrolled
-  /// to is remembered with it.
+  /// Tells one page, or one part of it, from another.
   final Object page;
 
   /// Null is an empty place.
@@ -35,18 +33,16 @@ class ChoiceGrid extends StatefulWidget {
   final String? selectedId;
   final double spacing;
 
-  /// Whether the page only just opened. A touch that begins meanwhile can
-  /// scroll it, but not choose.
+  /// Whether the page only just opened. A touch that begins meanwhile does
+  /// not choose.
   final ValueGetter<bool> isSettling;
   final void Function(BoardChoice choice) onActivate;
 
   /// Shown when the page has nothing to choose.
   final (BoardLanguage, String) whenEmpty;
 
-  /// Null shows every choice at once, as large as they fit.
-  final BoardGridLayout? layout;
-
-  static const minCellExtent = 110.0;
+  /// Has a place for each of [slots].
+  final BoardGridLayout layout;
 
   @override
   State<ChoiceGrid> createState() => _ChoiceGridState();
@@ -102,46 +98,34 @@ class _ChoiceGridState extends State<ChoiceGrid> {
     focusNode: _focus,
     includeSemantics: false,
     child: KeyedSubtree(
-      key: PageStorageKey(widget.page),
+      key: ValueKey(widget.page),
       child: widget.slots.every((choice) => choice == null)
           ? _EmptyPage(widget.whenEmpty)
-          : LayoutBuilder(builder: _buildGrid),
+          : GridView.builder(
+              key: const Key('communication-grid'),
+              padding: EdgeInsets.zero,
+              clipBehavior: Clip.none,
+              // A drag never shifts what is under a finger.
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: widget.layout.columns,
+                crossAxisSpacing: widget.spacing,
+                mainAxisSpacing: widget.spacing,
+                mainAxisExtent: widget.layout.cellSize.height,
+              ),
+              itemCount: widget.slots.length,
+              itemBuilder: (context, index) {
+                final choice = widget.slots[index];
+                return choice == null
+                    ? const SizedBox()
+                    : TouchGate(
+                        isClosed: widget.isSettling,
+                        child: _card(choice),
+                      );
+              },
+            ),
     ),
   );
-
-  Widget _buildGrid(BuildContext context, BoxConstraints constraints) {
-    final layout =
-        widget.layout ??
-        BoardGridLayout.resolve(
-          itemCount: widget.slots.length,
-          area: constraints.biggest,
-          spacing: widget.spacing,
-          minCellExtent: ChoiceGrid.minCellExtent,
-        );
-    final grid = GridView.builder(
-      key: const Key('communication-grid'),
-      padding: EdgeInsets.zero,
-      clipBehavior: Clip.none,
-      // A board that fits never scrolls, so a drag cannot shift targets.
-      physics: layout.scrolls
-          ? const ClampingScrollPhysics()
-          : const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: layout.columns,
-        crossAxisSpacing: widget.spacing,
-        mainAxisSpacing: widget.spacing,
-        mainAxisExtent: layout.cellSize.height,
-      ),
-      itemCount: widget.slots.length,
-      itemBuilder: (context, index) {
-        final choice = widget.slots[index];
-        return choice == null
-            ? const SizedBox()
-            : TouchGate(isClosed: widget.isSettling, child: _card(choice));
-      },
-    );
-    return RingClip(child: grid);
-  }
 }
 
 class _EmptyPage extends StatelessWidget {
