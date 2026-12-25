@@ -33,6 +33,15 @@ void main() {
     }
   });
 
+  test('no two suggestions have the same picture, because it is all that '
+      'tells them apart for someone who does not read', () {
+    final idsByPicture = <ChoicePicture, List<String>>{};
+    for (final choice in ReadyMadeChoices.all) {
+      (idsByPicture[choice.picture] ??= []).add(choice.id);
+    }
+    expect(idsByPicture.values.where((ids) => ids.length > 1), isEmpty);
+  });
+
   test('the words people need to refuse or change their mind are there', () {
     for (final id in [
       'yes',

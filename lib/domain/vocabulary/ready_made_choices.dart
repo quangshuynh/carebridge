@@ -77,6 +77,10 @@ class ReadyMadeChoice {
 /// one's mind, and asking for something that is not on the board as well as
 /// asking for things, and never tell anyone what to do.
 ///
+/// Every choice has a picture of its own, which is all that tells it from the
+/// others for someone who does not read. Symbols are from Unicode 9 or
+/// earlier, so that Android 7 can show them.
+///
 /// The Vietnamese follows Southern usage (coi, banh, mền, trái cây, ngưng)
 /// and should be checked by the family who will hear it.
 abstract final class ReadyMadeChoices {
@@ -133,7 +137,7 @@ abstract final class ReadyMadeChoices {
       ),
       ReadyMadeChoice(
         'do-not-want',
-        IconPicture('no'),
+        SymbolPicture('🙅'),
         'pink',
         english: ('I don’t want it', 'I don’t want that.'),
         vietnamese: ('Không muốn', '{self} không muốn.'),
@@ -488,7 +492,7 @@ abstract final class ReadyMadeChoices {
       ),
       ReadyMadeChoice(
         'blanket',
-        IconPicture('bed'),
+        SymbolPicture('🛌'),
         'teal',
         english: ('Blanket', 'I want my blanket.'),
         vietnamese: ('Cái mền', '{self} muốn đắp mền.'),
@@ -576,7 +580,8 @@ abstract final class ReadyMadeChoices {
       ),
       ReadyMadeChoice(
         'bored',
-        SymbolPicture('😐'),
+        // Not a straight mouth, which is the picture of "Feelings".
+        SymbolPicture('😒'),
         'gray',
         english: ('Bored', 'I feel bored.'),
         vietnamese: ('Chán', '{self} thấy chán.'),
@@ -613,14 +618,14 @@ abstract final class ReadyMadeChoices {
       ),
       ReadyMadeChoice(
         'this-one',
-        IconPicture('point'),
+        SymbolPicture('👉'),
         'yellow',
         english: ('This one', 'I want this one.'),
         vietnamese: ('Cái này', '{self} muốn cái này.'),
       ),
       ReadyMadeChoice(
         'let-me-choose',
-        IconPicture('question'),
+        IconPicture('point'),
         'teal',
         english: ('Let me choose', 'I want to choose for myself.'),
         vietnamese: ('Tự chọn', 'Để {self} tự chọn.'),
@@ -628,7 +633,7 @@ abstract final class ReadyMadeChoices {
       ),
       ReadyMadeChoice(
         'by-myself',
-        IconPicture('person'),
+        SymbolPicture('🙋'),
         'blue',
         english: ('By myself', 'I want to do it myself.'),
         vietnamese: ('Tự làm', 'Để {self} tự làm.'),
@@ -643,21 +648,21 @@ abstract final class ReadyMadeChoices {
       ),
       ReadyMadeChoice(
         'the-usual',
-        IconPicture('heart'),
+        IconPicture('calendar-repeat'),
         'pink',
         english: ('The usual', 'I want the usual one.'),
         vietnamese: ('Như mọi khi', '{self} muốn như mọi khi.'),
       ),
       ReadyMadeChoice(
         'slower',
-        IconPicture('clock'),
+        SymbolPicture('🐢'),
         'gray',
         english: ('Slower', 'Please go slower.'),
         vietnamese: ('Chậm lại', 'Chậm lại một chút.'),
       ),
       ReadyMadeChoice(
         'quieter',
-        IconPicture('quiet'),
+        IconPicture('low-volume'),
         'blue',
         english: ('Quieter', 'Please be quieter.'),
         vietnamese: ('Nhỏ tiếng lại', 'Nhỏ tiếng lại một chút.'),
@@ -666,21 +671,21 @@ abstract final class ReadyMadeChoices {
     VocabularyTopic.people: [
       ReadyMadeChoice(
         'people',
-        IconPicture('people'),
+        IconPicture('family'),
         'teal',
         english: ('People', 'I want to see someone.'),
         vietnamese: ('Người thân', '{self} muốn gặp người thân.'),
       ),
       ReadyMadeChoice(
         'dad',
-        IconPicture('person'),
+        SymbolPicture('👨'),
         'blue',
         english: ('Dad', 'I want to see Dad.'),
         vietnamese: ('Ba', '{self} muốn gặp ba.'),
       ),
       ReadyMadeChoice(
         'mom',
-        IconPicture('person'),
+        SymbolPicture('👩'),
         'pink',
         english: ('Mom', 'I want to see Mom.'),
         vietnamese: ('Mẹ', '{self} muốn gặp mẹ.'),

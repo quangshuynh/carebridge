@@ -187,7 +187,12 @@ abstract final class ChoiceVisualCatalog {
       'Nồi canh',
       Icons.soup_kitchen_rounded,
     ),
-    ChoiceIconOption('bread', 'Bread', 'Bánh mì', Icons.bakery_dining_rounded),
+    ChoiceIconOption(
+      'bread',
+      'Croissant',
+      'Bánh sừng bò',
+      Icons.bakery_dining_rounded,
+    ),
     ChoiceIconOption('cookie', 'Cookie', 'Bánh quy', Icons.cookie_rounded),
     ChoiceIconOption('cake', 'Cake', 'Bánh kem', Icons.cake_rounded),
     ChoiceIconOption(
@@ -216,6 +221,12 @@ abstract final class ChoiceVisualCatalog {
       'Speaker turned off',
       'Loa tắt tiếng',
       Icons.volume_off_rounded,
+    ),
+    ChoiceIconOption(
+      'low-volume',
+      'Speaker with little sound',
+      'Loa kêu nhỏ',
+      Icons.volume_down_rounded,
     ),
     ChoiceIconOption(
       'headphones',
@@ -280,6 +291,12 @@ abstract final class ChoiceVisualCatalog {
       Icons.pause_circle_rounded,
     ),
     ChoiceIconOption('clock', 'Clock', 'Đồng hồ', Icons.schedule_rounded),
+    ChoiceIconOption(
+      'calendar-repeat',
+      'Calendar with an arrow',
+      'Tờ lịch có mũi tên',
+      Icons.event_repeat_rounded,
+    ),
     ChoiceIconOption(
       'swap',
       'Two arrows',
@@ -351,6 +368,7 @@ abstract final class ChoiceVisualCatalog {
       'light',
       'phone',
       'clock',
+      'calendar-repeat',
       'first-aid',
     ],
     PictureGroup.outside: [
@@ -407,6 +425,7 @@ abstract final class ChoiceVisualCatalog {
       'flag',
       'star',
       'loud',
+      'low-volume',
       'quiet',
     ],
   };
