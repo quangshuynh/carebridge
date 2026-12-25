@@ -352,6 +352,11 @@ void main() {
       await tester.pump();
       expect(_phrase(tester), 'No.');
       expect(_place(tester), 'Food', reason: 'answering keeps the page open');
+      expect(
+        tester.getSemantics(choiceFinder('no')),
+        isSemantics(isSelected: true),
+        reason: 'marked as chosen like any other choice',
+      );
     });
 
     testWidgets('says when there is nothing in it', (tester) async {

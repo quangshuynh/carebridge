@@ -220,7 +220,7 @@ void main() {
       );
       for (var i = 0; i < 9; i++) {
         await tester.pump(const Duration(milliseconds: 100));
-        await finger.moveBy(Offset(0, i.isEven ? 30 : -30));
+        await finger.moveBy(Offset(0, i.isEven ? 40 : -40));
       }
       await tester.pump(const Duration(milliseconds: 100));
       expect(boardController(tester).message!.choice.id, 'food');
