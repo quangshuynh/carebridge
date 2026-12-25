@@ -1,0 +1,5 @@
+/* Shown when iOS asks whether CareBridge may use the camera, microphone, or
+   photos. Info.plist holds the same English words. */
+"NSCameraUsageDescription" = "CareBridge uses the camera when you take a photo for a choice. The photo is kept on this device, and in any backup you save.";
+"NSMicrophoneUsageDescription" = "CareBridge uses the microphone when you record a familiar voice for a choice. The recording is kept on this device, and in any backup you save.";
+"NSPhotoLibraryUsageDescription" = "CareBridge uses only the photos you pick for a choice. They are kept on this device, and in any backup you save.";

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11: boards, photographs, recordings, and preferences move
+     directly to a new device, but never go to a cloud backup. -->
+<full-backup-content>
+    <include
+        domain="file"
+        path="."
+        requireFlags="deviceToDeviceTransfer"/>
+    <include
+        domain="sharedpref"
+        path="."
+        requireFlags="deviceToDeviceTransfer"/>
+</full-backup-content>

@@ -19,31 +19,30 @@
 
 # CareBridge
 
-CareBridge is an early-stage, local-first communication app. It helps nonverbal people express familiar everyday wants, needs, and routines to caregivers through large visual choices and spoken phrases.
+CareBridge is a local-first communication app. It helps nonverbal people say everyday things to the people around them, through large pictures, words, and spoken phrases in English and Vietnamese.
 
 <p align="center">
   <img src="docs/images/screenshots/phone-portrait-selected.png" alt="CareBridge on a phone in portrait with Drink selected" height="420">
   &nbsp;
-  <img src="docs/images/screenshots/tablet-landscape-selected.png" alt="CareBridge on a tablet in landscape with Food selected" height="420">
+  <img src="docs/images/screenshots/everyday-tablet.png" alt="A larger board in English and Vietnamese on a tablet, with folders and the quick answers Yes, No, Stop, and Help. More is selected." height="420">
 </p>
 
 ## What it does
 
-- Shows six large sample choices: Food, Drink, Drive, Help, Rest, and Finished.
-- One tap marks the choice, shows its picture and phrase, speaks the phrase with the device's text-to-speech, and gives a light haptic tap.
-- Keeps every choice visible and in place on phones and tablets, in portrait and landscape.
-- Offers a high-contrast display, saved on the device, behind a deliberate one-second hold so it cannot be opened by accident.
-- Lets caregivers add choices and change their words, spoken phrases, pictures, colors, order, and visibility from settings, or restore the original six.
-- Lets caregivers export settings and choices to a local file and import them on another device, with a confirmation before anything is replaced.
-- Works offline with no account. CareBridge has no cloud service, analytics, or advertising.
+- **Says a phrase at one tap.** The choice is marked, its picture and phrase are shown, and the phrase is spoken. The voice can be stopped, and another choice replaces the message at once.
+- **Fits one person.** Caregivers set up boards with their own words, photographs, drawings, or emoji, in folders, with quick answers such as yes, no, stop, and help. Every choice can keep its place when others are added or hidden.
+- **Speaks English and Vietnamese**, on the board and in settings, alone or together, with a voice of the device or a recording of someone familiar.
+- **Adapts.** Text and picture size, high contrast, dark background, less motion, volume, speed, vibration, holding before a choice counts, and ignoring repeats are all settings.
+- **Forgives mistakes.** Changes can be undone, earlier versions brought back, and everything saved to a backup file. Settings open only after a deliberate hold, with an optional code.
+- **Works offline** with no account. CareBridge has no cloud service, analytics, or advertising. Photographs, recordings, and boards leave the device only in a backup that you save.
 
-The six original choices are a starting point. Custom choices use built-in pictures; personal photos are not supported yet.
+New installations start with six choices: Food, Drink, Drive, Help, Rest, and Finished. They are a starting point, not a recommendation for anyone in particular.
 
 CareBridge is not a medical device, diagnostic tool, or treatment, and it does not replace professional AAC assessment. A selection communicates only its configured phrase.
 
 ## Status and platforms
 
-CareBridge is a foundation for real-world usability testing, not production use. It targets **Android, iOS, and iPadOS**. CI builds all three, but physical-device testing is still outstanding.
+CareBridge is prepared for real-world usability testing. It is not ready to be someone's only way to communicate. It targets **Android, iOS, and iPadOS**. CI builds all three, but testing on physical devices and a review of the Vietnamese by a fluent speaker are still outstanding. See [Status and next steps](https://quangshuynh.github.io/carebridge/roadmap/).
 
 ## Quick start
 
@@ -55,17 +54,18 @@ flutter run
 flutter test
 ```
 
-iPhone and iPad builds require macOS with Xcode. See [Getting started](https://quangshuynh.github.io/carebridge/getting-started/) for device setup.
+iPhone and iPad builds require macOS with Xcode. See [Getting started](https://quangshuynh.github.io/carebridge/getting-started/) for device setup, and for [updating the app on someone's device](https://quangshuynh.github.io/carebridge/getting-started/#put-it-on-someones-device) without losing their boards.
 
 ## Documentation
 
 The full documentation is at **[quangshuynh.github.io/carebridge](https://quangshuynh.github.io/carebridge/)**:
 
+- [Trying CareBridge at home](https://quangshuynh.github.io/carebridge/family-guide/), a guide for families, also in [Vietnamese](https://quangshuynh.github.io/carebridge/family-guide-vi/)
 - [Communicator board](https://quangshuynh.github.io/carebridge/communicator-board/): exact interaction behavior
-- [Customizing choices](https://quangshuynh.github.io/carebridge/customizing-choices/): the caregiver editor
-- [Accessibility](https://quangshuynh.github.io/carebridge/accessibility/) and [Privacy](https://quangshuynh.github.io/carebridge/privacy/)
+- [Customizing boards](https://quangshuynh.github.io/carebridge/customizing-choices/), [Settings](https://quangshuynh.github.io/carebridge/settings/), and [English and Vietnamese](https://quangshuynh.github.io/carebridge/languages/)
 - [Backup and restore](https://quangshuynh.github.io/carebridge/backup/): what a backup contains and its file format
-- [Architecture](https://quangshuynh.github.io/carebridge/architecture/)
+- [Accessibility](https://quangshuynh.github.io/carebridge/accessibility/) and [Privacy](https://quangshuynh.github.io/carebridge/privacy/)
+- [Architecture](https://quangshuynh.github.io/carebridge/architecture/) and [Contributing](https://quangshuynh.github.io/carebridge/contributing/)
 - [Device validation](https://quangshuynh.github.io/carebridge/device-validation/) checklist
 
 The source for these pages is in [`docs/`](docs/).

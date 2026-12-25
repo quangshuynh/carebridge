@@ -40,9 +40,8 @@ class FakeBackupFiles implements BackupFiles {
     if (openError != null) throw openError!;
     final file = fileToOpen;
     if (file == null) return null;
-    return file.length > maxBytes
-        ? Uint8List.sublistView(file, 0, maxBytes + 1)
-        : file;
+    if (file.length > maxBytes) throw const FileTooLargeException();
+    return file;
   }
 }
 
@@ -80,11 +79,7 @@ class TemporaryDirectoryBackupFiles implements BackupFiles {
   Future<Uint8List?> open({required int maxBytes}) async {
     final file = chosen;
     if (file == null) return null;
-    final handle = await file.open();
-    try {
-      return await handle.read(maxBytes + 1);
-    } finally {
-      await handle.close();
-    }
+    if (await file.length() > maxBytes) throw const FileTooLargeException();
+    return file.readAsBytes();
   }
 }

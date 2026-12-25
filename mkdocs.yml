@@ -1,7 +1,7 @@
 site_name: CareBridge
 site_description: >-
-  A local-first communication board that helps nonverbal people express
-  everyday wants and needs through large visual choices and spoken phrases.
+  A local-first communication board that helps nonverbal people say everyday
+  things through large pictures, words, and phrases in English and Vietnamese.
 site_url: https://quangshuynh.github.io/carebridge/
 repo_url: https://github.com/quangshuynh/carebridge
 repo_name: quangshuynh/carebridge
@@ -11,14 +11,22 @@ copyright: CareBridge is licensed under the Apache License 2.0.
 nav:
   - Home: index.md
   - Getting started: getting-started.md
-  - Communicator board: communicator-board.md
-  - Customizing choices: customizing-choices.md
+  - For families:
+      - Trying CareBridge at home: family-guide.md
+      - Dùng thử CareBridge ở nhà: family-guide-vi.md
+  - Using CareBridge:
+      - Communicator board: communicator-board.md
+      - Customizing boards: customizing-choices.md
+      - Settings: settings.md
+      - English and Vietnamese: languages.md
+      - Backup and restore: backup.md
   - Accessibility: accessibility.md
   - Privacy: privacy.md
-  - Backup and restore: backup.md
-  - Architecture: architecture.md
-  - Device validation: device-validation.md
-  - Contributing: contributing.md
+  - Development:
+      - Architecture: architecture.md
+      - Contributing: contributing.md
+      - Device validation: device-validation.md
+      - Status and next steps: roadmap.md
 
 theme:
   name: material

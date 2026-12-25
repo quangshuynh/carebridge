@@ -6,43 +6,45 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:carebridge/domain/board_backup.dart';
-import 'package:carebridge/domain/board_choices.dart';
-import 'package:carebridge/domain/display_preferences.dart';
-import 'package:carebridge/domain/sample_board.dart';
-import 'package:flutter/material.dart';
+import 'package:carebridge/domain/backup/backup.dart';
+import 'package:carebridge/domain/backup/backup_format.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
+import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/board_harness.dart';
+import '../support/editor_harness.dart';
 import '../support/fake_backup_files.dart';
-import '../support/fake_display_preferences_store.dart';
+import '../support/fake_board_library_store.dart';
+import '../support/fake_preferences_store.dart';
 import '../support/fake_speech_service.dart';
+import '../support/sample_boards.dart';
 import '../support/sdk_fonts.dart';
+import '../support/settings_harness.dart';
 
 const _export = Key('backup-export');
 const _import = Key('backup-import');
 const _dialog = Key('import-confirmation');
 
-Uint8List _backupOf({required bool highContrast}) =>
-    BoardBackupFormat.encodeBytes(
-      BoardBackup(
-        displayPreferences: DisplayPreferences(highContrast: highContrast),
-        board: BoardChoices.original,
-      ),
-    );
+Uint8List _backupOf({required bool highContrast}) => BackupFormat.encode(
+  Backup(
+    preferences: Preferences(
+      display: DisplayPreferences(highContrast: highContrast),
+    ),
+    library: ReadyMadeBoards.originalLibrary(),
+  ),
+);
 
 /// Scrolls settings until [key] is built and fully visible.
-Future<void> _scrollTo(WidgetTester tester, Key key) async {
-  await tester.scrollUntilVisible(
-    find.byKey(key),
-    100,
-    scrollable: find.descendant(
-      of: find.byType(ListView),
-      matching: find.byType(Scrollable),
-    ),
-  );
-  await tester.ensureVisible(find.byKey(key));
-  await tester.pumpAndSettle();
+Future<void> _scrollTo(WidgetTester tester, Key key) =>
+    reveal(tester, settingsList, find.byKey(key));
+
+/// Scrolls to the high contrast switch and reads its state in words.
+Future<String> _highContrastState(WidgetTester tester) async {
+  const state = Key('high-contrast-state');
+  await _scrollTo(tester, state);
+  return tester.widget<Text>(find.byKey(state)).data!;
 }
 
 Future<void> _tapInSettings(WidgetTester tester, Key key) async {
@@ -64,12 +66,12 @@ void main() {
   setUpAll(loadSdkFonts);
 
   late FakeBackupFiles files;
-  late FakeDisplayPreferencesStore store;
+  late FakePreferencesStore store;
   late FakeSpeechService speech;
 
   setUp(() {
     files = FakeBackupFiles();
-    store = FakeDisplayPreferencesStore(const DisplayPreferences());
+    store = FakePreferencesStore(const Preferences());
     speech = FakeSpeechService();
   });
 
@@ -97,10 +99,11 @@ void main() {
     await pumpCareBridge(tester, store: store, backupFiles: files);
     expect(find.byKey(_export), findsNothing);
     expect(find.byKey(_import), findsNothing);
-    for (final choice in sampleCommunicator.enabledChoices) {
+    for (final choice in ReadyMadeBoards.originalChoices()) {
       expect(choiceFinder(choice.id), findsOneWidget);
     }
     await holdSettingsButton(tester);
+    await _scrollTo(tester, _import);
     expect(find.byKey(_export), findsOneWidget);
     expect(find.byKey(_import), findsOneWidget);
   });
@@ -109,18 +112,16 @@ void main() {
     testWidgets('saves the settings and confirms without changing them', (
       tester,
     ) async {
-      store.saved = const DisplayPreferences(highContrast: true);
+      store.saved = const Preferences(
+        display: DisplayPreferences(highContrast: true),
+      );
       await openSettings(tester);
       await _tapInSettings(tester, _export);
 
       expect(_status(tester), 'Backup saved. Your settings are unchanged.');
-      expect(
-        BoardBackupFormat.decode(files.savedFiles.single),
-        BoardBackup(
-          displayPreferences: const DisplayPreferences(highContrast: true),
-          board: BoardChoices.original,
-        ),
-      );
+      final saved = BackupFormat.decode(files.savedFiles.single);
+      expect(saved.preferences.display.highContrast, isTrue);
+      expect(saved.library, ReadyMadeBoards.originalLibrary());
       expect(store.saveCount, 0);
       expect(find.byKey(_dialog), findsNothing);
     });
@@ -166,12 +167,15 @@ void main() {
       await _tapInSettings(tester, _import);
 
       expect(find.byKey(_dialog), findsOneWidget);
-      expect(find.text('Replace current settings?'), findsOneWidget);
+      expect(find.text('Replace boards and settings?'), findsOneWidget);
       expect(
         find.text('High contrast: Off now, On after import.'),
         findsOneWidget,
       );
-      expect(store.saved, const DisplayPreferences(highContrast: false));
+      expect(
+        store.saved,
+        const Preferences(display: DisplayPreferences(highContrast: false)),
+      );
 
       await tester.tap(find.byKey(const Key('import-confirm')));
       await tester.pumpAndSettle();
@@ -181,13 +185,16 @@ void main() {
         _status(tester),
         'Backup imported. Your settings and choices were replaced.',
       );
-      expect(store.saved, const DisplayPreferences(highContrast: true));
-      expect(find.text('On'), findsOneWidget, reason: 'switch state in words');
+      expect(
+        store.saved,
+        const Preferences(display: DisplayPreferences(highContrast: true)),
+      );
+      expect(await _highContrastState(tester), 'On');
 
-      await tester.ensureVisible(find.byKey(const Key('settings-done')));
+      await _scrollTo(tester, const Key('settings-done'));
       await returnToBoard(tester);
       expect(paletteOnBoard(tester).isHighContrast, isTrue);
-      for (final choice in sampleCommunicator.enabledChoices) {
+      for (final choice in ReadyMadeBoards.originalChoices()) {
         expect(choiceFinder(choice.id), findsOneWidget);
       }
       await tester.tap(choiceFinder('help'));
@@ -205,7 +212,7 @@ void main() {
 
       expect(_status(tester), 'Import cancelled. Nothing was changed.');
       expect(store.saveCount, 0);
-      expect(find.text('Off'), findsOneWidget);
+      expect(await _highContrastState(tester), 'Off');
     });
 
     testWidgets('dismissing the confirmation changes nothing', (tester) async {
@@ -234,7 +241,7 @@ void main() {
       ),
       'a backup from a newer version': (
         utf8.encode(
-          '{"format": "carebridge.board-backup", "schemaVersion": 3, '
+          '{"format": "carebridge.board-backup", "schemaVersion": 4, '
           '"settings": {"highContrast": true}}',
         ),
         'That backup is from a newer version of CareBridge. Update '
@@ -249,7 +256,7 @@ void main() {
             'support. Nothing was changed.',
       ),
       'an oversized file': (
-        Uint8List(BoardBackupFormat.maxBytes + 1),
+        Uint8List(BackupFormat.maxBytes + 1),
         'That file is too large to be a CareBridge backup. '
             'Nothing was changed.',
       ),
@@ -265,7 +272,7 @@ void main() {
         expect(find.byKey(_dialog), findsNothing);
         expect(_status(tester), message);
         expect(store.saveCount, 0);
-        expect(find.text('Off'), findsOneWidget);
+        expect(await _highContrastState(tester), 'Off');
       });
     });
 
@@ -290,14 +297,161 @@ void main() {
 
       expect(
         _status(tester),
-        'The backup could not be applied. Your previous settings are kept.',
+        'What is in the backup could not be saved on this device. '
+        'Nothing was changed. Try again.',
       );
-      expect(store.saved, const DisplayPreferences(highContrast: false));
-      expect(find.text('Off'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('settings-done')));
+      expect(
+        store.saved,
+        const Preferences(display: DisplayPreferences(highContrast: false)),
+      );
+      expect(await _highContrastState(tester), 'Off');
+      await _scrollTo(tester, const Key('settings-done'));
       await returnToBoard(tester);
       expect(paletteOnBoard(tester).isHighContrast, isFalse);
     });
+  });
+
+  group('both answers to an import are in view at once', () {
+    for (final size in const [Size(360, 800), Size(390, 844)]) {
+      for (final language in [MenuLanguage.english, MenuLanguage.vietnamese]) {
+        testWidgets('on a phone of ${size.width} by ${size.height} points, in '
+            '${language.name}', (tester) async {
+          store.saved = Preferences(menuLanguage: language);
+          files.fileToOpen = BackupFormat.encode(
+            Backup(
+              preferences: const Preferences(
+                display: DisplayPreferences(highContrast: true),
+              ),
+              library: fullLibrary(),
+              media: {
+                samplePhoto: samplePhotoBytes,
+                sampleRecording: sampleRecordingBytes,
+              },
+            ),
+          );
+          await pumpCareBridge(
+            tester,
+            size: size,
+            store: store,
+            boardStore: FakeBoardLibraryStore(fullLibrary()),
+            backupFiles: files,
+          );
+          await holdSettingsButton(tester);
+          await _tapInSettings(tester, _import);
+          for (final key in ['import-cancel', 'import-confirm']) {
+            final answer = tester.getRect(find.byKey(Key(key)));
+            expect(answer.bottom, lessThan(size.height - 24), reason: key);
+          }
+        });
+      }
+    }
+  });
+
+  testWidgets('an import can be undone where it was made', (tester) async {
+    const undo = Key('backup-undo-import');
+    files.fileToOpen = _backupOf(highContrast: true);
+    await openSettings(tester);
+    await _tapInSettings(tester, _import);
+    expect(find.byKey(undo), findsNothing);
+    await tester.tap(find.byKey(const Key('import-confirm')));
+    await tester.pumpAndSettle();
+    expect(await _highContrastState(tester), 'On');
+
+    await _tapInSettings(tester, undo);
+    expect(
+      _status(tester),
+      'Import undone. Your settings and choices are as they were before it.',
+    );
+    expect(find.byKey(undo), findsNothing);
+    expect(await _highContrastState(tester), 'Off');
+    expect(store.saved, const Preferences());
+  });
+
+  testWidgets('an import can still be undone after a look at the board', (
+    tester,
+  ) async {
+    const undo = Key('backup-undo-import');
+    files.fileToOpen = _backupOf(highContrast: true);
+    await openSettings(tester);
+    await _tapInSettings(tester, _import);
+    await tester.tap(find.byKey(const Key('import-confirm')));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, const Key('settings-done'));
+    await returnToBoard(tester);
+    expect(paletteOnBoard(tester).isHighContrast, isTrue);
+
+    await holdSettingsButton(tester);
+    await _tapInSettings(tester, undo);
+    expect(_status(tester), startsWith('Import undone.'));
+    expect(find.byKey(undo), findsNothing);
+    expect(store.saved, const Preferences());
+  });
+
+  group('what an export or import did is in view at once', () {
+    const sizes = {
+      'phone': (Size(390, 844), 1.0),
+      'small phone at 2x text': (Size(320, 568), 2.0),
+      'phone landscape at 2x text': (Size(844, 390), 2.0),
+      'tablet landscape': (Size(1024, 768), 1.0),
+    };
+    sizes.forEach((name, layout) {
+      final (size, textScale) = layout;
+      testWidgets('$name, with the buttons at the edge of the screen', (
+        tester,
+      ) async {
+        const status = Key('backup-status');
+        const undo = Key('backup-undo-import');
+        final screen = Offset.zero & size;
+        bool isInView(Key key) =>
+            screen.expandToInclude(tester.getRect(find.byKey(key))) == screen &&
+            find.byKey(key).hitTestable().evaluate().isNotEmpty;
+        Future<void> tapAtEdge(Key key) async {
+          await Scrollable.ensureVisible(
+            tester.element(find.byKey(key, skipOffstage: false)),
+            alignment: 1,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(key));
+          await tester.pumpAndSettle();
+        }
+
+        files.fileToOpen = _backupOf(highContrast: true);
+        await openSettings(tester, size: size, textScale: textScale);
+        await tapAtEdge(_export);
+        expect(isInView(status), isTrue);
+
+        await tapAtEdge(_import);
+        await tester.ensureVisible(find.byKey(const Key('import-confirm')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('import-confirm')));
+        await tester.pumpAndSettle();
+        expect(_status(tester), startsWith('Backup imported.'));
+        expect(isInView(status), isTrue);
+        expect(isInView(undo), isTrue);
+
+        await tapAtEdge(undo);
+        expect(_status(tester), startsWith('Import undone.'));
+        expect(isInView(status), isTrue);
+      });
+    });
+  });
+
+  testWidgets('importing an older backup without choices says that they '
+      'stay', (tester) async {
+    files.fileToOpen = utf8.encode(
+      '{"format": "carebridge.board-backup", "schemaVersion": 1, '
+      '"settings": {"highContrast": true}}',
+    );
+    await openSettings(tester);
+    await _tapInSettings(tester, _import);
+    await tester.tap(find.byKey(const Key('import-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+      _status(tester),
+      'Backup imported. High contrast is now as in the backup. '
+      'Your choices stay the same.',
+    );
+    expect(await _highContrastState(tester), 'On');
   });
 
   testWidgets('feedback is cleared when settings are opened again', (
@@ -306,9 +460,10 @@ void main() {
     await openSettings(tester);
     await _tapInSettings(tester, _export);
     expect(find.byKey(const Key('backup-status')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('settings-done')));
+    await _scrollTo(tester, const Key('settings-done'));
     await returnToBoard(tester);
     await holdSettingsButton(tester);
+    await _scrollTo(tester, _import);
     expect(find.byKey(const Key('backup-status')), findsNothing);
   });
 
@@ -339,7 +494,7 @@ void main() {
       }
 
       await _tapInSettings(tester, _import);
-      for (final label in ['Keep current settings', 'Replace settings']) {
+      for (final label in ['Keep what is here now', 'Use the backup']) {
         expect(
           tester.getSemantics(find.bySemanticsLabel(label)),
           isSemantics(label: label, isButton: true, hasTapAction: true),
@@ -383,7 +538,9 @@ void main() {
     testWidgets('the confirmation uses the high contrast palette', (
       tester,
     ) async {
-      store.saved = const DisplayPreferences(highContrast: true);
+      store.saved = const Preferences(
+        display: DisplayPreferences(highContrast: true),
+      );
       files.fileToOpen = _backupOf(highContrast: false);
       await openSettings(tester);
       await _tapInSettings(tester, _import);
@@ -437,18 +594,21 @@ void main() {
         expect(tester.takeException(), isNull);
         await _tapInSettings(tester, _import);
         expect(tester.takeException(), isNull);
-        expect(find.text('Replace current settings?'), findsOneWidget);
+        expect(find.text('Replace boards and settings?'), findsOneWidget);
+        expectWholeWords(tester);
         await tester.ensureVisible(find.byKey(const Key('import-confirm')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('import-confirm')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(store.saved, const DisplayPreferences(highContrast: true));
-        await _scrollTo(tester, const Key('backup-status'));
         expect(
-          find.byKey(const Key('backup-status')).hitTestable(),
-          findsOneWidget,
+          store.saved,
+          const Preferences(display: DisplayPreferences(highContrast: true)),
         );
+        for (final key in ['backup-status', 'backup-undo-import']) {
+          await _scrollTo(tester, Key(key));
+          expect(find.byKey(Key(key)).hitTestable(), findsOneWidget);
+        }
       });
     });
   });

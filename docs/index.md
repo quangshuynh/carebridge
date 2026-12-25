@@ -9,7 +9,7 @@ hide:
 
 # CareBridge
 
-A local-first communication board that helps nonverbal people express familiar everyday wants, needs, and routines to caregivers through large visual choices and spoken phrases.
+A local-first communication board that helps nonverbal people say everyday things, through large pictures, words, and spoken phrases in English and Vietnamese.
 
 </div>
 
@@ -20,66 +20,63 @@ A local-first communication board that helps nonverbal people express familiar e
 </figure>
 
 <figure markdown>
-![CareBridge on a tablet in landscape with Food selected](images/screenshots/tablet-landscape-selected.png)
+![A larger board in English and Vietnamese on a tablet, with folders and the quick answers Yes, No, Stop, and Help. More is selected.](images/screenshots/everyday-tablet.png)
 </figure>
 
 </div>
 
 ## Why CareBridge exists
 
-Many people who do not use speech still have clear everyday things to say: they are hungry, they want to go out, they need help, they are done. CareBridge aims to make those messages quick to express and easy for a caregiver to understand, using pictures, words, and a spoken phrase together.
+Many people who do not use speech still have clear everyday things to say: they are hungry, they want to go out, they need help, they want it to stop. CareBridge aims to make those messages quick to express and easy to understand, using pictures, words, and a spoken phrase together.
 
 The app is built around a few commitments:
 
 - **Communication works offline.** No account, network connection, or setup stands between the person and their words.
-- **Data stays on the device.** CareBridge has no cloud service, analytics, or advertising.
-- **Targets are large and stay still.** Every choice is visible at once, and confirmation never covers or moves the choices.
+- **Data stays on the device.** It leaves only in a backup that you save. CareBridge has no cloud service, analytics, or advertising.
+- **Targets are large and stay still.** The message never covers or moves the choices.
 - **A selection means only its phrase.** CareBridge does not guess intent, diagnose, or make medical claims.
+- **Nothing is asked in return.** The board never praises, counts, scores, or waits for an answer. Saying no, stopping, and changing one's mind are as easy as anything else.
+- **The family decides.** What someone understands, likes, or finds too much is not assumed. It can be set.
+
+## What works today
+
+- **[A board](communicator-board.md)** that says a phrase at one tap, with an immediate message, a voice that can be stopped, and choices that stay in their places. It can have folders, quick answers such as yes, no, and stop, favorites, and recent choices.
+- **[Personal boards](customizing-choices.md)** with your own words, photographs, drawings, emoji, or words alone, in the order and number that suit someone. Several boards can be kept, for example for home and school.
+- **[English and Vietnamese](languages.md)**, on the board and in settings, alone or together. A phrase can be said by a voice of the device or by a recording of someone familiar.
+- **[Settings](settings.md)** for size, contrast, motion, sound, vibration, holding, and repeated taps.
+- **Safety for the caregiver's work**: undo, earlier versions, a board to try out, and [backup files](backup.md).
+
+New here with someone in mind? Start with **[Trying CareBridge at home](family-guide.md)**, also in [Vietnamese](family-guide-vi.md){ lang="vi" hreflang="vi" }.
 
 ## Current status
 
-CareBridge is an early foundation prepared for real-world usability testing. It is not ready for production use.
+CareBridge is prepared for real-world usability testing. It is not ready to be someone's only way to communicate.
 
-Android, iOS, and iPadOS are the supported targets. The app builds for all three in CI, but physical-device testing of accessibility, speech, and haptics is still outstanding. See [Device validation](device-validation.md).
-
-### What works today
-
-- One board with six bundled sample choices: Food, Drink, Drive, Help, Rest, and Finished.
-- One tap shows the selection with a border and check, displays the picture and phrase in a fixed confirmation area, speaks the phrase, and gives a light haptic tap where supported.
-- A rapid repeat on the same choice is ignored. A different choice is accepted at once.
-- Layouts for phones and tablets in portrait and landscape, with system text scaling.
-- Screen-reader semantics for every choice and for the confirmation.
-
-Read the full behavior in [Communicator board](communicator-board.md).
-
-### Not yet built
-
-These are deliberately absent today:
-
-- Personalized choices, pictures, or phrases. The six choices are demo content.
-- Caregiver editing.
-- Saving anything between sessions.
-- Accounts, cloud sync, or multiple devices.
+Android, iOS, and iPadOS are the supported targets. The app builds for all of them in CI, but it has not been tested on physical devices, and its Vietnamese has not been reviewed by a fluent speaker. See [Status and next steps](roadmap.md).
 
 ## What CareBridge is not
 
 CareBridge is not a medical device, diagnostic tool, or treatment. It does not replace professional AAC (augmentative and alternative communication) assessment and cannot guarantee communication. It has not yet been validated with any particular communicator.
 
-## Next steps
+## Find your way
 
 <div class="grid cards" markdown>
 
--   :material-rocket-launch-outline: **[Getting started](getting-started.md)**
+-   :material-home-heart: **[For families](family-guide.md)**
 
-    Set up Flutter, run the app, and deploy to a phone or tablet.
+    How to introduce CareBridge slowly and without pressure.
 
 -   :material-gesture-tap: **[Communicator board](communicator-board.md)**
 
     Exactly what happens when someone taps a choice.
 
+-   :material-pencil-outline: **[Customizing boards](customizing-choices.md)**
+
+    Choices, photographs, recordings, folders, and several boards.
+
 -   :material-human: **[Accessibility](accessibility.md)**
 
-    Target size, text scaling, screen readers, and layout decisions.
+    Target size, contrast, text scaling, screen readers, and switches.
 
 -   :material-shield-lock-outline: **[Privacy](privacy.md)**
 
@@ -87,10 +84,6 @@ CareBridge is not a medical device, diagnostic tool, or treatment. It does not r
 
 -   :material-sitemap-outline: **[Architecture](architecture.md)**
 
-    Domain data, the controller, and the speech and haptic boundaries.
-
--   :material-clipboard-check-outline: **[Device validation](device-validation.md)**
-
-    The checklist for testing CareBridge on real devices.
+    How the app is built, for people who want to change it.
 
 </div>

@@ -1,64 +1,148 @@
-# Customizing choices
+# Customizing boards
 
-Caregivers can change which choices the board shows, what each one looks like, and what it says. Everything happens in settings, on the device, with no account or network connection. The board itself stays one tap per choice and has no editing controls.
+Caregivers can change everything a board shows and says: words, pictures, voices, order, and how many choices there are. Everything happens in settings, on the device, with no account or network connection.
 
-## Opening the editor
+The communicator's board has no editing controls. If it is possible, decide together with the person who will use it.
 
-Hold the settings button on the board for about one second, then choose **Edit choices**. Every editor page has a **Back to board** button.
+## Finding your way
 
-The **Choices** page lists every choice in board order, including hidden ones. Choosing a row opens that choice's page.
+Hold the settings button on the board until the ring around it is full, then choose:
 
-## What a caregiver can do
+- **Edit choices** for the choices of the board in use,
+- **Board layout** for how many are on one page and which buttons the board has, or
+- **Boards** to add, rename, copy, or change to another board.
 
-| Action | Where | Notes |
-| --- | --- | --- |
-| Add a choice | **Add a choice** on the Choices page | New choices go at the end. A picture must be chosen; CareBridge never picks one. |
-| Change the words on the button | **Change words or picture** | Up to 24 characters. |
-| Change what is spoken | **Change words or picture** | Up to 150 characters, spoken exactly as written. Independent of the button's words. |
-| Change the picture or color | **Change words or picture** | From the built-in pictures and colors below. |
-| Reorder | **Move earlier** / **Move later** | The buttons stay in place, so repeated presses never land on a different control. |
-| Hide or show | **Hide from board** / **Show on board** | A hidden choice keeps its words, picture, and place. At least one choice must stay shown. |
-| Restore the original board | **Restore original six choices** | Asks first. Removes added choices and every change. Export a backup first to keep them. |
+**Try the board** opens a board exactly as the communicator would have it. What is chosen there is not remembered.
 
-Typed text is trimmed, and line breaks or repeated spaces become single spaces. Blank words, blank phrases, and control characters are refused with a message beside the field. Leaving a form with unsaved changes asks first.
+## Choices
 
-A board holds at most 24 choices, shown and hidden together. When it is full, **Add a choice** is unavailable and the page says why.
+**Edit choices** lists every choice in its order on the board, including hidden ones. Choosing one opens its own page.
+
+| To do this | Use |
+| --- | --- |
+| Add your own | **Add a choice** |
+| Add ones CareBridge knows, in both languages | **Add a ready-made choice**. Mark as many as you like in nine topics, and add them together. |
+| Change words, phrase, picture, color, or recording | **Change words or picture** |
+| Change the order | **Move earlier**, **Move later** |
+| Put it in a folder or among the quick answers | **Move to another place** |
+| Take it off the board but keep it | **Hide from board** |
+| Remove it | **Delete** |
+
+New choices go at the end. The others keep their place if a number is set under [Board layout](#layout). Otherwise all choices are laid out again, as large as they fit.
+
+### Words
+
+The label is what the choice shows, and the phrase is what CareBridge says. They are independent: a choice can show <span lang="vi">"Banh"</span> and say <span lang="vi">"Con muốn chơi banh."</span> With two languages on the board, each has its own label and phrase.
+
+![The page for changing a choice: the choice as it will look, then for each language the words on the button, what CareBridge says, and buttons to hear it or to record a familiar voice](images/screenshots/settings-choice.png){ width="260" }
+
+**Hear it** says exactly what is typed at that moment, with the voice and speed of the board. Nothing is said unless it is pressed, nothing is saved by it, and nothing on the board changes.
+
+### Pictures
+
+A choice has one of these:
+
+- a **drawn picture**, one of 70 that come with CareBridge,
+- a **photograph**, taken with the camera or picked from the device, filling the space or shown whole,
+- one **emoji or letter**, or
+- **no picture**, only its words, shown larger.
+
+A photograph of the actual cup, car, or person is often clearer than a drawing, but that differs between people. See [Privacy](privacy.md#photographs-and-recordings) for what CareBridge keeps of a photograph.
+
+An Android device that is short of memory may close CareBridge while its camera is open. CareBridge then starts on the board, without the photograph and without words that were not saved yet. If that happens, take photographs with the camera app of the device first, and then use **Choose a photo**.
+
+### Recorded voices
+
+Under each phrase, **Record a familiar voice** records it, for at most 15 seconds. The recording is then played instead of the voice of the device. It can be heard, recorded again, or removed at any time. See [English and Vietnamese](languages.md#recorded-familiar-voices).
+
+### Folders
+
+**Folder: opens more choices** turns a choice into a folder. Choosing it then opens a page with the choices inside. **Also says its phrase** decides whether it also speaks, for example "I am hungry." before showing what there is to eat. Folders can be up to three deep.
+
+Everything important should be reachable without opening a folder. That is what quick answers are for.
+
+### Quick answers
+
+Up to four choices that stay in the same place on every page. Yes, no, stop, and help are a good start, because refusing and stopping should never take a search. They are under **Quick answers** on the first page of **Edit choices**.
+
+### Favorites
+
+The switch **Favorite** also puts a choice on the favorites page. Its place on the board does not change. The page opens with a button that is turned on under **Board layout**.
+
+## Layout
+
+**Board layout** belongs to one board.
+
+- **Choices on one page.** **All at once** shows every choice, as large as they fit. With a number, every choice keeps its place when others are added after it. Either way, choices that do not fit go to further pages. When a board gets its first further page, all choices become a little smaller, once, to make room for the buttons that turn pages.
+- **Keep places.** A hidden choice leaves its place empty instead of moving the others up.
+- **Buttons on the board.** **Favorites**, **Recent**, and **Clear**, which takes the message back. All are off at first.
+
+For someone who finds choices by where they are, set a number, turn on **Keep places**, and add new choices at the end.
+
+## Several boards
+
+A board is a complete set of choices with its own languages and layout. Up to 12 can be kept, for example one for home and one for school. Exactly one is in use, and it changes only in settings, with **Use this board**.
+
+**Add a board** offers a start:
+
+| Start | What is on it |
+| --- | --- |
+| Original choices | The six choices CareBridge starts with. |
+| Everyday | Quick answers, words used often, and folders such as food, things to do, and feelings. |
+| Four large choices | More, Finished, Help, and Stop. |
+| Yes and no | Two choices, as large as the screen allows. |
+| Empty board | Nothing yet. |
+
+It takes the languages of the board in use and does not replace it until you say so. **Make a copy** is a safe way to try a larger change.
+
+## Going back
+
+- **Undo** and **Redo** are at the bottom of every page that changes boards, in the same place all the time. They cover the last 50 changes since CareBridge was opened, on whichever page they were made, also deleting. An import is undone as one step, boards and settings together.
+- **Earlier versions** keeps the boards as they were before the first change of each visit to settings, and before boards were imported, brought back, or started over. The last 20 are kept. Bringing one back asks first and can itself be undone.
+- **Restore original six choices** on the page of a board, and **Start over** in settings, bring back what CareBridge came with.
+- A [backup file](backup.md) is the only copy that survives a lost or broken device.
 
 ## How changes are saved
 
 Each change is saved to the device first and shown only once saved. If saving fails, a message says so and nothing changes, on screen or in storage. A change requested while another is still saving is ignored.
 
-The whole board is saved as one value, so a force-close or power loss leaves either the previous board or the new one, never part of each.
+All boards are saved together as one file, so a force-close or power loss leaves either the previous boards or the new ones, never part of each.
 
-## Identity and the confirmation
+## What stays the same
 
-Every choice has a permanent id. The six built-in choices keep theirs (`food`, `drink`, `drive`, `help`, `rest`, `finished`), and added choices get `custom-1`, `custom-2`, and so on. Editing, hiding, or moving a choice never changes its id.
+Every choice has a permanent id. Editing, hiding, or moving it never changes that, and never changes the others.
 
-The confirmation on the board shows only what was actually communicated. If the selected choice's words, phrase, or picture change, or it is hidden, the selection is cleared rather than showing words that were never spoken. Moving a choice does not clear it.
+The message on the board shows only what was actually communicated. If the selected choice's words, phrase, or picture change, or it is hidden, the message is cleared rather than showing words that were never spoken. Moving a choice does not clear it.
 
-## Existing users and damaged data
+With nothing changed, the board shows the original six choices, and nothing is written to the device. A board from an earlier version of CareBridge is taken over as it was, with the same choices, words, pictures, order, and hidden choices.
 
-With nothing saved, the board shows the original six choices exactly as before, and nothing is written until a caregiver makes a change.
+If the saved boards are damaged, CareBridge opens the newest earlier version it can read, or the original six choices, and says so on the first page of settings and under **Edit choices**. A copy of the damaged file is kept aside.
 
-If saved choices cannot be read (for example, damaged storage), the board shows the original six and stays fully usable. The Choices page explains this. The saved data is left alone until the caregiver makes a change, which replaces it.
+## Limits
+
+| | At most |
+| --- | --- |
+| Choices in one place, hidden ones included | 24 |
+| Choices on one board, in all its folders | 200 |
+| Quick answers | 4 |
+| Folders inside each other | 3 |
+| Boards | 12 |
+| Characters in a label | 24 |
+| Characters in a phrase | 150 |
+
+Typed text is trimmed, and line breaks or repeated spaces become single spaces. Blank words, blank phrases, and control characters are refused with a message beside the field. Leaving a form with unsaved changes asks first.
 
 ## Pictures and colors
 
-Pictures come from a fixed set of Material Symbols bundled with the app (Apache 2.0): food, drink, car, raised hand, bed, finish flag, toilet sign, bathtub, moon, house, tree, person walking, toy, ball, game controller, television, tablet, music note, book, graduation cap, two people, heart, phone, clothes hanger, cookie, paw print, sun, snowflake, speaker off, thumbs up, thumbs down, plus, circle with a line, and question mark. Screen readers announce each by what it shows.
+The drawn pictures are Material Symbols bundled with the app (Apache 2.0), in six groups: food, home, outside, play, people, and signs. Screen readers announce each by what it shows, in the language of settings. Emoji are drawn by the device, so they look different on different devices.
 
-Colors are orange, blue, green, red, purple, gray, yellow, pink, teal, and white. Each is light enough that the board's text and icons meet a 7:1 contrast ratio in both standard and high contrast. Color names are shown under each swatch, and the selected one has a check mark, so color is never the only cue.
+Colors are orange, blue, green, red, purple, gray, yellow, pink, teal, and white. Each is light enough that text and drawings on it reach a contrast ratio of 7:1. Color names are shown under each swatch, and the selected one has a check mark, so color is never the only cue.
 
-## Accessibility
+## Accessibility of the editor
 
-- Every editor control is at least 72 points tall, and picture and color options are at least 72 points square.
+- Every control is at least 56 points tall. The main buttons are at least 72 points tall, and picture and color options at least 72 points square.
 - Rows are announced as one sentence: the label, the phrase, whether the choice is shown, and its position.
-- Picture and color options are announced as a selectable group with their names and selected state.
-- Reordering uses ordinary buttons, so it works with TalkBack, VoiceOver, keyboards, and switch access. Buttons stay enabled while a change saves, so focus is not lost.
-- Results appear in a bar fixed at the bottom of each page and are announced by screen readers. It never covers or moves the controls.
-- Pages honor text size up to twice the default, high contrast, and reduced motion (pages and dialogs appear without transitions).
-
-## Not included yet
-
-- **Personal photos.** Only the built-in pictures are available. Photo support needs file validation, size limits, and backup handling and is deferred to a separate change.
-- **Deleting an added choice.** Hide it instead, or restore the original board.
-- **Multiple boards or categories.** There is one board.
+- Reordering uses ordinary buttons, so it works with TalkBack, VoiceOver, keyboards, and switch access. The buttons stay in place, so repeated presses never land on a different control, and focus is not lost while a change saves.
+- A page or a question takes touches only 0.6 seconds after it came up, so the second tap of a double tap never answers a question or changes something nobody has seen yet. Screen readers, keyboards, and switches do not wait.
+- Results appear in a bar at the bottom of the page and are announced by screen readers. The bar is there from the start and keeps its height, so it never comes up over the button that was just pressed.
+- Pages honor text size up to twice the default, high contrast, a dark background, and reduced motion.

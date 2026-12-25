@@ -1,186 +1,276 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../application/board_backup_controller.dart';
-import '../application/board_choices_controller.dart';
-import '../application/display_preferences_controller.dart';
+import '../application/care_bridge.dart';
+import '../application/preferences_controller.dart';
+import '../domain/preferences/preferences.dart';
 import 'backup_settings_section.dart';
+import 'board/board_preview.dart';
 import 'care_bridge_theme.dart';
 import 'caregiver_route.dart';
-import 'choices/caregiver_widgets.dart';
 import 'choices/choices_editor_screen.dart';
+import 'messages.dart';
+import 'settings/board_layout_screen.dart';
+import 'settings/boards_screen.dart';
+import 'settings/earlier_versions_screen.dart';
+import 'settings/languages_screen.dart';
+import 'settings/look_screen.dart';
+import 'settings/settings_code_screen.dart';
+import 'settings/sound_screen.dart';
+import 'settings/start_over_screen.dart';
+import 'settings/touch_screen.dart';
+import 'widgets/board_edit_status.dart';
+import 'widgets/caregiver_widgets.dart';
+import 'widgets/focus_ring.dart';
+import 'widgets/preferences_status.dart';
 
-/// Caregiver-facing display settings, reached from the board by a
-/// deliberate hold. Changes apply at once and are kept on the device.
+/// Caregiver-facing settings, reached from the board by a deliberate hold.
+/// Changes apply at once and are kept on the device.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({
-    required this.preferences,
-    this.choices,
-    this.backup,
-    super.key,
-  });
-  final DisplayPreferencesController preferences;
+  const SettingsScreen({required this.app, super.key});
+  final CareBridge app;
 
-  /// The caregiver's choices. Null hides the choices section.
-  final BoardChoicesController? choices;
-
-  /// Export and import. Null hides the backup section.
-  final BoardBackupController? backup;
+  void _open(BuildContext context, WidgetBuilder page) {
+    app.library.clearResult();
+    Navigator.of(context).push(caregiverRoute<void>(context, page));
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final palette = CareBridgePalette.of(context);
-    final systemHighContrast = MediaQuery.highContrastOf(context);
-    final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-    final textStyle = TextStyle(
-      color: palette.ink,
-      fontSize: isTablet ? 28 : 24,
-      fontWeight: FontWeight.w800,
-    );
-    // Text here starts at 24 logical pixels, so the system text size is
-    // honored up to twice that; beyond it a single word would fill a phone.
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 72,
-          backgroundColor: palette.background,
-          foregroundColor: palette.ink,
-          title: Text('Settings', style: textStyle),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(
-                padding: EdgeInsets.all(isTablet ? 24 : 16),
-                children: [
-                  ListenableBuilder(
-                    listenable: preferences,
-                    builder: (context, _) => _HighContrastSwitch(
-                      value: preferences.highContrast,
-                      onChanged: preferences.setHighContrast,
-                      textStyle: textStyle,
-                    ),
-                  ),
-                  if (systemHighContrast)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                        'High contrast is also on while the device asks for '
-                        'more contrast.',
-                        key: const Key('system-high-contrast-note'),
-                        style: TextStyle(color: palette.ink, fontSize: 18),
-                      ),
-                    ),
-                  const SizedBox(height: 32),
-                  FilledButton.icon(
-                    key: const Key('settings-done'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(72),
-                      backgroundColor: palette.selectedSurface,
-                      foregroundColor: palette.onSelectedSurface,
-                      textStyle: textStyle,
-                    ),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_rounded, size: 32),
-                    label: const Text('Back to board'),
-                  ),
-                  if (choices case final choices?) ...[
-                    const SizedBox(height: 48),
-                    Semantics(
-                      container: true,
-                      header: true,
-                      child: Text('Choices', style: textStyle),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Add choices, change their words, pictures, and order, '
-                      'or hide them from the board.',
-                      style: TextStyle(color: palette.ink, fontSize: 18),
-                    ),
-                    const SizedBox(height: 16),
-                    CaregiverButton(
-                      key: const Key('settings-edit-choices'),
-                      icon: Icons.grid_view_rounded,
-                      label: 'Edit choices',
-                      onPressed: () {
-                        choices.clearResult();
-                        Navigator.of(context).push(
-                          caregiverRoute<void>(
-                            context,
-                            (context) => ChoicesEditorScreen(choices: choices),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                  // Last, so its messages never move the controls above.
-                  if (backup case final backup?) ...[
-                    const SizedBox(height: 48),
-                    BackupSettingsSection(
-                      controller: backup,
-                      textStyle: textStyle,
-                    ),
-                  ],
-                ],
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      app.preferences,
+      app.library,
+      app.settingsCode,
+    ]),
+    builder: (context, _) {
+      final messages = context.messages;
+      final Preferences(:display, :sound, :touch) = app.preferences.preferences;
+      final board = app.library.active;
+      final isLoaded = app.library.isLoaded;
+      return CaregiverScaffold(
+        title: messages.settingsTitle,
+        listKey: const Key('settings-list'),
+        action: _MenuLanguageButton(preferences: app.preferences),
+        status: preferencesStatus(context, app.preferences),
+        children: [
+          if (boardLoadProblem(messages, app.library.condition)
+              case final problem?) ...[
+            CaregiverStatus(
+              key: const Key('settings-load-problem'),
+              message: problem,
+              isProblem: true,
+            ),
+            const SizedBox(height: 24),
+          ],
+          CaregiverSwitch(
+            name: 'high-contrast',
+            icon: Icons.contrast_rounded,
+            title: messages.highContrast,
+            value: display.highContrast,
+            onChanged: (value) => app.preferences.updateDisplay(
+              (display) => display.copyWith(highContrast: value),
+            ),
+          ),
+          if (MediaQuery.highContrastOf(context))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                messages.systemHighContrastNote,
+                key: const Key('system-high-contrast-note'),
+                style: caregiverBodyStyle(context),
               ),
             ),
+          const SizedBox(height: 32),
+          CaregiverButton(
+            key: const Key('settings-done'),
+            icon: Icons.arrow_back_rounded,
+            label: messages.backToBoard,
+            filled: true,
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-        ),
-      ),
-    );
-  }
+          const SizedBox(height: 48),
+          CaregiverSection(
+            title: messages.choicesTitle,
+            help: messages.settingsChoicesBody,
+            children: [
+              CaregiverButton(
+                key: const Key('settings-edit-choices'),
+                icon: Icons.grid_view_rounded,
+                label: messages.editChoices,
+                onPressed: () => _open(
+                  context,
+                  (context) => ChoicesEditorScreen(app: app, boardId: board.id),
+                ),
+              ),
+              TryBoardButton(app: app, boardId: board.id),
+              CaregiverLink(
+                key: const Key('settings-boards'),
+                icon: Icons.dashboard_rounded,
+                title: messages.boardListTitle,
+                value: messages.boardListValue(
+                  messages.nameOf(board),
+                  app.library.library.boards.length,
+                ),
+                onPressed: isLoaded
+                    ? () => _open(context, (context) => BoardsScreen(app: app))
+                    : null,
+              ),
+              CaregiverLink(
+                key: const Key('settings-layout'),
+                icon: Icons.dashboard_customize_rounded,
+                title: messages.layoutTitle,
+                value: layoutSummary(messages, board.options),
+                onPressed: isLoaded
+                    ? () => _open(
+                        context,
+                        (context) =>
+                            BoardLayoutScreen(app: app, boardId: board.id),
+                      )
+                    : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 48),
+          CaregiverSection(
+            title: messages.settingsLook,
+            children: [
+              CaregiverLink(
+                key: const Key('settings-look'),
+                icon: Icons.palette_rounded,
+                title: messages.lookTitle,
+                value: lookSummary(messages, display),
+                onPressed: () =>
+                    _open(context, (context) => LookScreen(app: app)),
+              ),
+              CaregiverLink(
+                key: const Key('settings-touch'),
+                icon: Icons.touch_app_rounded,
+                title: messages.touchTitle,
+                value: holdTimeName(messages, touch.hold),
+                onPressed: () =>
+                    _open(context, (context) => TouchScreen(app: app)),
+              ),
+              CaregiverLink(
+                key: const Key('settings-sound'),
+                icon: Icons.volume_up_rounded,
+                title: messages.soundTitle,
+                value: soundSummary(messages, sound),
+                onPressed: () =>
+                    _open(context, (context) => SoundScreen(app: app)),
+              ),
+              CaregiverLink(
+                key: const Key('settings-languages'),
+                icon: Icons.translate_rounded,
+                title: messages.languageTitle,
+                value: languagesSummary(board),
+                onPressed: () => _open(
+                  context,
+                  (context) => LanguagesScreen(app: app, boardId: board.id),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 48),
+          CaregiverSection(
+            title: messages.resetSectionTitle,
+            help: messages.resetSectionHelp,
+            children: [
+              CaregiverLink(
+                key: const Key('settings-versions'),
+                icon: Icons.history_rounded,
+                title: messages.versionListTitle,
+                onPressed: () => _open(
+                  context,
+                  (context) => EarlierVersionsScreen(app: app),
+                ),
+              ),
+              CaregiverLink(
+                key: const Key('settings-code'),
+                icon: Icons.lock_rounded,
+                title: messages.codeTitle,
+                value: app.settingsCode.isOn
+                    ? messages.codeOn
+                    : messages.codeOff,
+                onPressed: () => _open(
+                  context,
+                  (context) =>
+                      SettingsCodeScreen(settingsCode: app.settingsCode),
+                ),
+              ),
+              CaregiverLink(
+                key: const Key('settings-start-over'),
+                icon: Icons.restart_alt_rounded,
+                title: messages.resetTitle,
+                onPressed: () =>
+                    _open(context, (context) => StartOverScreen(app: app)),
+              ),
+            ],
+          ),
+          // Last, so its messages never move the controls above.
+          if (app.backup case final backup?) ...[
+            const SizedBox(height: 48),
+            BackupSettingsSection(controller: backup),
+          ],
+        ],
+      );
+    },
+  );
 }
 
-class _HighContrastSwitch extends StatelessWidget {
-  const _HighContrastSwitch({
-    required this.value,
-    required this.onChanged,
-    required this.textStyle,
-  });
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final TextStyle textStyle;
+/// Shows settings in the other language at once. It is named in that
+/// language, for a caregiver who cannot read the one shown.
+class _MenuLanguageButton extends StatelessWidget {
+  const _MenuLanguageButton({required this.preferences});
+  final PreferencesController preferences;
 
   @override
   Widget build(BuildContext context) {
     final palette = CareBridgePalette.of(context);
-    return Material(
-      color: palette.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: palette.isHighContrast ? palette.outline : palette.idleBorder,
-          width: palette.idleBorderWidth,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SwitchListTile(
-        key: const Key('high-contrast-switch'),
-        value: value,
-        onChanged: onChanged,
-        minTileHeight: 88,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        secondary: Icon(Icons.contrast_rounded, color: palette.ink, size: 40),
-        title: Text('High contrast', style: textStyle),
-        // A word as well as the switch position, so the state never depends
-        // on color. Screen readers already announce the switch state.
-        subtitle: ExcludeSemantics(
-          child: Text(
-            value ? 'On' : 'Off',
-            key: const Key('high-contrast-state'),
-            style: TextStyle(
-              color: palette.ink,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
+    final shown = context.menuLanguage;
+    final other = MenuLanguage.values.firstWhere(
+      (option) => option.language != null && option.language != shown,
+    );
+    final language = other.language!;
+    void showOther() => preferences.update(
+      (preferences) => preferences.copyWith(menuLanguage: other),
+    );
+    return Semantics(
+      button: true,
+      attributedLabel: spokenText([
+        (language, boardMessages(language).settingsInLanguage),
+      ]),
+      onTap: showOther,
+      excludeSemantics: true,
+      // Beside a title that grows no further either.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.34,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 128),
+          child: FocusRing(
+            radius: 16,
+            child: OutlinedButton(
+              key: const Key('menu-language-toggle'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(56, 56),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                backgroundColor: palette.surface,
+                foregroundColor: palette.ink,
+                textStyle: caregiverLabelStyle(context, fontSize: 18),
+                side: caregiverBorder(palette),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: showOther,
+              child: Text(
+                language.ownName,
+                textAlign: TextAlign.center,
+                // No wider than its words, which leaves room for the title.
+                textWidthBasis: TextWidthBasis.longestLine,
+              ),
             ),
-          ),
-        ),
-        thumbIcon: WidgetStateProperty.resolveWith(
-          (states) => Icon(
-            states.contains(WidgetState.selected)
-                ? Icons.check_rounded
-                : Icons.close_rounded,
           ),
         ),
       ),

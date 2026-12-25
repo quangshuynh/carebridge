@@ -1,0 +1,75 @@
+{
+  "format": "carebridge.board-backup",
+  "schemaVersion": 2,
+  "settings": {
+    "highContrast": true
+  },
+  "board": {
+    "choices": [
+      {
+        "id": "help",
+        "label": "Help",
+        "phrase": "I need help.",
+        "icon": "hand",
+        "color": "red",
+        "visible": true
+      },
+      {
+        "id": "food",
+        "label": "Snack",
+        "phrase": "I would like a snack.",
+        "icon": "cookie",
+        "color": "yellow",
+        "visible": true
+      },
+      {
+        "id": "custom-1",
+        "label": "Café \"latte\"",
+        "phrase": "A warm drink, s’il vous plaît \\ 😀",
+        "icon": "drink",
+        "color": "pink",
+        "visible": true
+      },
+      {
+        "id": "drink",
+        "label": "Drink",
+        "phrase": "I would like a drink.",
+        "icon": "drink",
+        "color": "blue",
+        "visible": true
+      },
+      {
+        "id": "drive",
+        "label": "Drive",
+        "phrase": "I want to go for a drive.",
+        "icon": "car",
+        "color": "green",
+        "visible": false
+      },
+      {
+        "id": "rest",
+        "label": "Rest",
+        "phrase": "I need to rest.",
+        "icon": "bed",
+        "color": "purple",
+        "visible": true
+      },
+      {
+        "id": "finished",
+        "label": "Finished",
+        "phrase": "I am finished.",
+        "icon": "flag",
+        "color": "gray",
+        "visible": true
+      },
+      {
+        "id": "custom-2",
+        "label": "Nghe nhạc",
+        "phrase": "Con muốn nghe nhạc.",
+        "icon": "music",
+        "color": "teal",
+        "visible": false
+      }
+    ]
+  }
+}

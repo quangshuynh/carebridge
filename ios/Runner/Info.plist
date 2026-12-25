@@ -14,6 +14,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>vi</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>CareBridge</string>
 	<key>CFBundlePackageType</key>
@@ -26,6 +31,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>CareBridge uses the camera when you take a photo for a choice. The photo is kept on this device, and in any backup you save.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>CareBridge uses the microphone when you record a familiar voice for a choice. The recording is kept on this device, and in any backup you save.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CareBridge uses only the photos you pick for a choice. They are kept on this device, and in any backup you save.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

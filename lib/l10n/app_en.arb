@@ -1,0 +1,1377 @@
+{
+  "@@locale": "en",
+  "boardIdle": "Choose what you want to say",
+  "@boardIdle": {
+    "description": "On the board before anything is chosen. Shown in the board's language."
+  },
+  "boardSays": "Says: {phrase}",
+  "@boardSays": {
+    "description": "Read by a screen reader after a choice's label. In the board's language.",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSelected": "Selected. {phrase}",
+  "@boardSelected": {
+    "description": "Read by a screen reader when something is chosen. In the board's language.",
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "settingsOpenHint": "open settings",
+  "@settingsOpenHint": {
+    "description": "Completes \"double tap and hold to ...\"."
+  },
+  "backToBoard": "Back to board",
+  "highContrast": "High contrast",
+  "stateOn": "On",
+  "stateOff": "Off",
+  "systemHighContrastNote": "High contrast is also on while the device asks for more contrast.",
+  "choicesTitle": "Choices",
+  "settingsChoicesBody": "Add choices, change their words, pictures, and order, or hide them from the board.",
+  "editChoices": "Edit choices",
+  "backupTitle": "Backup",
+  "backupBody": "Save your boards and settings to a file you keep, or replace them from a CareBridge backup file. The boards are never part of the device’s own cloud backup, so save a new file after bigger changes.",
+  "backupExport": "Export board backup",
+  "backupImport": "Import board backup",
+  "backupExported": "Backup saved. Your settings are unchanged.",
+  "backupExportCancelled": "Export cancelled. No file was saved.",
+  "backupExportFailed": "The backup could not be saved there. Try another place. Your settings are unchanged.",
+  "backupImported": "Backup imported. Your settings and choices were replaced.",
+  "backupImportCancelled": "Import cancelled. Nothing was changed.",
+  "backupImportUnreadable": "That file could not be opened. Nothing was changed.",
+  "backupImportFailed": "What is in the backup could not be saved on this device. Nothing was changed. Try again.",
+  "backupTooLarge": "That file is too large to be a CareBridge backup. Nothing was changed.",
+  "backupNewerVersion": "That backup is from a newer version of CareBridge. Update CareBridge, then try again. Nothing was changed.",
+  "backupDamaged": "That backup is damaged or has settings CareBridge does not support. Nothing was changed.",
+  "backupNotBackup": "That file is not a CareBridge backup. Nothing was changed.",
+  "importTitle": "Replace current settings?",
+  "importBody": "The settings in CareBridge will be replaced by the ones in this backup.",
+  "importHighContrast": "High contrast: {now} now, {after} after import.",
+  "@importHighContrast": {
+    "description": "{now} and {after} are \"On\" or \"Off\".",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "importChoicesAfter": "Choices after import: {choices}.",
+  "@importChoicesAfter": {
+    "placeholders": {
+      "choices": {
+        "type": "String"
+      }
+    }
+  },
+  "importChoicesNow": "They replace the choices on the board now: {choices}.",
+  "@importChoicesNow": {
+    "placeholders": {
+      "choices": {
+        "type": "String"
+      }
+    }
+  },
+  "importNoChoices": "This older backup has no choices, so the choices on the board stay the same.",
+  "importHidden": "({count} hidden)",
+  "@importHidden": {
+    "description": "After a list of choices that are shown.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCancel": "Keep what is here now",
+  "importConfirm": "Use the backup",
+  "editSaved": "Saved. The board shows this change.",
+  "editSaveFailed": "This change could not be saved. Nothing changed. Try again.",
+  "editNoneVisible": "At least one choice must stay on the board. Nothing changed.",
+  "editTooMany": "This page already has the most choices it can hold ({count}). Nothing changed.",
+  "@editTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editUnknownChoice": "That choice is no longer on the board. Nothing changed.",
+  "editNotAllowed": "That change is not allowed. Nothing changed.",
+  "restoreTitle": "Restore the original six choices?",
+  "restoreBody": "Food, Drink, Drive, Help, Rest, and Finished come back with their original words, pictures, and order. {added, plural, =0{Changes} =1{The 1 added choice and changes} other{The {added} added choices and changes}} you made are removed, also in folders, quick answers, and favorites. You can undo this.",
+  "@restoreBody": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreCancel": "Keep the choices here now",
+  "restoreConfirm": "Restore original",
+  "choicesIntro": "Tap a choice to change its words, picture, or place, or to hide or show it.",
+  "choicesLoadProblem": "The saved boards could not be read, so the original choices are shown. If you have a backup, you can import it in settings.",
+  "@choicesLoadProblem": {
+    "description": "Shown when neither the saved boards nor an earlier version could be read."
+  },
+  "choicesAdd": "Add a choice",
+  "choicesFull": "This page holds at most {count} choices, hidden ones included. Move or delete one to make room.",
+  "@choicesFull": {
+    "description": "Under the buttons that add a choice to the first page or a folder, when they are off.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choicesRestoreOriginal": "Restore original six choices",
+  "choiceRow": "{label}. Says: {phrase} {state}. Position {position} of {count}.",
+  "@choiceRow": {
+    "description": "Read by a screen reader for one choice in the list. {phrase} ends its own sentence.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRowHint": "change this choice",
+  "@choiceRowHint": {
+    "description": "Completes \"double tap to ...\"."
+  },
+  "choiceShown": "On the board",
+  "choiceHidden": "Hidden from the board",
+  "choiceHiddenBadge": "Hidden",
+  "choiceTitle": "Choice",
+  "choiceMissing": "This choice is no longer on the board.",
+  "choicePlace": "Position {position} of {count}. {state}.",
+  "@choicePlace": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "editSavedAs": "Saved. {state}",
+  "@editSavedAs": {
+    "description": "{state} says where the choice is now.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceSays": "Says: {phrase}",
+  "@choiceSays": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceEdit": "Change words or picture",
+  "choiceMoveEarlier": "Move earlier",
+  "choiceMoveLater": "Move later",
+  "choiceHide": "Hide from board",
+  "choiceShow": "Show on board",
+  "formNewTitle": "New choice",
+  "formEditTitle": "Change choice",
+  "formLabel": "Words on the button",
+  "formPhrase": "What CareBridge says",
+  "formPhraseHelp": "Spoken exactly as written.",
+  "formPicture": "Picture",
+  "formColor": "Color",
+  "formPreviewEmpty": "Choose a picture below",
+  "formAdd": "Add to board",
+  "formSave": "Save changes",
+  "cancel": "Cancel",
+  "formBlankLabel": "Enter the words for the button.",
+  "formBlankPhrase": "Enter what CareBridge should say.",
+  "formTooLong": "Use {count} characters or fewer.",
+  "@formTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formInvalidText": "Use letters, numbers, and punctuation only.",
+  "formNoPicture": "Choose a picture, or “No picture”.",
+  "formAttention": "Some details need attention. See the messages above.",
+  "formStillSaving": "Another change is still saving. Try again.",
+  "discardTitle": "Leave without saving?",
+  "discardBody": "The changes on this page will be lost.",
+  "discardCancel": "Keep editing",
+  "discardConfirm": "Leave without saving",
+  "backupExportTooLarge": "The photographs and recordings are too large for one backup. Remove some, then try again. Your settings are unchanged.",
+  "backupLeftOut": "{count, plural, =1{1 photograph or recording is no longer on this device, so it is not in the backup.} other{{count} photographs or recordings are no longer on this device, so they are not in the backup.}}",
+  "@backupLeftOut": {
+    "description": "Added after \"Backup saved. Your settings are unchanged.\"",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importBoardsAfter": "Boards after import: {boards}.",
+  "@importBoardsAfter": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "importBoardsNow": "They replace the boards here now: {boards}.",
+  "@importBoardsNow": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "importBoard": "{name} ({count, plural, =1{1 choice} other{{count} choices}})",
+  "@importBoard": {
+    "description": "One board in a list, with how many choices it has.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importMedia": "Photographs: {photos}. Recordings: {recordings}.",
+  "@importMedia": {
+    "placeholders": {
+      "photos": {
+        "type": "int"
+      },
+      "recordings": {
+        "type": "int"
+      }
+    }
+  },
+  "editUndo": "Undo",
+  "editRedo": "Redo",
+  "editUndone": "Undone. The last change was taken back.",
+  "editRedone": "The change was made again.",
+  "editRestored": "The earlier version is back. You can still undo this.",
+  "editStartedOver": "The board is back to the original choices. You can still undo this.",
+  "previewHear": "Hear it",
+  "@previewHear": {
+    "description": "A button that says a phrase aloud so the caregiver can check it."
+  },
+  "previewStop": "Stop",
+  "previewNoVoice": "This device has no voice for {language}. You can add one in the device’s settings.",
+  "@previewNoVoice": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "previewFailed": "This device could not say it. Try again.",
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "The name of a language inside a sentence."
+  },
+  "languageVietnamese": "Vietnamese",
+  "boardOpensMore": "Opens more choices.",
+  "@boardOpensMore": {
+    "description": "Read by a screen reader after the label of a folder. In the board's language."
+  },
+  "boardBack": "Back",
+  "@boardBack": {
+    "description": "Goes to the page before. In the board's language, like all of these."
+  },
+  "boardFavorites": "Favorites",
+  "boardRecent": "Recent",
+  "boardClear": "Clear",
+  "@boardClear": {
+    "description": "Takes back what was chosen, so that nothing is chosen."
+  },
+  "boardPrevious": "Previous",
+  "@boardPrevious": {
+    "description": "Turns to the choices before these."
+  },
+  "boardNext": "Next",
+  "@boardNext": {
+    "description": "Turns to more choices."
+  },
+  "boardPart": "Page {number} of {count}",
+  "@boardPart": {
+    "description": "Read by a screen reader when a page has more choices than fit at once.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardStop": "Stop speaking",
+  "@boardStop": {
+    "description": "Stops the voice saying a phrase."
+  },
+  "boardNothingHere": "Nothing here yet",
+  "@boardNothingHere": {
+    "description": "On a page without any choices."
+  },
+  "boardNoFavorites": "No favorites yet",
+  "boardNoRecent": "Nothing chosen yet",
+  "previewTry": "Try the board",
+  "@previewTry": {
+    "description": "Opens a board as the communicator sees it, to try it out."
+  },
+  "previewTitle": "Trying the board. Nothing chosen here is remembered.",
+  "@previewTitle": {
+    "description": "Read by a screen reader when the board opens to try it out."
+  },
+  "previewClose": "Back to settings",
+  "previewPicture": "How the board looks on this device",
+  "@previewPicture": {
+    "description": "Read by a screen reader for a small picture of the board."
+  },
+  "touchTry": "Try it here",
+  "touchTryHelp": "This choice follows the settings above. It says nothing, and nothing is remembered.",
+  "@touchTryHelp": {
+    "description": "Below the heading \"Try it here\", above one choice that can be tapped."
+  },
+  "touchTried": "{count, plural, =0{Not chosen yet} =1{Chosen once} other{Chosen {count} times}}",
+  "@touchTried": {
+    "description": "How often the choice above was chosen while trying it out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardListTitle": "Boards",
+  "boardListValue": "In use: {name}. {count, plural, =1{1 board} other{{count} boards}}.",
+  "@boardListValue": {
+    "description": "The value of the link to the boards in settings.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardListIntro": "A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and you can change it only here.",
+  "boardChoiceCount": "{count, plural, =0{No choices yet} =1{1 choice} other{{count} choices}}",
+  "@boardChoiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardInUse": "In use",
+  "@boardInUse": {
+    "description": "Marks the one board the communicator sees."
+  },
+  "boardAdd": "Add a board",
+  "boardLimit": "CareBridge keeps at most {count} boards. Delete one to add another.",
+  "@boardLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardAdded": "“{name}” was added. It is not in use yet.",
+  "@boardAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDeleted": "“{name}” was deleted.",
+  "@boardDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardTitle": "Board",
+  "boardUse": "Use this board",
+  "boardNotUsable": "This board cannot be used yet, because its main page has nothing to choose. Add or show a choice there first.",
+  "boardNowInUse": "“{name}” is in use now.",
+  "@boardNowInUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardRename": "Rename",
+  "boardCopy": "Make a copy",
+  "boardCopyName": "{name} (copy)",
+  "@boardCopyName": {
+    "description": "The name of a copy of a board.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDelete": "Delete this board",
+  "boardDeleteInUse": "The board in use cannot be deleted. Use another board first.",
+  "boardDeleteTitle": "Delete this board?",
+  "boardDeleteBody": "“{name}” is deleted{count, plural, =0{. It has no choices} =1{ with its 1 choice} other{ with its {count} choices}}. Other boards stay as they are. You can undo this.",
+  "@boardDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardDeleteCancel": "Keep this board",
+  "boardDeleteConfirm": "Delete board",
+  "boardGone": "This board is no longer here.",
+  "boardSavedNotInUse": "Saved. The change shows once this board is in use.",
+  "@boardSavedNotInUse": {
+    "description": "After a change to a board other than the one in use."
+  },
+  "boardNewTitle": "New board",
+  "boardStartFrom": "Start from",
+  "boardNewNote": "The new board has the same languages as the board in use. Adding it does not change which board is in use.",
+  "boardStartOriginal": "Original choices",
+  "boardStartOriginalHelp": "The six choices CareBridge starts with.",
+  "boardStartEveryday": "Everyday",
+  "boardStartEverydayHelp": "Quick answers, words used often, and folders such as food, things to do, and feelings.",
+  "boardStartFour": "Four large choices",
+  "boardStartFourHelp": "More, Finished, Help, and Stop.",
+  "boardStartYesNo": "Yes and no",
+  "boardStartYesNoHelp": "Two choices, as large as the screen allows.",
+  "boardStartEmpty": "Empty board",
+  "boardStartEmptyHelp": "No choices yet. Add some before using it.",
+  "boardAddThis": "Add this board",
+  "boardName": "Name of the board",
+  "boardNameHelp": "Only shown in settings, never on the board.",
+  "boardNameBlank": "Enter a name for the board.",
+  "boardRenamed": "This board is now called “{name}”.",
+  "@boardRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutTitle": "Board layout",
+  "layoutOf": "Board: {name}",
+  "@layoutOf": {
+    "description": "At the top of the page when there are several boards.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutPageTitle": "Choices on one page",
+  "layoutPageHelp": "“All at once” shows every choice, as large as they fit. With a number, each choice keeps its place when others are added after it. Either way, choices that do not fit go to the next pages.",
+  "layoutAllAtOnce": "All at once",
+  "layoutOnOnePage": "{count} on one page",
+  "@layoutOnOnePage": {
+    "description": "The value of the link to the board layout.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "layoutKeepPlaces": "Keep places",
+  "layoutKeepPlacesHelp": "A hidden choice leaves its place empty, so the others do not move.",
+  "layoutButtonsTitle": "Buttons on the board",
+  "layoutFavorites": "Favorites",
+  "layoutFavoritesHelp": "Opens a page with the choices marked as favorites.",
+  "layoutRecent": "Recent",
+  "layoutRecentHelp": "Opens a page with the last choices made. They are kept only on this device, and turning this off forgets them.",
+  "layoutClear": "Clear",
+  "layoutClearHelp": "Takes the message back, so nothing stays chosen and speaking stops.",
+  "resetSectionTitle": "Protect and start over",
+  "resetSectionHelp": "Bring back earlier boards, ask for a code before settings open, or start over.",
+  "versionListTitle": "Earlier versions",
+  "versionIntro": "Each time settings are opened, CareBridge keeps the boards as they were before the first change. It also keeps them before a backup is imported, an earlier version is brought back, or the boards start over. The last {count} versions are kept.",
+  "@versionIntro": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionReading": "Reading the earlier versions.",
+  "versionNone": "There is no earlier version yet.",
+  "versionReadFailed": "The earlier versions could not be read. The boards here now are not affected.",
+  "versionTryAgain": "Try again",
+  "versionTime": "{date} at {time}",
+  "@versionTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "versionReasonChanges": "Before changes in settings",
+  "@versionReasonChanges": {
+    "description": "Why an earlier version was kept."
+  },
+  "versionReasonImport": "Before a backup was imported",
+  "versionReasonRestore": "Before an earlier version was brought back",
+  "versionReasonReset": "Before starting over",
+  "versionTitle": "Earlier version",
+  "versionComesBack": "What comes back",
+  "versionReplaces": "What it replaces",
+  "versionOnlyBoards": "Only boards come back. All other settings stay as they are now.",
+  "versionSame": "The boards here now are the same as this version, so there is nothing to bring back.",
+  "versionBringBack": "Bring this back",
+  "versionConfirmTitle": "Bring this version back?",
+  "versionConfirmBody": "It replaces the boards here now. They are kept as an earlier version, and you can undo this.",
+  "resetCancel": "Keep as it is",
+  "@resetCancel": {
+    "description": "The safe answer before earlier or standard settings replace the present ones."
+  },
+  "versionConfirm": "Bring back",
+  "resetTitle": "Start over",
+  "resetIntro": "There are three ways to start over. Each changes only what it says, and asks first.",
+  "resetBoardsTitle": "Boards",
+  "resetBoardsHelp": "Replaces every board with the one CareBridge starts with: the original six choices, in English. All other settings stay as they are. The boards here now are kept as an earlier version.",
+  "resetBoards": "Bring back the original choices",
+  "resetBoardsConfirmTitle": "Bring back the original choices?",
+  "resetBoardsConfirmBody": "These boards are replaced: {boards}. They are kept as an earlier version, and you can undo this.",
+  "@resetBoardsConfirmBody": {
+    "description": "{boards} is a list of boards.",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "resetBoardsConfirm": "Replace the boards",
+  "resetPreferencesTitle": "Look, sound, and touch",
+  "resetPreferencesHelp": "Puts contrast, sizes, sound, the chosen voice, and touch timing back to standard. Boards, the settings language, and the code stay as they are.",
+  "resetPreferences": "Use standard settings",
+  "resetPreferencesConfirmTitle": "Use standard settings?",
+  "resetPreferencesConfirmBody": "Everything set for look, sound, and touch goes back to standard. You can undo this while this page is open.",
+  "resetPreferencesDone": "Look, sound, and touch are back to standard.",
+  "resetPreferencesUndone": "Look, sound, and touch are as they were before.",
+  "resetEverythingTitle": "Everything in CareBridge",
+  "resetEverythingHelp": "Erases every board, earlier version, photograph, recording, recent choice, and setting, and the code. CareBridge is then as on its first day. This cannot be undone. To keep anything, export a board backup first, under Backup in settings. Backup files are not touched.",
+  "resetEverything": "Erase everything",
+  "resetEverythingConfirmTitle": "Erase everything in CareBridge?",
+  "resetEverythingConfirmBody": "This cannot be undone. Lost for good: {boards}, every earlier version, photograph, recording, and recent choice, all settings, and the code.",
+  "@resetEverythingConfirmBody": {
+    "description": "{boards} is a list of boards.",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "resetEverythingCancel": "Keep everything",
+  "resetEverythingFailed": "Not everything could be erased. Something is still on this device. Try again.",
+  "codeTitle": "Protect settings",
+  "codeOn": "On. A code is asked for.",
+  "codeOff": "Off. No code is asked for.",
+  "codeIntro": "Settings can ask for a code of four digits, so they are not opened by accident. It does not keep anyone out: anyone can remove it by holding a button for {seconds} seconds.",
+  "@codeIntro": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeKept": "CareBridge keeps the code on this device. It is never part of a board backup.",
+  "codeIfForgotten": "If it is forgotten, press “{forgotten}” where the code is asked for, then hold the button there for {seconds} seconds. Only the code is removed.",
+  "@codeIfForgotten": {
+    "description": "{forgotten} is the name of a button.",
+    "placeholders": {
+      "forgotten": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeTurnOn": "Turn on a code",
+  "codeChange": "Change the code",
+  "codeTurnOff": "Turn off the code",
+  "codeTurnOffTitle": "Turn off the code?",
+  "codeTurnOffBody": "Settings then open without a code. A new one can be turned on at any time.",
+  "codeTurnOffCancel": "Keep the code",
+  "codeTurnedOn": "The code is on. It is asked for the next time settings are opened.",
+  "codeChanged": "The code was changed.",
+  "codeTurnedOff": "The code is off. Settings open without one.",
+  "codeSaveFailed": "The code could not be saved. Nothing changed. Try again.",
+  "codeRemoveFailed": "The code could not be turned off. It is still asked for. Try again.",
+  "codeNew": "Enter a new code of four digits.",
+  "codeRepeat": "Enter the same code again.",
+  "codeDifferent": "The two codes were different. Enter a new code of four digits.",
+  "codeEnter": "Enter the code to open settings.",
+  "codeWrong": "That is not the code. Try again.",
+  "codeDigits": "{entered} of {total} digits entered",
+  "@codeDigits": {
+    "description": "Read by a screen reader, which is never told which digits.",
+    "placeholders": {
+      "entered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "codeDeleteDigit": "Delete the last digit",
+  "codeForgotten": "Forgot the code?",
+  "codeForgottenBody": "Hold the button below for {seconds} seconds. The code is then removed and settings open. Nothing else changes.",
+  "@codeForgottenBody": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeHold": "Hold to remove the code",
+  "codeHoldLeft": "{seconds, plural, =1{Keep holding. 1 second left.} other{Keep holding. {seconds} seconds left.}}",
+  "@codeHoldLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLook": "Look, sound, and touch",
+  "@settingsLook": {
+    "description": "Heading of the links to the pages about how the board looks, sounds, and responds."
+  },
+  "settingsValue": "{name}: {value}",
+  "@settingsValue": {
+    "description": "How one setting is set now, such as \"Size of words: Large\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStandard": "Standard",
+  "@settingsStandard": {
+    "description": "Nothing on the page behind this link was changed."
+  },
+  "settingsInLanguage": "Show settings in English",
+  "@settingsInLanguage": {
+    "description": "Read by a screen reader for the button that shows settings in the other language, so it is always used in the language it names."
+  },
+  "lookTitle": "Look",
+  "lookPreview": "With the settings below, the board looks like this.",
+  "lookWordSize": "Size of words",
+  "lookWordSizeHelp": "The device’s own text size counts too. Words get smaller only where they would not fit.",
+  "lookPictureSize": "Size of pictures",
+  "lookSizeSmall": "Small",
+  "lookSizeStandard": "Standard",
+  "lookSizeLarge": "Large",
+  "lookSizeLargest": "Largest",
+  "lookContent": "What each choice shows",
+  "lookContentHelp": "A choice without a picture always shows its words. Screen readers always read the words.",
+  "lookContentBoth": "Pictures and words",
+  "lookContentPictures": "Pictures only",
+  "lookContentWords": "Words only",
+  "lookColors": "Colors of choices",
+  "lookColorsHelp": "Each choice has its own background color.",
+  "lookDark": "Dark background",
+  "lookDarkHelp": "The space around the choices is dark.",
+  "lookMessage": "Show what was chosen",
+  "lookMessageHelp": "A place on the board repeats the chosen picture and phrase. The choice itself is marked either way.",
+  "lookMotion": "Less motion",
+  "lookMotionHelp": "Changes appear at once, without moving. This is also used whenever the device asks for less motion.",
+  "touchTitle": "Touch and timing",
+  "touchHold": "Hold to choose",
+  "touchHoldHelp": "Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only a finger has to hold. A screen reader, a keyboard, or an assistive switch still chooses at once.",
+  "touchHoldNone": "Choose at once",
+  "touchHoldNoneHelp": "The usual setting. A tap is enough.",
+  "touchHoldShort": "Hold for 0.3 seconds",
+  "touchHoldMedium": "Hold for 0.6 seconds",
+  "touchHoldLong": "Hold for 1 second",
+  "touchHoldLongest": "Hold for 2 seconds",
+  "touchRepeat": "The same choice again",
+  "touchRepeatHelp": "A choice made twice by accident can count only once. Another choice always works at once. Nothing is shown or said about a tap that does not count.",
+  "touchRepeatNone": "Every tap counts",
+  "touchRepeatStandard": "Counts after 0.6 seconds",
+  "touchRepeatStandardHelp": "The usual setting. An accidental double tap counts once.",
+  "touchRepeatOne": "Counts after 1 second",
+  "touchRepeatTwo": "Counts after 2 seconds",
+  "touchRepeatFive": "Counts after 5 seconds",
+  "soundTitle": "Sound and vibration",
+  "soundSpeaks": "Say phrases aloud",
+  "soundSpeaksHelp": "The board shows what was chosen either way.",
+  "soundVolume": "Volume",
+  "soundVolumeHelp": "Full is as loud as the device is set. When the device’s own volume is all the way down, nothing is heard.",
+  "soundSilentApple": "Phrases are heard even when this device is set to silent. To keep the board quiet, turn off “{speaks}”.",
+  "@soundSilentApple": {
+    "description": "Shown on iPhone and iPad, where phrases are meant to be heard whatever the silent switch says. {speaks} is the name of the switch above.",
+    "placeholders": {
+      "speaks": {
+        "type": "String"
+      }
+    }
+  },
+  "soundVolumeQuiet": "Quiet",
+  "soundVolumeMedium": "Medium",
+  "soundVolumeFull": "Full",
+  "soundPace": "Speaking speed",
+  "soundPaceHelp": "A recording is always played at the speed it was recorded.",
+  "soundPaceSlower": "Slower",
+  "soundPaceStandard": "Standard",
+  "soundPaceFaster": "Faster",
+  "soundTry": "How it sounds",
+  "soundTryHelp": "Says the first choice on the board: “{phrase}”",
+  "@soundTryHelp": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "soundVibrates": "Vibrate",
+  "soundVibratesHelp": "One light buzz when something is chosen, if the device can vibrate and its own settings allow it.",
+  "languageTitle": "Languages and voices",
+  "languageSettings": "Settings language",
+  "languageSettingsHelp": "Only for these pages. The board has its own languages.",
+  "languageDevice": "Same as the device",
+  "languageShown": "Shown on the board",
+  "languageShownOn": "Shown on “{board}”",
+  "@languageShownOn": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "languageShownHelp": "With two languages, the first one is larger.",
+  "languageSaid": "Said aloud",
+  "languageSaidOn": "Said aloud on “{board}”",
+  "@languageSaidOn": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSaidHelp": "With two languages, a phrase is said in the first and then in the second.",
+  "languageOnlyEnglish": "English",
+  "languageOnlyVietnamese": "Vietnamese",
+  "languageEnglishFirst": "English, then Vietnamese",
+  "languageVietnameseFirst": "Vietnamese, then English",
+  "languageMissing": "Choices with missing words",
+  "languageMissingHelp": "A choice without words in one of these languages is shown and said in the language it has.",
+  "languageKnown": "CareBridge can add words it already knows. The words that are there now do not change.",
+  "languageAddKnown": "{count, plural, =1{Add words for 1 choice} other{Add words for {count} choices}}",
+  "@languageAddKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageNotTranslated": "{count, plural, =1{1 choice has words you wrote, which CareBridge does not translate. Add the missing ones under “{editChoices}”.} other{{count} choices have words you wrote, which CareBridge does not translate. Add the missing ones under “{editChoices}”.}}",
+  "@languageNotTranslated": {
+    "description": "{editChoices} is the name of the button that opens the choices.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "editChoices": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSelf": "The word for “I” in Vietnamese",
+  "languageSelfHelp": "Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Without one, a phrase can sound blunt to older people. Only suggested phrases change. A phrase you wrote or recorded stays as it is.",
+  "languageSelfNone": "Leave it out",
+  "voiceSection": "Voices",
+  "voiceFor": "Voice for {language}",
+  "@voiceFor": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceHelp": "The device does not say which regional accent a voice has, so choose one and listen to it. A recording of a familiar voice is another way. Add one under “{editChoices}”.",
+  "@voiceHelp": {
+    "description": "{editChoices} is the name of the button that opens the choices.",
+    "placeholders": {
+      "editChoices": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceUsual": "The device’s usual voice",
+  "voiceReading": "Looking for voices on this device.",
+  "voiceFailed": "The voices on this device could not be read. Open this page again to try once more.",
+  "voiceNone": "No {language} voice was found on this device.",
+  "@voiceNone": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAddAndroid": "To add one, open the device’s settings, search for “text-to-speech”, and add voice data for {language}. Then come back here. The names differ a little between devices.",
+  "@voiceAddAndroid": {
+    "description": "In Vietnamese, the words to search for are the part that the names on different devices share.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAddApple": "To add one, open the device’s settings, then Accessibility, and look for the voices used to read aloud. Download one for {language}, then come back here. The names differ a little between devices.",
+  "@voiceAddApple": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGone": "Not on this device now. The usual voice is used instead.",
+  "voiceSample": "Hello. This is how this voice sounds.",
+  "@voiceSample": {
+    "description": "Said aloud so a caregiver can hear a voice. Always used in the language of that voice."
+  },
+  "choicesQuickFull": "There are {count} quick answers, the most there can be. Move or delete one to make room.",
+  "@choicesQuickFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choicesBoardFull": "This board holds at most {count} choices in all. Delete one to make room.",
+  "@choicesBoardFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choicesAddReady": "Add a ready-made choice",
+  "choicesBoard": "Board: {name}",
+  "@choicesBoard": {
+    "description": "Which board the page is about, shown when there is more than one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choicesNotInUse": "This board is not in use now.",
+  "choicesInFolder": "These choices open from “{name}” on the board.",
+  "@choicesInFolder": {
+    "description": "On the page of the choices in a folder. {name} is what its button shows.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choicesEmpty": "There are no choices here yet.",
+  "choicesCount": "{count, plural, =0{None yet} =1{1 choice} other{{count} choices}}",
+  "@choicesCount": {
+    "description": "The value of a link to a list of choices.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choicesQuickHelp": "Up to {count} choices, such as yes, no, stop, and help, that stay in the same place on every page.",
+  "@choicesQuickHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceRowSilent": "{label}. {state}. Position {position} of {count}.",
+  "@choiceRowSilent": {
+    "description": "Read by screen readers for a folder that opens without saying anything.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceHiddenInside": "Not on the board because “{name}” is hidden",
+  "@choiceHiddenInside": {
+    "description": "A choice in a folder that is hidden. No full stop.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choicePlaceIn": "{place}, position {position} of {count}. {state}.",
+  "@choicePlaceIn": {
+    "description": "{place} is placeOnFirst, placeInQuick, or placeInFolder; {state} is choiceShown or choiceHidden.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceInside": "Choices inside",
+  "@choiceInside": {
+    "description": "A link to the choices in a folder."
+  },
+  "choiceMovePlace": "Move to another place",
+  "choiceFavorite": "Favorite",
+  "choiceDelete": "Delete",
+  "choiceDeleteTitle": "Delete “{name}”?",
+  "@choiceDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceDeleteInside": "{count, plural, =1{The 1 choice inside is deleted too.} other{The {count} choices inside are deleted too.}}",
+  "@choiceDeleteInside": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "choiceDeleteBody": "To keep it for later, hide it from the board instead. You can undo this.",
+  "choiceDeleteCancel": "Keep it",
+  "choiceDeleted": "“{name}” was deleted.",
+  "@choiceDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choiceOnlyShown": "This is the only choice shown on the main page, so it has to stay there.",
+  "@choiceOnlyShown": {
+    "description": "Why the last choice shown on the first page cannot be moved or deleted."
+  },
+  "folderCount": "{count, plural, =0{Empty folder} =1{Folder with 1 choice} other{Folder with {count} choices}}",
+  "@folderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderMissing": "This folder is no longer on the board.",
+  "folderOpens": "Folder: opens more choices",
+  "@folderOpens": {
+    "description": "A switch that makes a choice a folder."
+  },
+  "folderHelp": "Choosing it opens a page with more choices.",
+  "folderNotEmpty": "To turn this off, first move or delete the choices inside.",
+  "folderSpeaks": "Also says its phrase",
+  "@folderSpeaks": {
+    "description": "A switch below folderOpens."
+  },
+  "folderSpeaksHelp": "When it opens, CareBridge also says: {phrase}",
+  "@folderSpeaksHelp": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "folderSilent": "Says nothing when it opens.",
+  "@folderSilent": {
+    "description": "In place of \"Says: ...\" for a folder that says nothing."
+  },
+  "favoritesTitle": "Favorites",
+  "favoritesIntro": "The favorites page shows these choices together, in this order. Where they are on the board does not change.",
+  "favoritePageOff": "The favorites page is off. It can be turned on under Board layout in settings.",
+  "favoritesEmpty": "There are no favorites yet. To add one, open a choice and turn on “Favorite”.",
+  "favoriteHelp": "Also shown on the favorites page, unless it opens more choices.",
+  "favoriteFull": "There are {count} favorites, the most there can be.",
+  "@favoriteFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteEarlier": "Earlier",
+  "@favoriteEarlier": {
+    "description": "A small button beside one favorite."
+  },
+  "favoriteLater": "Later",
+  "favoriteMoveEarlier": "Move “{name}” earlier",
+  "@favoriteMoveEarlier": {
+    "description": "favoriteEarlier for screen readers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteMoveLater": "Move “{name}” later",
+  "@favoriteMoveLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteMoved": "“{name}” is now number {position} of {count}.",
+  "@favoriteMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeHome": "Main page",
+  "placeQuickAnswers": "Quick answers",
+  "placeOnFirst": "On the main page",
+  "@placeOnFirst": {
+    "description": "Where a choice is. No full stop."
+  },
+  "placeInQuick": "In the quick answers",
+  "placeInFolder": "In “{name}”",
+  "@placeInFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeIntro": "Choose where “{name}” goes. It is added at the end there, and you can undo it.",
+  "@placeIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeHint": "move it here",
+  "@placeHint": {
+    "description": "After \"double tap to\", for screen readers."
+  },
+  "placeMoved": "Moved. {where}.",
+  "@placeMoved": {
+    "description": "After a choice was moved. {where} is placeOnFirst, placeInQuick, or placeInFolder.",
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "placeHere": "It is here now",
+  "placeFull": "Full: it holds at most {count} choices.",
+  "@placeFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeInsideItself": "A folder cannot go inside itself.",
+  "placeTooDeep": "There can be at most {count} folders inside each other.",
+  "@placeTooDeep": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeNoFolders": "A quick answer cannot open more choices.",
+  "readyTitle": "Ready-made choices",
+  "readyIntro": "Adding to: {place}. Mark every choice you want, then add them all at once.",
+  "@readyIntro": {
+    "description": "{place} is placeHome, placeQuickAnswers, or a folder's label.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "readyTopics": "Topics",
+  "readyBackToTopics": "Back to topics",
+  "readyMarked": "Marked",
+  "readyNotMarked": "Not marked",
+  "readyMark": "mark it",
+  "@readyMark": {
+    "description": "After \"double tap to\", for screen readers."
+  },
+  "readyUnmark": "take the mark off",
+  "readyAlreadyHere": "Already on this board",
+  "readyRoom": "There is room for {count}.",
+  "@readyRoom": {
+    "description": "How many choices can still be added. Shown on one line above readyAdd, so keep it short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyTooMany": "{extra} too many. Only {room, plural, =1{1 fits} other{{room} fit}}.",
+  "@readyTooMany": {
+    "description": "In place of readyRoom when {extra} more are marked than fit. Keep it as short.",
+    "placeholders": {
+      "extra": {
+        "type": "int"
+      },
+      "room": {
+        "type": "int"
+      }
+    }
+  },
+  "readyAdd": "{count, plural, =0{Add choices} =1{Add 1 choice} other{Add {count} choices}}",
+  "@readyAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyAdded": "{count, plural, =1{1 choice was added at the end.} other{{count} choices were added at the end.}}",
+  "@readyAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyLeaveTitle": "Leave without adding?",
+  "readyLeaveBody": "{count, plural, =1{1 choice is marked but not added yet.} other{{count} choices are marked but not added yet.}}",
+  "@readyLeaveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyLeaveCancel": "Stay here",
+  "readyLeaveConfirm": "Leave",
+  "readyAnswers": "Answers and requests",
+  "@readyAnswers": {
+    "description": "The names of the topics of ready-made choices."
+  },
+  "readyNeeds": "Everyday needs",
+  "readyFood": "Food",
+  "readyDrinks": "Drinks",
+  "readyActivities": "Things to do",
+  "readyComfort": "Comfort",
+  "readyFeelings": "Feelings",
+  "readyPreferences": "Likes and wishes",
+  "readyPeople": "People",
+  "backupImportedWithoutChoices": "Backup imported. High contrast is now as in the backup. Your choices stay the same.",
+  "backupUndoImport": "Undo the import",
+  "backupImportUndone": "Import undone. Your settings and choices are as they were before it.",
+  "formUseSuggestion": "Use “{words}”",
+  "@formUseSuggestion": {
+    "description": "Fills in the words CareBridge knows in the other language.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingStart": "Record a familiar voice",
+  "recordingAgain": "Record again",
+  "recordingHear": "Hear the recording",
+  "recordingRemove": "Use the device’s voice instead",
+  "recordingNeedsPhrase": "First enter what CareBridge says. Then someone can record it.",
+  "recordingAbout": "Someone familiar can say this, instead of the device’s voice.",
+  "recordingPrivate": "Recordings are kept on this device, and in any backup you save.",
+  "recordingOpening": "Getting the microphone ready.",
+  "recordingNow": "Recording. Say the words now.",
+  "recordingKeeping": "Keeping the recording.",
+  "recordingTimeLeft": "{seconds, plural, =1{1 second left} other{{seconds} seconds left}}",
+  "@recordingTimeLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingInUse": "This recording is played instead of the device’s voice.",
+  "recordingMayNotMatch": "The words have changed since this was recorded. It may no longer match them.",
+  "recordingWithoutWords": "Without words, this recording is not kept.",
+  "recordingReady": "The recording is ready. Press “{button}” to keep it.",
+  "@recordingReady": {
+    "description": "In the form, after recording. The button saves the choice.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingReadyAtLimit": "The {seconds} seconds are over. Press “{button}” to keep the recording.",
+  "@recordingReadyAtLimit": {
+    "description": "In the form, when a recording reached the longest time. The button saves the choice.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingInterrupted": "Recording stopped early, so it was not kept.",
+  "recordingNotAllowed": "Allow the microphone for CareBridge in this device’s settings.",
+  "recordingFailed": "The microphone could not be used. Try again.",
+  "recordingEmpty": "Nothing was recorded. Try again.",
+  "recordingNotStored": "The recording could not be kept. Try again.",
+  "recordingRemoveTitle": "Use the device’s voice?",
+  "recordingRemoveBody": "The recording of “{phrase}” is removed when this choice is saved.",
+  "@recordingRemoveBody": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingRemoveCancel": "Keep it",
+  "recordingRemoveConfirm": "Remove it",
+  "recordingRemoved": "The device’s voice is used again. Press “{button}” to keep it so.",
+  "@recordingRemoved": {
+    "description": "In the form, after a recording was removed from the phrase. The button saves the choice.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "pictureHelp": "It is shown with the words.",
+  "pictureKindDrawn": "Drawn picture",
+  "pictureKindPhoto": "Photograph",
+  "pictureKindSymbol": "Emoji or letter",
+  "pictureKindNone": "No picture",
+  "pictureGoTo": "Go to",
+  "@pictureGoTo": {
+    "description": "Above buttons named after groups of pictures. Each scrolls to its group."
+  },
+  "pictureGroupFood": "Food",
+  "pictureGroupHome": "Home",
+  "pictureGroupOutside": "Outside",
+  "pictureGroupPlay": "Play",
+  "pictureGroupPeople": "People",
+  "pictureGroupSigns": "Signs",
+  "pictureSymbol": "One emoji or one letter",
+  "pictureSymbolHelp": "For example 🙂 or A. Another one replaces it.",
+  "pictureNoneHelp": "The button shows only the words, and shows them larger.",
+  "photoTake": "Take a photo",
+  "photoChoose": "Choose a photo",
+  "photoPrivate": "The photograph is kept on this device, and in any backup you save.",
+  "photoPreparing": "Getting the photograph ready.",
+  "photoFills": "Fill the space",
+  "photoWhole": "Whole photo",
+  "photoReady": "The photograph is ready. Press “{button}” to keep it.",
+  "@photoReady": {
+    "description": "In the form, after a photograph was taken or chosen. The button saves the choice.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "photoNotReady": "The photograph is not ready yet. Try again soon.",
+  "photoNotAllowed": "Allow the camera for CareBridge in this device’s settings.",
+  "photoFailed": "This photograph could not be used. Try another one.",
+  "photoNotStored": "The photograph could not be kept. Try again.",
+  "choicesRecovered": "The saved boards could not be read, so the newest earlier version is used. Others are under “{page}”.",
+  "@choicesRecovered": {
+    "description": "Shown when the saved boards were damaged. The page is \"Earlier versions\".",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "importBoardsTitle": "Replace boards and settings?",
+  "@importBoardsTitle": {
+    "description": "Title of the question before a backup with boards replaces the ones here."
+  },
+  "importBoardsBody": "What is in CareBridge now will be replaced by what is in this backup.",
+  "@importBoardsBody": {
+    "description": "What replaces what, in the question before a backup with boards is imported. The boards are named below it."
+  },
+  "editIdle": "Changes are saved at once.",
+  "@editIdle": {
+    "description": "At the bottom of the pages that change boards, beside Undo and Redo, while there is nothing to say about a change."
+  },
+  "settingsNotSaved": "A setting could not be saved. It will be lost when CareBridge closes. Try again.",
+  "@settingsNotSaved": {
+    "description": "At the bottom of a page of settings. Unlike a change to a board, a change to a setting is used at once, whether or not it could be saved."
+  },
+  "boardFirstName": "My choices",
+  "@boardFirstName": {
+    "description": "The name of the board CareBridge starts with, until someone names it. It is stored as \"My choices\" and shown in the language of settings."
+  }
+}

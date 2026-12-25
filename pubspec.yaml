@@ -30,11 +30,35 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Reads and writes the backup file, a ZIP holding settings, boards,
+  # photographs, and recordings.
+  archive: ^4.7.1
+  # Plays recorded familiar voices.
+  audioplayers: ^6.8.1
+  # Names photographs and recordings after their content.
+  crypto: ^3.0.8
   # The system's own save and open dialogs for caregiver backup files.
   file_picker: ^13.3.2
   # On-device text-to-speech through the platform's own speech engine.
   flutter_tts: ^4.2.5
-  # On-device storage for display preferences such as high contrast.
+  # Saves photographs small, without where or when they were taken.
+  image: ^4.13.1
+  # The system's own camera and photo picker.
+  image_picker: ^1.2.4
+  # Its Android part, to choose the photo picker on older versions as well.
+  image_picker_android: ^0.8.13+25
+  image_picker_platform_interface: ^2.11.2
+  # Menus and messages in English and Vietnamese.
+  intl: ^0.20.3
+  # Flutter's own Material widgets, which no longer come with the SDK.
+  material_ui: ^1.14.0
+  # The app-private folder for boards, photographs, and recordings.
+  path_provider: ^2.1.7
+  # Records a familiar voice with the device's microphone.
+  record: ^7.2.0
+  # On-device storage for display, sound, and touch preferences.
   shared_preferences: ^2.5.6
 
 dev_dependencies:
@@ -53,6 +77,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # Generates lib/l10n from its .arb files, following l10n.yaml.
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
