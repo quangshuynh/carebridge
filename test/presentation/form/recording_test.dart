@@ -22,7 +22,7 @@ const _inUse = 'This recording is played instead of the device’s voice.';
 const _mayNotMatch =
     'The words have changed since this was recorded. It may no longer match '
     'them.';
-const _ready = 'The recording is ready. Save to keep it.';
+const _ready = 'The recording is ready. Press “Add to board” to keep it.';
 const _interrupted = 'Recording stopped early, so it was not kept.';
 
 const _swim = SpokenPhrase('I want to swim.', BoardLanguage.english);
@@ -173,7 +173,7 @@ void main() {
     expect(device.recorder.isOpen, isFalse);
     expect(
       status(tester)!.message,
-      'The 15 seconds are over. Save to keep the recording.',
+      'The 15 seconds are over. Press “Add to board” to keep the recording.',
     );
     expect(status(tester)!.isProblem, isFalse);
     expect(recordingTexts(tester), [_inUse]);
@@ -393,7 +393,10 @@ void main() {
     expect(device.recorder.isOpen, isFalse);
     expect(isFormOpen(), isTrue);
     expect(device.boards.saveCount, 0);
-    expect(status(tester)!.message, _ready);
+    expect(
+      status(tester)!.message,
+      'The recording is ready. Press “Save changes” to keep it.',
+    );
 
     await press(tester, 'choice-save');
     expect(isFormOpen(), isFalse);
@@ -460,7 +463,7 @@ void main() {
     await answer(tester, 'recording-remove-confirm');
     expect(
       status(tester)!.message,
-      'The device’s voice is used again. Save to keep it so.',
+      'The device’s voice is used again. Press “Save changes” to keep it so.',
     );
     expectNothingRecorded(tester);
     expect(savedRecording('swim'), sampleRecording);
@@ -501,12 +504,12 @@ void main() {
     expect(isEnabled(tester, 'recording-button-vi'), isFalse);
     // Where recordings stay is said once, before the first one is made.
     expect(recordingTexts(tester, language: '-vi'), [
-      'Enter what CareBridge says first. Then someone can record it. '
+      'First enter what CareBridge says. Then someone can record it. '
           'Recordings stay on this device.',
     ]);
     await show(tester, find.byKey(const Key('recording-button')));
     expect(recordingTexts(tester), [
-      'Enter what CareBridge says first. Then someone can record it.',
+      'First enter what CareBridge says. Then someone can record it.',
     ]);
     await press(tester, 'choice-cancel');
 

@@ -160,7 +160,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String editTooMany(int count) {
-    return 'The board already has the most choices it can hold ($count). Nothing changed.';
+    return 'This page already has the most choices it can hold ($count). Nothing changed.';
   }
 
   @override
@@ -427,9 +427,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardBack => 'Back';
 
   @override
-  String get boardMainPage => 'Main page';
-
-  @override
   String get boardFavorites => 'Favorites';
 
   @override
@@ -509,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boardListIntro =>
-      'A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and it changes only here.';
+      'A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and you can change it only here.';
 
   @override
   String boardChoiceCount(int count) {
@@ -552,7 +549,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boardNotUsable =>
-      'This board cannot be used yet, because its first page has nothing to choose. Add or show a choice there first.';
+      'This board cannot be used yet, because its main page has nothing to choose. Add or show a choice there first.';
 
   @override
   String boardNowInUse(String name) {
@@ -887,7 +884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String codeIntro(int seconds) {
-    return 'Settings can ask for a code of four digits, so they are not opened by accident. It is a guard, not security: anyone can remove it by holding a button for $seconds seconds.';
+    return 'Settings can ask for a code of four digits, so they are not opened by accident. It does not keep anyone out: anyone can remove it by holding a button for $seconds seconds.';
   }
 
   @override
@@ -1075,7 +1072,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get touchHoldHelp =>
-      'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.';
+      'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only a finger has to hold. A screen reader, a keyboard, or an assistive switch still chooses at once.';
 
   @override
   String get touchHoldNone => 'Choose at once';
@@ -1271,7 +1268,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSelfHelp =>
-      'Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.';
+      'Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Without one, a phrase can sound blunt to older people. Only suggested phrases change. A phrase you wrote or recorded stays as it is.';
 
   @override
   String get languageSelfNone => 'Leave it out';
@@ -1424,7 +1421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choiceOnlyShown =>
-      'This is the only choice shown on the first page, so it has to stay there.';
+      'This is the only choice shown on the main page, so it has to stay there.';
 
   @override
   String folderCount(int count) {
@@ -1442,7 +1439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderMissing => 'This folder is no longer on the board.';
 
   @override
-  String get folderOpens => 'Opens more choices';
+  String get folderOpens => 'Folder: opens more choices';
 
   @override
   String get folderHelp => 'Choosing it opens a page with more choices.';
@@ -1508,13 +1505,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placeHome => 'First page';
+  String get placeHome => 'Main page';
 
   @override
   String get placeQuickAnswers => 'Quick answers';
 
   @override
-  String get placeOnFirst => 'On the first page';
+  String get placeOnFirst => 'On the main page';
 
   @override
   String get placeInQuick => 'In the quick answers';
@@ -1701,7 +1698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordingNeedsPhrase =>
-      'Enter what CareBridge says first. Then someone can record it.';
+      'First enter what CareBridge says. Then someone can record it.';
 
   @override
   String get recordingAbout =>
@@ -1743,11 +1740,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without words, this recording is not kept.';
 
   @override
-  String get recordingReady => 'The recording is ready. Save to keep it.';
+  String recordingReady(String button) {
+    return 'The recording is ready. Press “$button” to keep it.';
+  }
 
   @override
-  String recordingReadyAtLimit(int seconds) {
-    return 'The $seconds seconds are over. Save to keep the recording.';
+  String recordingReadyAtLimit(int seconds, String button) {
+    return 'The $seconds seconds are over. Press “$button” to keep the recording.';
   }
 
   @override
@@ -1783,11 +1782,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordingRemoveConfirm => 'Remove it';
 
   @override
-  String get recordingRemoved =>
-      'The device’s voice is used again. Save to keep it so.';
+  String recordingRemoved(String button) {
+    return 'The device’s voice is used again. Press “$button” to keep it so.';
+  }
 
   @override
-  String get pictureHelp => 'It is shown above the words.';
+  String get pictureHelp => 'It is shown with the words.';
 
   @override
   String get pictureKindDrawn => 'Drawn picture';
@@ -1852,7 +1852,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoWhole => 'Whole photo';
 
   @override
-  String get photoReady => 'The photograph is ready. Save to keep it.';
+  String photoReady(String button) {
+    return 'The photograph is ready. Press “$button” to keep it.';
+  }
 
   @override
   String get photoNotReady =>

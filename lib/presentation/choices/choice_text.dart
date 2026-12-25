@@ -40,7 +40,7 @@ class ChoiceText {
     null => messages.placeQuickAnswers,
   };
 
-  /// Where a choice in [place] is, such as "On the first page".
+  /// Where a choice in [place] is, such as "On the main page".
   String where(BoardPlace place) => switch (place.folderId) {
     final id? => messages.placeInFolder(name(board.byId(id)!)),
     null when place == BoardPlace.home => messages.placeOnFirst,

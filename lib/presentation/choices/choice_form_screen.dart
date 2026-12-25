@@ -102,6 +102,10 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     super.dispose();
   }
 
+  String get _saveButton => widget.editing == null
+      ? context.messages.formAdd
+      : context.messages.formSave;
+
   Future<void> _record(WordsDraft words) async {
     final recorder = _recorder!;
     final phrase = words.typedPhrase;
@@ -117,7 +121,11 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
       if (file != null) words.keepRecording(file, of: phrase);
       // A screen reader would say it into a recording that began meanwhile.
       if (recorder.language == null) {
-        _status = FormStatus.afterRecording(end, context.messages);
+        _status = FormStatus.afterRecording(
+          end,
+          context.messages,
+          saveButton: _saveButton,
+        );
       }
     });
   }
@@ -131,7 +139,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
     if (!isConfirmed || !mounted) return;
     setState(() {
       words.removeRecording();
-      _status = FormStatus.done(context.messages.recordingRemoved);
+      _status = FormStatus.done(context.messages.recordingRemoved(_saveButton));
     });
   }
 
@@ -154,7 +162,11 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
       _picture.receivePhoto(result);
       // It is only remembered when another kind was picked meanwhile.
       if (_picture.kind == PictureKind.photo) {
-        _status = FormStatus.afterPhoto(result.end, context.messages);
+        _status = FormStatus.afterPhoto(
+          result.end,
+          context.messages,
+          saveButton: _saveButton,
+        );
       }
       _noticePicture();
     });
@@ -280,7 +292,7 @@ class _ChoiceFormScreenState extends State<ChoiceFormScreen> {
           CaregiverButton(
             key: const Key('choice-save'),
             icon: Icons.check_rounded,
-            label: isNew ? messages.formAdd : messages.formSave,
+            label: _saveButton,
             filled: true,
             onPressed: _save,
           ),

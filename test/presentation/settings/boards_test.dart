@@ -171,7 +171,7 @@ void main() {
     });
 
     testWidgets('is off, with the reason, while there is nothing to choose on '
-        'its first page', (tester) async {
+        'its main page', (tester) async {
       await openBoard(tester, 'board-4');
       expect(isEnabled(tester, const Key('board-use')), isFalse);
       expect(find.byKey(const Key('board-not-usable')), findsOneWidget);

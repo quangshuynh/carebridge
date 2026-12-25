@@ -12,7 +12,7 @@ import '../widgets/choice_picture.dart';
 import '../widgets/fitted_text.dart';
 import '../widgets/focus_ring.dart';
 
-/// The first few pictures on a board's first page, to know it by.
+/// The first few pictures on a board's main page, to know it by.
 class BoardPictures extends StatelessWidget {
   const BoardPictures(this.board, {super.key});
   final Board board;

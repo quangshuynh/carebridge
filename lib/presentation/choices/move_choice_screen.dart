@@ -14,7 +14,7 @@ import 'choice_text.dart';
 import 'edit_news.dart';
 import 'picture_row.dart';
 
-/// Every place on the board a choice could go: the first page, the quick
+/// Every place on the board a choice could go: the main page, the quick
 /// answers, and each folder. The one it is in is marked, and those that
 /// cannot take it say why.
 class MoveChoiceScreen extends StatefulWidget {

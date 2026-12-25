@@ -163,7 +163,7 @@ void main() {
     await openTouch(tester, menuLanguage: MenuLanguage.vietnamese);
     expect(textIn('hold-time-300', 'Giữ 0,3 giây'), findsOneWidget);
     await reveal(tester, _list, find.byKey(const Key('repeat-pause-600')));
-    expect(textIn('repeat-pause-600', 'Tính lại sau 0,6 giây'), findsOneWidget);
+    expect(textIn('repeat-pause-600', 'Sau 0,6 giây mới tính'), findsOneWidget);
   });
 
   testWidgets('a setting that cannot be saved is used until CareBridge is '

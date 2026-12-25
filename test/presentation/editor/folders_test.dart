@@ -135,7 +135,7 @@ void main() {
     await openFolder(tester, 'play');
     await openChoice(tester, 'book');
     await _moveTo(tester, 'home');
-    expect(statusText(tester, _choiceStatus), 'Moved. On the first page.');
+    expect(statusText(tester, _choiceStatus), 'Moved. On the main page.');
     expect(saved(), 'tea play(custom-1 park drawing) book');
     await goBack(tester);
     expect(find.byKey(const Key('choices-row-park')), findsOneWidget);
@@ -193,7 +193,7 @@ void main() {
     await tester.tap(find.byKey(const Key('choice-delete-confirm')));
     await tester.pumpAndSettle();
     expect(saved(), 'tea play(ball music) rest');
-    // Back in the folder it was in, not on the first page.
+    // Back in the folder it was in, not on the main page.
     expect(find.byKey(const Key('choices-row-ball')), findsOneWidget);
     expect(statusText(tester, _listStatus), '“outside” was deleted.');
   });
@@ -364,7 +364,7 @@ void main() {
     expect(store.saved!.active, _board);
   });
 
-  testWidgets('the only choice shown on the first page cannot be '
+  testWidgets('the only choice shown on the main page cannot be '
       'deleted, and says why', (tester) async {
     await open(
       tester,
@@ -375,7 +375,7 @@ void main() {
     await reveal(tester, detailList, reason);
     expect(
       tester.widget<Text>(reason).data,
-      'This is the only choice shown on the first page, so it has to stay '
+      'This is the only choice shown on the main page, so it has to stay '
       'there.',
     );
     expect(canPress(tester, const Key('choice-delete')), isFalse);

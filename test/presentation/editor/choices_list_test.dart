@@ -1,4 +1,4 @@
-// The list of choices in one place of a board: the first page, the quick
+// The list of choices in one place of a board: the main page, the quick
 // answers, or inside a folder.
 import 'package:carebridge/domain/board/board.dart';
 import 'package:carebridge/domain/board/board_choice.dart';
@@ -266,7 +266,7 @@ void main() {
     });
   });
 
-  testWidgets('the first page says what is in the quick answers, and that '
+  testWidgets('the main page says what is in the quick answers, and that '
       'the favorites page is off', (tester) async {
     await _open(
       tester,

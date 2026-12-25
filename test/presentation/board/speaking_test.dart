@@ -116,7 +116,7 @@ void main() {
 
     await tester.tap(choiceFinder('drink'));
     await tester.pump();
-    expect(find.semantics.byLabel('Ngừng nói'), findsOne);
+    expect(find.semantics.byLabel('Ngưng đọc'), findsOne);
     semantics.dispose();
   });
 

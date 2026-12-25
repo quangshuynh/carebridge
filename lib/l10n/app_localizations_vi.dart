@@ -31,7 +31,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsOpenHint => 'mở cài đặt';
 
   @override
-  String get backToBoard => 'Về bảng';
+  String get backToBoard => 'Trở lại bảng';
 
   @override
   String get highContrast => 'Tương phản cao';
@@ -160,7 +160,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String editTooMany(int count) {
-    return 'Bảng đã có số lựa chọn tối đa ($count). Mọi thứ vẫn như cũ.';
+    return 'Trang này đã có số lựa chọn tối đa ($count). Mọi thứ vẫn như cũ.';
   }
 
   @override
@@ -327,7 +327,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get formStillSaving => 'Một thay đổi khác đang được lưu. Hãy thử lại.';
 
   @override
-  String get discardTitle => 'Rời đi mà không lưu?';
+  String get discardTitle => 'Thoát mà không lưu?';
 
   @override
   String get discardBody => 'Các thay đổi trên trang này sẽ mất.';
@@ -336,7 +336,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get discardCancel => 'Sửa tiếp';
 
   @override
-  String get discardConfirm => 'Rời đi, không lưu';
+  String get discardConfirm => 'Thoát, không lưu';
 
   @override
   String get backupExportTooLarge =>
@@ -401,7 +401,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get previewHear => 'Nghe thử';
 
   @override
-  String get previewStop => 'Dừng';
+  String get previewStop => 'Ngưng';
 
   @override
   String previewNoVoice(String language) {
@@ -424,9 +424,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get boardBack => 'Trở lại';
 
   @override
-  String get boardMainPage => 'Trang chính';
-
-  @override
   String get boardFavorites => 'Yêu thích';
 
   @override
@@ -447,7 +444,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get boardStop => 'Ngừng nói';
+  String get boardStop => 'Ngưng đọc';
 
   @override
   String get boardNothingHere => 'Chưa có gì ở đây';
@@ -466,7 +463,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đang dùng thử bảng. Những gì chọn ở đây không được lưu lại.';
 
   @override
-  String get previewClose => 'Về cài đặt';
+  String get previewClose => 'Trở lại cài đặt';
 
   @override
   String get previewPicture => 'Hình bảng trên thiết bị này';
@@ -476,7 +473,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get touchTryHelp =>
-      'Lựa chọn này làm theo cài đặt ở trên. Nó không nói gì và không lưu lại gì.';
+      'Lựa chọn này làm theo cài đặt ở trên. Bấm thử thì không có tiếng và không lưu lại gì.';
 
   @override
   String touchTried(int count) {
@@ -530,7 +527,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String boardAdded(String name) {
-    return 'Đã thêm “$name”. Bảng này chưa được dùng.';
+    return 'Đã thêm “$name”. Hiện vẫn đang dùng bảng cũ.';
   }
 
   @override
@@ -546,7 +543,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get boardNotUsable =>
-      'Chưa dùng được bảng này vì trang đầu chưa có gì để chọn. Hãy thêm hoặc hiện một lựa chọn ở đó trước.';
+      'Chưa dùng được bảng này vì trang chính chưa có gì để chọn. Hãy thêm hoặc hiện một lựa chọn ở đó trước.';
 
   @override
   String boardNowInUse(String name) {
@@ -704,7 +701,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get layoutRecentHelp =>
-      'Mở trang có những lựa chọn vừa dùng. Chỉ được giữ trên thiết bị này, và khi tắt thì không còn giữ nữa.';
+      'Mở trang có những lựa chọn vừa dùng. Danh sách này chỉ nằm trên thiết bị này, và bị xóa khi tắt nút này.';
 
   @override
   String get layoutClear => 'Bỏ chọn';
@@ -813,7 +810,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String resetBoardsConfirmBody(String boards) {
-    return 'Các bảng này sẽ bị thay: $boards. Chúng được giữ làm một phiên bản trước, và vẫn có thể hoàn tác.';
+    return 'Các bảng này sẽ bị thay: $boards. Các bảng này được giữ làm một phiên bản trước, và vẫn có thể hoàn tác.';
   }
 
   @override
@@ -880,7 +877,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String codeIntro(int seconds) {
-    return 'Có thể đặt mã bốn số để cài đặt không bị mở nhầm. Mã chỉ để tránh mở nhầm, không phải để bảo mật: ai cũng có thể bỏ mã bằng cách giữ một nút trong $seconds giây.';
+    return 'Có thể đặt mã bốn số để cài đặt không bị mở nhầm. Mã này không cấm được ai: ai cũng có thể bỏ mã bằng cách giữ một nút trong $seconds giây.';
   }
 
   @override
@@ -961,7 +958,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get codeHold => 'Giữ để bỏ mã';
+  String get codeHold => 'Bấm giữ để bỏ mã';
 
   @override
   String codeHoldLeft(int seconds) {
@@ -1065,7 +1062,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get touchHoldHelp =>
-      'Giữ rồi mới chọn có ích khi tay hay quẹt hoặc tựa vào màn hình một chút. Chạm ngắn hơn thời gian giữ thì không chọn gì. Nút cài đặt cần giữ thêm một giây so với khi chọn. Chỉ khi chạm tay mới phải chờ. Trình đọc màn hình, bàn phím hoặc công tắc vẫn chọn ngay.';
+      'Cách này có ích khi tay hay quẹt trúng hoặc tựa vào màn hình một chút. Chạm ngắn hơn thời gian giữ thì không chọn gì. Nút cài đặt cần giữ thêm một giây so với khi chọn. Chỉ khi chạm bằng tay mới phải giữ: trình đọc màn hình, bàn phím hoặc công tắc hỗ trợ vẫn chọn ngay.';
 
   @override
   String get touchHoldNone => 'Chọn ngay';
@@ -1086,30 +1083,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get touchHoldLongest => 'Giữ 2 giây';
 
   @override
-  String get touchRepeat => 'Bấm lại cùng lựa chọn';
+  String get touchRepeat => 'Bấm lại cùng một lựa chọn';
 
   @override
   String get touchRepeatHelp =>
-      'Lỡ bấm lại lựa chọn vừa chọn thì có thể chỉ tính một lần. Lựa chọn khác luôn dùng được ngay. Lần bấm không tính thì không có thông báo gì.';
+      'Có thể đặt để khi lỡ bấm lại lựa chọn vừa chọn thì chỉ tính một lần. Lựa chọn khác luôn dùng được ngay. Lần bấm không tính thì không có thông báo gì.';
 
   @override
   String get touchRepeatNone => 'Lần nào cũng tính';
 
   @override
-  String get touchRepeatStandard => 'Tính lại sau 0,6 giây';
+  String get touchRepeatStandard => 'Sau 0,6 giây mới tính';
 
   @override
   String get touchRepeatStandardHelp =>
       'Mức thường dùng. Lỡ bấm hai lần liền chỉ tính một lần.';
 
   @override
-  String get touchRepeatOne => 'Tính lại sau 1 giây';
+  String get touchRepeatOne => 'Sau 1 giây mới tính';
 
   @override
-  String get touchRepeatTwo => 'Tính lại sau 2 giây';
+  String get touchRepeatTwo => 'Sau 2 giây mới tính';
 
   @override
-  String get touchRepeatFive => 'Tính lại sau 5 giây';
+  String get touchRepeatFive => 'Sau 5 giây mới tính';
 
   @override
   String get soundTitle => 'Âm thanh và rung';
@@ -1125,7 +1122,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get soundVolumeHelp =>
-      'Mức lớn nhất to bằng âm lượng đang đặt trên thiết bị. Nếu âm lượng của thiết bị đã vặn xuống hết thì không nghe gì.';
+      'Mức “Lớn nhất” lớn bằng âm lượng đang đặt trên thiết bị. Nếu âm lượng của thiết bị đã vặn xuống hết thì không nghe gì hết.';
 
   @override
   String soundSilentApple(String speaks) {
@@ -1257,7 +1254,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get languageSelfHelp =>
-      'Tiếng Việt có nhiều cách xưng hô, tùy tuổi và tùy người nghe, nên CareBridge không tự chọn. Chỉ câu gợi ý đổi theo. Câu đã tự viết hoặc đã ghi âm thì giữ nguyên.';
+      'Tiếng Việt có nhiều cách xưng hô, tùy tuổi và tùy người nghe, nên CareBridge không tự chọn. Không xưng thì nói với người lớn có thể nghe trống không. Chỉ câu gợi ý đổi theo. Câu đã tự viết hoặc đã ghi âm thì giữ nguyên.';
 
   @override
   String get languageSelfNone => 'Không xưng';
@@ -1272,11 +1269,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String voiceHelp(String editChoices) {
-    return 'Thiết bị không cho biết giọng đọc nói giọng vùng nào, nên hãy chọn rồi nghe thử. Cũng có thể dùng bản ghi âm giọng nói của người quen, thêm ở mục “$editChoices”.';
+    return 'Thiết bị không cho biết giọng đọc nói giọng vùng nào, nên hãy chọn rồi nghe thử. Cũng có thể dùng bản ghi âm giọng nói của người thân, thêm ở mục “$editChoices”.';
   }
 
   @override
-  String get voiceUsual => 'Giọng đọc mặc định của thiết bị';
+  String get voiceUsual => 'Giọng đọc thường dùng của thiết bị';
 
   @override
   String get voiceReading => 'Đang tìm giọng đọc trên thiết bị này.';
@@ -1302,7 +1299,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get voiceGone =>
-      'Hiện không có trên thiết bị này. Giọng đọc mặc định được dùng thay.';
+      'Hiện không có trên thiết bị này. Giọng đọc thường dùng của thiết bị được dùng thay.';
 
   @override
   String get voiceSample => 'Xin chào. Giọng đọc này nghe như vầy.';
@@ -1326,7 +1323,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get choicesNotInUse => 'Bảng này hiện không được dùng.';
+  String get choicesNotInUse => 'Hiện đang dùng một bảng khác.';
 
   @override
   String choicesInFolder(String name) {
@@ -1349,7 +1346,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String choicesQuickHelp(int count) {
-    return 'Tối đa $count lựa chọn, như có, không, ngưng lại và giúp, luôn ở cùng một chỗ trên mọi trang.';
+    return 'Tối đa $count lựa chọn, ví dụ “Có”, “Không”, “Ngưng lại” và “Giúp”, luôn ở cùng một chỗ trên mọi trang.';
   }
 
   @override
@@ -1381,7 +1378,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String choiceDeleteTitle(String name) {
-    return 'Xóa “$name”?';
+    return 'Xóa lựa chọn “$name”?';
   }
 
   @override
@@ -1396,19 +1393,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get choiceDeleteBody =>
-      'Nếu muốn giữ để dùng sau, hãy ẩn nó khỏi bảng thay vì xóa. Có thể hoàn tác.';
+      'Nếu muốn để dành dùng sau, hãy ẩn khỏi bảng thay vì xóa. Có thể hoàn tác.';
 
   @override
   String get choiceDeleteCancel => 'Giữ lại';
 
   @override
   String choiceDeleted(String name) {
-    return 'Đã xóa “$name”.';
+    return 'Đã xóa lựa chọn “$name”.';
   }
 
   @override
   String get choiceOnlyShown =>
-      'Đây là lựa chọn duy nhất đang hiện ở trang đầu, nên phải ở lại đó.';
+      'Đây là lựa chọn duy nhất đang hiện ở trang chính, nên phải ở lại đó.';
 
   @override
   String folderCount(int count) {
@@ -1425,17 +1422,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get folderMissing => 'Nhóm này không còn trên bảng.';
 
   @override
-  String get folderOpens => 'Mở thêm lựa chọn';
+  String get folderOpens => 'Nhóm: mở ra thêm lựa chọn';
 
   @override
-  String get folderHelp => 'Khi chọn, nó mở ra một trang có thêm lựa chọn.';
+  String get folderHelp => 'Bấm vào thì mở ra một trang có thêm lựa chọn.';
 
   @override
   String get folderNotEmpty =>
       'Muốn tắt, trước hết hãy chuyển hoặc xóa các lựa chọn bên trong.';
 
   @override
-  String get folderSpeaks => 'Cũng nói câu của nó';
+  String get folderSpeaks => 'Khi mở cũng đọc câu nói';
 
   @override
   String folderSpeaksHelp(String phrase) {
@@ -1450,7 +1447,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get favoritesIntro =>
-      'Trang yêu thích hiện các lựa chọn này chung với nhau, theo thứ tự này. Chỗ của chúng trên bảng không đổi.';
+      'Trang yêu thích hiện các lựa chọn này chung với nhau, theo thứ tự này. Trên bảng, lựa chọn nào vẫn ở chỗ nấy.';
 
   @override
   String get favoritePageOff =>
@@ -1462,7 +1459,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get favoriteHelp =>
-      'Cũng hiện ở trang yêu thích, trừ khi nó mở thêm lựa chọn.';
+      'Cũng hiện ở trang yêu thích, trừ khi lựa chọn này là một nhóm.';
 
   @override
   String favoriteFull(int count) {
@@ -1491,13 +1488,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get placeHome => 'Trang đầu';
+  String get placeHome => 'Trang chính';
 
   @override
   String get placeQuickAnswers => 'Câu trả lời nhanh';
 
   @override
-  String get placeOnFirst => 'Ở trang đầu';
+  String get placeOnFirst => 'Ở trang chính';
 
   @override
   String get placeInQuick => 'Trong câu trả lời nhanh';
@@ -1509,11 +1506,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String placeIntro(String name) {
-    return 'Chọn chỗ cho “$name”. Nó sẽ nằm ở cuối chỗ đó, và có thể hoàn tác.';
+    return 'Chọn chỗ cho “$name”. Lựa chọn này sẽ nằm ở cuối chỗ đó, và có thể hoàn tác.';
   }
 
   @override
-  String get placeHint => 'chuyển đến đây';
+  String get placeHint => 'chuyển tới đây';
 
   @override
   String placeMoved(String where) {
@@ -1551,7 +1548,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get readyTopics => 'Chủ đề';
 
   @override
-  String get readyBackToTopics => 'Về các chủ đề';
+  String get readyBackToTopics => 'Trở lại các chủ đề';
 
   @override
   String get readyMarked => 'Đã đánh dấu';
@@ -1600,7 +1597,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get readyLeaveTitle => 'Rời đi mà không thêm?';
+  String get readyLeaveTitle => 'Thoát mà không thêm?';
 
   @override
   String readyLeaveBody(int count) {
@@ -1616,7 +1613,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get readyLeaveCancel => 'Ở lại';
 
   @override
-  String get readyLeaveConfirm => 'Rời đi';
+  String get readyLeaveConfirm => 'Thoát';
 
   @override
   String get readyAnswers => 'Trả lời và yêu cầu';
@@ -1675,7 +1672,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get recordingNeedsPhrase =>
-      'Nhập câu CareBridge nói trước, rồi mới ghi âm được.';
+      'Trước hết hãy nhập câu CareBridge nói, rồi mới ghi âm được.';
 
   @override
   String get recordingAbout =>
@@ -1691,7 +1688,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recordingNow => 'Đang ghi âm. Hãy nói câu này.';
 
   @override
-  String get recordingKeeping => 'Đang giữ bản ghi âm.';
+  String get recordingKeeping => 'Đang lưu tạm bản ghi âm.';
 
   @override
   String recordingTimeLeft(int seconds) {
@@ -1716,11 +1713,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không có chữ thì bản ghi âm này không được giữ lại.';
 
   @override
-  String get recordingReady => 'Đã ghi âm xong. Bấm lưu để giữ lại.';
+  String recordingReady(String button) {
+    return 'Đã ghi âm xong. Bấm “$button” để giữ lại.';
+  }
 
   @override
-  String recordingReadyAtLimit(int seconds) {
-    return 'Đã hết $seconds giây. Bấm lưu để giữ bản ghi âm.';
+  String recordingReadyAtLimit(int seconds, String button) {
+    return 'Đã hết $seconds giây. Bấm “$button” để giữ bản ghi âm.';
   }
 
   @override
@@ -1738,7 +1737,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recordingEmpty => 'Chưa ghi được gì. Hãy thử lại.';
 
   @override
-  String get recordingNotStored => 'Không giữ được bản ghi âm. Hãy thử lại.';
+  String get recordingNotStored => 'Không lưu được bản ghi âm. Hãy thử lại.';
 
   @override
   String get recordingRemoveTitle => 'Dùng giọng đọc của thiết bị?';
@@ -1755,11 +1754,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recordingRemoveConfirm => 'Xóa bản ghi âm';
 
   @override
-  String get recordingRemoved =>
-      'Đã dùng lại giọng đọc của thiết bị. Bấm lưu để giữ như vậy.';
+  String recordingRemoved(String button) {
+    return 'Đã dùng lại giọng đọc của thiết bị. Bấm “$button” để giữ như vậy.';
+  }
 
   @override
-  String get pictureHelp => 'Hình nằm phía trên chữ.';
+  String get pictureHelp => 'Hình hiện cùng với chữ.';
 
   @override
   String get pictureKindDrawn => 'Hình vẽ';
@@ -1789,10 +1789,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pictureGroupPlay => 'Vui chơi';
 
   @override
-  String get pictureGroupPeople => 'Con người';
+  String get pictureGroupPeople => 'Người';
 
   @override
-  String get pictureGroupSigns => 'Dấu hiệu';
+  String get pictureGroupSigns => 'Ký hiệu';
 
   @override
   String get pictureSymbol => 'Một emoji hoặc một chữ cái';
@@ -1823,7 +1823,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get photoWhole => 'Cả tấm hình';
 
   @override
-  String get photoReady => 'Hình chụp đã xong. Bấm lưu để giữ lại.';
+  String photoReady(String button) {
+    return 'Đã có hình chụp. Bấm “$button” để giữ lại.';
+  }
 
   @override
   String get photoNotReady => 'Hình chụp chưa xong. Lát nữa hãy thử lại.';
@@ -1836,7 +1838,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get photoFailed => 'Không dùng được hình chụp này. Hãy thử hình khác.';
 
   @override
-  String get photoNotStored => 'Không giữ được hình chụp. Hãy thử lại.';
+  String get photoNotStored => 'Không lưu được hình chụp. Hãy thử lại.';
 
   @override
   String choicesRecovered(String page) {

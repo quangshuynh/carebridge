@@ -17,13 +17,18 @@ class FormStatus {
     : name = 'choice-save-error',
       isProblem = true;
 
+  /// [saveButton] is what the button is called that keeps the recording.
   factory FormStatus.afterRecording(
     RecordingEnd end,
-    AppLocalizations messages,
-  ) => switch (end) {
-    RecordingEnd.kept => FormStatus.done(messages.recordingReady),
+    AppLocalizations messages, {
+    required String saveButton,
+  }) => switch (end) {
+    RecordingEnd.kept => FormStatus.done(messages.recordingReady(saveButton)),
     RecordingEnd.keptAtLimit => FormStatus.done(
-      messages.recordingReadyAtLimit(VoiceRecorder.maxDuration.inSeconds),
+      messages.recordingReadyAtLimit(
+        VoiceRecorder.maxDuration.inSeconds,
+        saveButton,
+      ),
     ),
     RecordingEnd.interrupted => FormStatus.problem(
       messages.recordingInterrupted,
@@ -35,14 +40,17 @@ class FormStatus {
   };
 
   /// Null when the caregiver changed their mind.
-  static FormStatus? afterPhoto(PhotoEnd end, AppLocalizations messages) =>
-      switch (end) {
-        PhotoEnd.cancelled => null,
-        PhotoEnd.kept => FormStatus.done(messages.photoReady),
-        PhotoEnd.notAllowed => FormStatus.problem(messages.photoNotAllowed),
-        PhotoEnd.failed => FormStatus.problem(messages.photoFailed),
-        PhotoEnd.notStored => FormStatus.problem(messages.photoNotStored),
-      };
+  static FormStatus? afterPhoto(
+    PhotoEnd end,
+    AppLocalizations messages, {
+    required String saveButton,
+  }) => switch (end) {
+    PhotoEnd.cancelled => null,
+    PhotoEnd.kept => FormStatus.done(messages.photoReady(saveButton)),
+    PhotoEnd.notAllowed => FormStatus.problem(messages.photoNotAllowed),
+    PhotoEnd.failed => FormStatus.problem(messages.photoFailed),
+    PhotoEnd.notStored => FormStatus.problem(messages.photoNotStored),
+  };
 
   /// Its key.
   final String name;

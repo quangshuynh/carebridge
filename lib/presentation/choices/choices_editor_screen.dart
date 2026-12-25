@@ -18,7 +18,7 @@ import 'favorites_screen.dart';
 import 'ready_made_choices_screen.dart';
 
 /// Every choice in one place of a board, shown or hidden, in board order: on
-/// the first page, in the quick answers, or inside a folder. Each opens its
+/// the main page, in the quick answers, or inside a folder. Each opens its
 /// own page; nothing here moves or changes on a single tap.
 class ChoicesEditorScreen extends StatefulWidget {
   const ChoicesEditorScreen({
@@ -300,7 +300,7 @@ class _AddButtons extends StatelessWidget {
   }
 }
 
-/// What else a board has besides its first page and the folders on it.
+/// What else a board has besides its main page and the folders on it.
 class _OtherPlaces extends StatelessWidget {
   const _OtherPlaces({
     required this.board,

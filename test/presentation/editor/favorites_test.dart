@@ -88,7 +88,7 @@ void main() {
       expect(listed(tester), ['music', 'tea', 'book', 'rest']);
       expect(
         tester.getSemantics(find.byKey(const Key('favorites-row-tea'))).label,
-        'tea. Says: I want tea. On the first page. On the board. '
+        'tea. Says: I want tea. On the main page. On the board. '
         'Position 2 of 4.',
       );
       expect(

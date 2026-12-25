@@ -86,9 +86,9 @@ void main() {
           label(tester, place),
       ],
       [
-        'First page.',
+        'Main page.',
         'Quick answers.',
-        'play. On the first page. It is here now.',
+        'play. On the main page. It is here now.',
         'outside. In “play”.',
       ],
     );
@@ -97,7 +97,7 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(const Key('place-home'))),
       isSemantics(
-        label: 'First page.',
+        label: 'Main page.',
         isButton: true,
         hasEnabledState: true,
         isEnabled: true,
@@ -125,8 +125,8 @@ void main() {
     await open(tester, _board, path: ['tea']);
     await tester.tap(find.byKey(const Key('place-folder-play')));
     await checkUntilClosed(tester, MoveChoiceScreen, () {
-      expect(label(tester, 'home'), 'First page. It is here now.');
-      expect(label(tester, 'folder-play'), 'play. On the first page.');
+      expect(label(tester, 'home'), 'Main page. It is here now.');
+      expect(label(tester, 'folder-play'), 'play. On the main page.');
       expect(find.byKey(const Key('place-status')), findsNothing);
     });
     expect(saved(), 'play(ball outside(park) tea) rest');
@@ -136,7 +136,7 @@ void main() {
     await open(tester, _board, path: ['play', 'outside']);
     await tapIn(tester, placeList, const Key('place-home'));
     expect(saved(), 'tea play(ball) rest outside(park)');
-    expect(statusText(tester, _choiceStatus), 'Moved. On the first page.');
+    expect(statusText(tester, _choiceStatus), 'Moved. On the main page.');
   });
 
   testWidgets('a choice becomes a quick answer', (tester) async {
@@ -155,7 +155,7 @@ void main() {
       path: ['tea'],
     );
     const hidden = 'Not on the board because “play” is hidden';
-    expect(label(tester, 'folder-play'), 'play. On the first page. $hidden.');
+    expect(label(tester, 'folder-play'), 'play. On the main page. $hidden.');
     expect(label(tester, 'folder-outside'), 'outside. In “play”. $hidden.');
     await tapIn(tester, placeList, const Key('place-folder-play'));
     expect(
@@ -168,7 +168,7 @@ void main() {
   const inside = 'A folder cannot go inside itself.';
   const tooDeep = 'There can be at most 3 folders inside each other.';
   const onlyShown =
-      'This is the only choice shown on the first page, so it has to stay '
+      'This is the only choice shown on the main page, so it has to stay '
       'there.';
   for (final (reason, board, path, places) in [
     (
@@ -213,7 +213,7 @@ void main() {
       {'folder-two': tooDeep, 'folder-three': tooDeep},
     ),
     (
-      'the only choice shown on the first page has to stay there',
+      'the only choice shown on the main page has to stay there',
       boardOf([
         englishChoice('tea'),
         englishChoice('play', isVisible: false, inside: const []),

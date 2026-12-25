@@ -342,7 +342,7 @@ abstract class AppLocalizations {
   /// No description provided for @editTooMany.
   ///
   /// In en, this message translates to:
-  /// **'The board already has the most choices it can hold ({count}). Nothing changed.'**
+  /// **'This page already has the most choices it can hold ({count}). Nothing changed.'**
   String editTooMany(int count);
 
   /// No description provided for @editUnknownChoice.
@@ -759,12 +759,6 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get boardBack;
 
-  /// The name of the board's first page.
-  ///
-  /// In en, this message translates to:
-  /// **'Main page'**
-  String get boardMainPage;
-
   /// No description provided for @boardFavorites.
   ///
   /// In en, this message translates to:
@@ -882,7 +876,7 @@ abstract class AppLocalizations {
   /// No description provided for @boardListIntro.
   ///
   /// In en, this message translates to:
-  /// **'A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and it changes only here.'**
+  /// **'A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and you can change it only here.'**
   String get boardListIntro;
 
   /// No description provided for @boardChoiceCount.
@@ -936,7 +930,7 @@ abstract class AppLocalizations {
   /// No description provided for @boardNotUsable.
   ///
   /// In en, this message translates to:
-  /// **'This board cannot be used yet, because its first page has nothing to choose. Add or show a choice there first.'**
+  /// **'This board cannot be used yet, because its main page has nothing to choose. Add or show a choice there first.'**
   String get boardNotUsable;
 
   /// No description provided for @boardNowInUse.
@@ -1500,7 +1494,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeIntro.
   ///
   /// In en, this message translates to:
-  /// **'Settings can ask for a code of four digits, so they are not opened by accident. It is a guard, not security: anyone can remove it by holding a button for {seconds} seconds.'**
+  /// **'Settings can ask for a code of four digits, so they are not opened by accident. It does not keep anyone out: anyone can remove it by holding a button for {seconds} seconds.'**
   String codeIntro(int seconds);
 
   /// No description provided for @codeKept.
@@ -1818,7 +1812,7 @@ abstract class AppLocalizations {
   /// No description provided for @touchHoldHelp.
   ///
   /// In en, this message translates to:
-  /// **'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.'**
+  /// **'Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only a finger has to hold. A screen reader, a keyboard, or an assistive switch still chooses at once.'**
   String get touchHoldHelp;
 
   /// No description provided for @touchHoldNone.
@@ -2136,7 +2130,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageSelfHelp.
   ///
   /// In en, this message translates to:
-  /// **'Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.'**
+  /// **'Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Without one, a phrase can sound blunt to older people. Only suggested phrases change. A phrase you wrote or recorded stays as it is.'**
   String get languageSelfHelp;
 
   /// No description provided for @languageSelfNone.
@@ -2340,7 +2334,7 @@ abstract class AppLocalizations {
   /// Why the last choice shown on the first page cannot be moved or deleted.
   ///
   /// In en, this message translates to:
-  /// **'This is the only choice shown on the first page, so it has to stay there.'**
+  /// **'This is the only choice shown on the main page, so it has to stay there.'**
   String get choiceOnlyShown;
 
   /// No description provided for @folderCount.
@@ -2358,7 +2352,7 @@ abstract class AppLocalizations {
   /// A switch that makes a choice a folder.
   ///
   /// In en, this message translates to:
-  /// **'Opens more choices'**
+  /// **'Folder: opens more choices'**
   String get folderOpens;
 
   /// No description provided for @folderHelp.
@@ -2460,7 +2454,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeHome.
   ///
   /// In en, this message translates to:
-  /// **'First page'**
+  /// **'Main page'**
   String get placeHome;
 
   /// No description provided for @placeQuickAnswers.
@@ -2472,7 +2466,7 @@ abstract class AppLocalizations {
   /// Where a choice is. No full stop.
   ///
   /// In en, this message translates to:
-  /// **'On the first page'**
+  /// **'On the main page'**
   String get placeOnFirst;
 
   /// No description provided for @placeInQuick.
@@ -2742,7 +2736,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordingNeedsPhrase.
   ///
   /// In en, this message translates to:
-  /// **'Enter what CareBridge says first. Then someone can record it.'**
+  /// **'First enter what CareBridge says. Then someone can record it.'**
   String get recordingNeedsPhrase;
 
   /// No description provided for @recordingAbout.
@@ -2799,17 +2793,17 @@ abstract class AppLocalizations {
   /// **'Without words, this recording is not kept.'**
   String get recordingWithoutWords;
 
-  /// No description provided for @recordingReady.
+  /// In the form, after recording. The button saves the choice.
   ///
   /// In en, this message translates to:
-  /// **'The recording is ready. Save to keep it.'**
-  String get recordingReady;
+  /// **'The recording is ready. Press “{button}” to keep it.'**
+  String recordingReady(String button);
 
-  /// No description provided for @recordingReadyAtLimit.
+  /// In the form, when a recording reached the longest time. The button saves the choice.
   ///
   /// In en, this message translates to:
-  /// **'The {seconds} seconds are over. Save to keep the recording.'**
-  String recordingReadyAtLimit(int seconds);
+  /// **'The {seconds} seconds are over. Press “{button}” to keep the recording.'**
+  String recordingReadyAtLimit(int seconds, String button);
 
   /// No description provided for @recordingInterrupted.
   ///
@@ -2865,16 +2859,16 @@ abstract class AppLocalizations {
   /// **'Remove it'**
   String get recordingRemoveConfirm;
 
-  /// No description provided for @recordingRemoved.
+  /// In the form, after a recording was removed from the phrase. The button saves the choice.
   ///
   /// In en, this message translates to:
-  /// **'The device’s voice is used again. Save to keep it so.'**
-  String get recordingRemoved;
+  /// **'The device’s voice is used again. Press “{button}” to keep it so.'**
+  String recordingRemoved(String button);
 
   /// No description provided for @pictureHelp.
   ///
   /// In en, this message translates to:
-  /// **'It is shown above the words.'**
+  /// **'It is shown with the words.'**
   String get pictureHelp;
 
   /// No description provided for @pictureKindDrawn.
@@ -2997,11 +2991,11 @@ abstract class AppLocalizations {
   /// **'Whole photo'**
   String get photoWhole;
 
-  /// No description provided for @photoReady.
+  /// In the form, after a photograph was taken or chosen. The button saves the choice.
   ///
   /// In en, this message translates to:
-  /// **'The photograph is ready. Save to keep it.'**
-  String get photoReady;
+  /// **'The photograph is ready. Press “{button}” to keep it.'**
+  String photoReady(String button);
 
   /// No description provided for @photoNotReady.
   ///

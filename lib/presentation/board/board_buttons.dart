@@ -194,7 +194,7 @@ class _PlaceSign extends StatelessWidget {
         ? null
         : controller.board.byId(page.folderId!);
     final (nameLanguage, name) = switch (page.kind) {
-      BoardPageKind.home => (language, messages.boardMainPage),
+      BoardPageKind.home => (language, messages.placeHome),
       // A folder may have a name in only one of the board's languages.
       BoardPageKind.folder => wordsIn(
         folder!,

@@ -14,7 +14,7 @@ import '../../support/sample_boards.dart';
 import '../../support/sdk_fonts.dart';
 import 'form_harness.dart';
 
-const _ready = 'The photograph is ready. Save to keep it.';
+const _ready = 'The photograph is ready. Press “Add to board” to keep it.';
 
 void main() {
   setUpAll(loadSdkFonts);

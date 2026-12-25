@@ -50,7 +50,7 @@ void main() {
   });
 
   for (final (locale, title, back) in const [
-    (Locale('vi', 'VN'), 'Cài đặt', 'Về bảng'),
+    (Locale('vi', 'VN'), 'Cài đặt', 'Trở lại bảng'),
     (Locale('en', 'GB'), 'Settings', 'Back to board'),
     // Any other language falls back to English.
     (Locale('fr', 'FR'), 'Settings', 'Back to board'),

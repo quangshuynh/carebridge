@@ -28,7 +28,7 @@ Hãy tự chuẩn bị trước, đừng để người dùng bảng phải ch�
 2. Bấm vài lựa chọn. Mỗi lựa chọn hiện hình và câu nói của nó, rồi đọc thành tiếng.
 3. Trong lúc máy đang đọc, bấm vào câu nói ở phía trên. Tiếng đọc sẽ ngưng.
 4. **Giữ** nút cài đặt hình tròn cho tới khi vòng quanh nút đầy. Cài đặt mở ra.
-5. Bấm **Về bảng** để trở lại.
+5. Bấm **Trở lại bảng** khi xong.
 
 ### Những câu chỉ gia đình mới trả lời được
 
@@ -90,7 +90,7 @@ Không có thời hạn nào. Mỗi bước có thể mất một ngày hoặc v
 
 ## Khi có gì đó không ổn
 
-**Cứ chọn hoài một thứ.** Có thể đó đúng là điều muốn nói. Cũng có thể người ấy thích hình đó hay thích nghe tiếng. Đằng nào cũng được. Nếu ngón tay lỡ bấm hai lần, hãy chọn thời gian lâu hơn trong **Bấm và giữ**, phần **Bấm lại cùng lựa chọn**.
+**Cứ chọn hoài một thứ.** Có thể đó đúng là điều muốn nói. Cũng có thể người ấy thích hình đó hay thích nghe tiếng. Đằng nào cũng được. Nếu ngón tay lỡ bấm hai lần, hãy chọn thời gian lâu hơn trong **Bấm và giữ**, phần **Bấm lại cùng một lựa chọn**.
 
 **Chọn nhầm.** Chọn cái khác là thay ngay. Trong **Cách xếp bảng** có thể bật nút **Bỏ chọn** để bỏ điều vừa chọn. Nếu tay hay quẹt vào màn hình, hãy thử **Giữ để chọn** trong **Bấm và giữ**.
 

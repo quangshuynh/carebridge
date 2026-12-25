@@ -242,7 +242,7 @@ class ImportQuestion extends StatelessWidget {
   static String _onOff(AppLocalizations messages, bool value) =>
       value ? messages.stateOn : messages.stateOff;
 
-  /// The choices on the first page, as the communicator sees them.
+  /// The choices on the main page, as the communicator sees them.
   static String _choicesSummary(AppLocalizations messages, Board board) {
     final shown = board.choices.where((choice) => choice.isVisible);
     final hidden = board.choices.length - shown.length;

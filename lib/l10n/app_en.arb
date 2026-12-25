@@ -95,7 +95,7 @@
   "editSaved": "Saved. The board shows this change.",
   "editSaveFailed": "This change could not be saved. Nothing changed. Try again.",
   "editNoneVisible": "At least one choice must stay on the board. Nothing changed.",
-  "editTooMany": "The board already has the most choices it can hold ({count}). Nothing changed.",
+  "editTooMany": "This page already has the most choices it can hold ({count}). Nothing changed.",
   "@editTooMany": {
     "placeholders": {
       "count": {
@@ -309,10 +309,6 @@
   "@boardBack": {
     "description": "Goes to the page before. In the board's language, like all of these."
   },
-  "boardMainPage": "Main page",
-  "@boardMainPage": {
-    "description": "The name of the board's first page."
-  },
   "boardFavorites": "Favorites",
   "boardRecent": "Recent",
   "boardClear": "Clear",
@@ -389,7 +385,7 @@
       }
     }
   },
-  "boardListIntro": "A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and it changes only here.",
+  "boardListIntro": "A board is a complete set of choices with its own languages and layout. You can keep several, for example one for home and one for school. Only one is in use, and you can change it only here.",
   "boardChoiceCount": "{count, plural, =0{No choices yet} =1{1 choice} other{{count} choices}}",
   "@boardChoiceCount": {
     "placeholders": {
@@ -429,7 +425,7 @@
   },
   "boardTitle": "Board",
   "boardUse": "Use this board",
-  "boardNotUsable": "This board cannot be used yet, because its first page has nothing to choose. Add or show a choice there first.",
+  "boardNotUsable": "This board cannot be used yet, because its main page has nothing to choose. Add or show a choice there first.",
   "boardNowInUse": "“{name}” is in use now.",
   "@boardNowInUse": {
     "placeholders": {
@@ -613,7 +609,7 @@
   "codeTitle": "Protect settings",
   "codeOn": "On. A code is asked for.",
   "codeOff": "Off. No code is asked for.",
-  "codeIntro": "Settings can ask for a code of four digits, so they are not opened by accident. It is a guard, not security: anyone can remove it by holding a button for {seconds} seconds.",
+  "codeIntro": "Settings can ask for a code of four digits, so they are not opened by accident. It does not keep anyone out: anyone can remove it by holding a button for {seconds} seconds.",
   "@codeIntro": {
     "placeholders": {
       "seconds": {
@@ -729,7 +725,7 @@
   "lookMotionHelp": "Changes appear at once, without moving. This is also used whenever the device asks for less motion.",
   "touchTitle": "Touch and timing",
   "touchHold": "Hold to choose",
-  "touchHoldHelp": "Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only touch waits. A screen reader, a keyboard, or a switch still chooses at once.",
+  "touchHoldHelp": "Holding helps when a hand brushes the screen or rests on it for a moment. A touch shorter than the hold chooses nothing. The settings button takes one second longer than a choice. Only a finger has to hold. A screen reader, a keyboard, or an assistive switch still chooses at once.",
   "touchHoldNone": "Choose at once",
   "touchHoldNoneHelp": "The usual setting. A tap is enough.",
   "touchHoldShort": "Hold for 0.3 seconds",
@@ -829,7 +825,7 @@
     }
   },
   "languageSelf": "The word for “I” in Vietnamese",
-  "languageSelfHelp": "Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Only suggested phrases change. A phrase you wrote or recorded stays as it is.",
+  "languageSelfHelp": "Vietnamese has many words for “I”. The right one depends on age and on who is listening, so CareBridge does not pick one. Without one, a phrase can sound blunt to older people. Only suggested phrases change. A phrase you wrote or recorded stays as it is.",
   "languageSelfNone": "Leave it out",
   "voiceSection": "Voices",
   "voiceFor": "Voice for {language}",
@@ -1014,7 +1010,7 @@
       }
     }
   },
-  "choiceOnlyShown": "This is the only choice shown on the first page, so it has to stay there.",
+  "choiceOnlyShown": "This is the only choice shown on the main page, so it has to stay there.",
   "@choiceOnlyShown": {
     "description": "Why the last choice shown on the first page cannot be moved or deleted."
   },
@@ -1027,7 +1023,7 @@
     }
   },
   "folderMissing": "This folder is no longer on the board.",
-  "folderOpens": "Opens more choices",
+  "folderOpens": "Folder: opens more choices",
   "@folderOpens": {
     "description": "A switch that makes a choice a folder."
   },
@@ -1098,9 +1094,9 @@
       }
     }
   },
-  "placeHome": "First page",
+  "placeHome": "Main page",
   "placeQuickAnswers": "Quick answers",
-  "placeOnFirst": "On the first page",
+  "placeOnFirst": "On the main page",
   "@placeOnFirst": {
     "description": "Where a choice is. No full stop."
   },
@@ -1249,7 +1245,7 @@
   "recordingAgain": "Record again",
   "recordingHear": "Hear the recording",
   "recordingRemove": "Use the device’s voice instead",
-  "recordingNeedsPhrase": "Enter what CareBridge says first. Then someone can record it.",
+  "recordingNeedsPhrase": "First enter what CareBridge says. Then someone can record it.",
   "recordingAbout": "Someone familiar can say this, instead of the device’s voice.",
   "recordingPrivate": "Recordings stay on this device.",
   "recordingOpening": "Getting the microphone ready.",
@@ -1266,12 +1262,24 @@
   "recordingInUse": "This recording is played instead of the device’s voice.",
   "recordingMayNotMatch": "The words have changed since this was recorded. It may no longer match them.",
   "recordingWithoutWords": "Without words, this recording is not kept.",
-  "recordingReady": "The recording is ready. Save to keep it.",
-  "recordingReadyAtLimit": "The {seconds} seconds are over. Save to keep the recording.",
+  "recordingReady": "The recording is ready. Press “{button}” to keep it.",
+  "@recordingReady": {
+    "description": "In the form, after recording. The button saves the choice.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "recordingReadyAtLimit": "The {seconds} seconds are over. Press “{button}” to keep the recording.",
   "@recordingReadyAtLimit": {
+    "description": "In the form, when a recording reached the longest time. The button saves the choice.",
     "placeholders": {
       "seconds": {
         "type": "int"
+      },
+      "button": {
+        "type": "String"
       }
     }
   },
@@ -1291,8 +1299,16 @@
   },
   "recordingRemoveCancel": "Keep it",
   "recordingRemoveConfirm": "Remove it",
-  "recordingRemoved": "The device’s voice is used again. Save to keep it so.",
-  "pictureHelp": "It is shown above the words.",
+  "recordingRemoved": "The device’s voice is used again. Press “{button}” to keep it so.",
+  "@recordingRemoved": {
+    "description": "In the form, after a recording was removed from the phrase. The button saves the choice.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "pictureHelp": "It is shown with the words.",
   "pictureKindDrawn": "Drawn picture",
   "pictureKindPhoto": "Photograph",
   "pictureKindSymbol": "Emoji or letter",
@@ -1316,7 +1332,15 @@
   "photoPreparing": "Getting the photograph ready.",
   "photoFills": "Fill the space",
   "photoWhole": "Whole photo",
-  "photoReady": "The photograph is ready. Save to keep it.",
+  "photoReady": "The photograph is ready. Press “{button}” to keep it.",
+  "@photoReady": {
+    "description": "In the form, after a photograph was taken or chosen. The button saves the choice.",
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
   "photoNotReady": "The photograph is not ready yet. Try again soon.",
   "photoNotAllowed": "Allow the camera for CareBridge in this device’s settings.",
   "photoFailed": "This photograph could not be used. Try another one.",

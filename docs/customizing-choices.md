@@ -57,7 +57,7 @@ Under each phrase, **Record a familiar voice** records it, for at most 15 second
 
 ### Folders
 
-**Opens more choices** turns a choice into a folder. Choosing it then opens a page with the choices inside. **Also says its phrase** decides whether it also speaks, for example "I am hungry." before showing what there is to eat. Folders can be up to three deep.
+**Folder: opens more choices** turns a choice into a folder. Choosing it then opens a page with the choices inside. **Also says its phrase** decides whether it also speaks, for example "I am hungry." before showing what there is to eat. Folders can be up to three deep.
 
 Everything important should be reachable without opening a folder. That is what quick answers are for.
 

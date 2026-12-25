@@ -114,7 +114,7 @@ Every field is required unless noted, and no other field is allowed.
 | --- | --- |
 | `format` | Exactly `"carebridge.board-backup"`. |
 | `schemaVersion` | A whole number. `1`, `2`, and `3` are supported. A higher number is refused as a backup from a newer CareBridge. |
-| `library.boards` | 1 to 12 boards with different ids. `active` is the id of one of them that has something to choose on its first page. |
+| `library.boards` | 1 to 12 boards with different ids. `active` is the id of one of them that has something to choose on its main page. |
 | `name` | 1 to 40 characters. Only shown in settings. |
 | `languages.shown`, `languages.spoken` | `"en"`, `"vi"`, or both, in order. |
 | `layout.perPage` | `"all"`, or 1, 2, 3, 4, 6, 8, 9, 12, 16, 20, or 24. |

@@ -465,7 +465,9 @@ void main() {
       );
       await wait(tester);
       await press(tester, 'recording-button');
-      expect(announced(), ['The recording is ready. Save to keep it.']);
+      expect(announced(), [
+        'The recording is ready. Press “Add to board” to keep it.',
+      ]);
       semantics.dispose();
     });
   });
