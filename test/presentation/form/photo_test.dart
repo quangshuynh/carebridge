@@ -50,7 +50,12 @@ void main() {
     testWidgets('one from the ${origin.name} is shown at once and saved with '
         'the choice', (tester) async {
       await openPhotos(tester);
-      expect(find.text('The photograph stays on this device.'), findsOneWidget);
+      expect(
+        find.text(
+          'The photograph is kept on this device, and in any backup you save.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('photo-fills')), findsNothing);
       expect(device.photos.origins, isEmpty);
 
@@ -317,7 +322,12 @@ void main() {
     await press(tester, 'photo-whole');
     expect(find.byKey(const Key('photo-take')), findsNothing);
     expect(find.byKey(const Key('photo-choose')), findsNothing);
-    expect(find.text('The photograph stays on this device.'), findsNothing);
+    expect(
+      find.text(
+        'The photograph is kept on this device, and in any backup you save.',
+      ),
+      findsNothing,
+    );
     await press(tester, 'choice-save');
     expect(
       device.saved('swim').picture,

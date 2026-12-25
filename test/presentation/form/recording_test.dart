@@ -79,7 +79,7 @@ void main() {
     await show(tester, find.byKey(const Key('recording-button')));
     expect(recordingTexts(tester), [
       'Someone familiar can say this, instead of the device’s voice. '
-          'Recordings stay on this device.',
+          'Recordings are kept on this device, and in any backup you save.',
     ]);
     expect(buttonText(tester, 'recording-button'), 'Record a familiar voice');
     expect(find.byKey(const Key('recording-hear')), findsNothing);
@@ -505,7 +505,7 @@ void main() {
     // Where recordings stay is said once, before the first one is made.
     expect(recordingTexts(tester, language: '-vi'), [
       'First enter what CareBridge says. Then someone can record it. '
-          'Recordings stay on this device.',
+          'Recordings are kept on this device, and in any backup you save.',
     ]);
     await show(tester, find.byKey(const Key('recording-button')));
     expect(recordingTexts(tester), [

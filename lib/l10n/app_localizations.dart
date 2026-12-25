@@ -2748,7 +2748,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordingPrivate.
   ///
   /// In en, this message translates to:
-  /// **'Recordings stay on this device.'**
+  /// **'Recordings are kept on this device, and in any backup you save.'**
   String get recordingPrivate;
 
   /// No description provided for @recordingOpening.
@@ -2970,7 +2970,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoPrivate.
   ///
   /// In en, this message translates to:
-  /// **'The photograph stays on this device.'**
+  /// **'The photograph is kept on this device, and in any backup you save.'**
   String get photoPrivate;
 
   /// No description provided for @photoPreparing.

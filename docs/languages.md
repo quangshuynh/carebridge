@@ -53,7 +53,7 @@ A device may have no Vietnamese voice at first. Settings then say so and explain
 
 Someone the communicator knows can record a phrase, in each language, for at most 15 seconds. The recording is then played instead of the device's voice. This is the surest way to have the accent, the words, and the voice a family wants.
 
-- Recordings stay on the device. See [Privacy](privacy.md#photographs-and-recordings).
+- Recordings are kept on the device, and in any backup you save. See [Privacy](privacy.md#photographs-and-recordings).
 - A recording is played at the speed it was made. **Volume** applies to it; **Speaking speed** does not.
 - When the words of a phrase change, its recording is kept, with a note that it may no longer match.
 - If a recording cannot be played, the device's voice says the phrase.

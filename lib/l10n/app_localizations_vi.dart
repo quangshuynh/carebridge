@@ -1679,7 +1679,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Người thân có thể nói câu này, thay cho giọng đọc của thiết bị.';
 
   @override
-  String get recordingPrivate => 'Bản ghi âm chỉ ở trên thiết bị này.';
+  String get recordingPrivate =>
+      'Bản ghi âm chỉ nằm trên thiết bị này, và trong bản sao lưu nếu có lưu.';
 
   @override
   String get recordingOpening => 'Đang mở micrô.';
@@ -1811,7 +1812,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get photoChoose => 'Chọn hình có sẵn';
 
   @override
-  String get photoPrivate => 'Hình chụp chỉ ở trên thiết bị này.';
+  String get photoPrivate =>
+      'Hình chụp chỉ nằm trên thiết bị này, và trong bản sao lưu nếu có lưu.';
 
   @override
   String get photoPreparing => 'Đang chuẩn bị hình chụp.';

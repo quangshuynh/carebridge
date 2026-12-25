@@ -1705,7 +1705,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Someone familiar can say this, instead of the device’s voice.';
 
   @override
-  String get recordingPrivate => 'Recordings stay on this device.';
+  String get recordingPrivate =>
+      'Recordings are kept on this device, and in any backup you save.';
 
   @override
   String get recordingOpening => 'Getting the microphone ready.';
@@ -1840,7 +1841,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoChoose => 'Choose a photo';
 
   @override
-  String get photoPrivate => 'The photograph stays on this device.';
+  String get photoPrivate =>
+      'The photograph is kept on this device, and in any backup you save.';
 
   @override
   String get photoPreparing => 'Getting the photograph ready.';

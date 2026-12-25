@@ -1,5 +1,5 @@
 /* Shown when iOS asks whether CareBridge may use the camera, microphone, or
    photos. */
-"NSCameraUsageDescription" = "CareBridge dùng camera khi chụp hình cho một lựa chọn. Hình chụp chỉ lưu trên thiết bị này.";
-"NSMicrophoneUsageDescription" = "CareBridge dùng micrô khi thu giọng nói quen thuộc cho một lựa chọn. Bản ghi âm chỉ lưu trên thiết bị này.";
-"NSPhotoLibraryUsageDescription" = "CareBridge chỉ dùng những tấm hình được chọn để đưa lên bảng. Các hình đó chỉ lưu trên thiết bị này.";
+"NSCameraUsageDescription" = "CareBridge dùng camera khi chụp hình cho một lựa chọn. Hình chụp chỉ nằm trên thiết bị này, và trong bản sao lưu nếu có lưu.";
+"NSMicrophoneUsageDescription" = "CareBridge dùng micrô khi ghi âm giọng nói quen thuộc cho một lựa chọn. Bản ghi âm chỉ nằm trên thiết bị này, và trong bản sao lưu nếu có lưu.";
+"NSPhotoLibraryUsageDescription" = "CareBridge chỉ lấy những tấm hình được chọn cho một lựa chọn. Các hình đó chỉ nằm trên thiết bị này, và trong bản sao lưu nếu có lưu.";
