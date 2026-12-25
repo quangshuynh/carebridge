@@ -191,6 +191,20 @@ void main() {
       expectUnchanged(_changed, fullLibrary());
     });
 
+    test('nothing is said of the last backup once another begins', () async {
+      device.media.files.remove(samplePhoto);
+      await device.backup.export();
+      expect(device.backup.outcome, BackupOutcome.exported);
+      expect(device.backup.leftOut, 1);
+
+      final heard = <(BackupOutcome?, int)>[];
+      device.backup.addListener(
+        () => heard.add((device.backup.outcome, device.backup.leftOut)),
+      );
+      await device.backup.export();
+      expect(heard, [(null, 0), (BackupOutcome.exported, 1)]);
+    });
+
     test('a repeated request while saving is ignored', () async {
       device.files.pendingSave = Completer<void>();
       final first = device.backup.export();
