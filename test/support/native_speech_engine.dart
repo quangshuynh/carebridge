@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,14 +24,16 @@ class NativeSpeechEngine {
   static const phraseTime = Duration(seconds: 1);
 
   /// How long it takes to connect to an engine again.
-  static const connectingTime = Duration(milliseconds: 400);
+  Duration connectingTime = const Duration(milliseconds: 400);
 
   /// False while the engine still starts: calls wait, unanswered.
   bool isReady = true;
 
-  /// False when there is no engine, or the system closed it: being asked for
-  /// a phrase is never answered.
-  bool canSpeak = true;
+  /// Whether the device has an engine at all.
+  bool exists = true;
+
+  /// What the engine reads in until it is told another language.
+  String defaultLanguage = 'en-US';
 
   /// Whether a phrase begins at the very moment it is stopped.
   bool startsWhileStopping = false;
@@ -48,12 +49,13 @@ class NativeSpeechEngine {
   final heardIn = <String>[];
   final calls = <String>[];
 
-  /// What an engine reads in until it is told another.
-  static const _defaultLanguage = 'en-US';
-  String _language = _defaultLanguage;
-  bool _isConnected = true;
+  late String _language = defaultLanguage;
+  bool _isOpen = true;
+  bool get _isConnected => exists && _isOpen;
 
-  final _calls = Queue<(MethodCall, Completer<Object?>)>();
+  /// Calls on their way, and those that wait for an engine to start.
+  final _calls = <(MethodCall, Completer<Object?>)>[];
+  final _waiting = <(MethodCall, Completer<Object?>)>[];
   bool _isWorking = false;
   String? _phrase;
   bool _hasBegun = false;
@@ -62,21 +64,31 @@ class NativeSpeechEngine {
   /// The system closes the engine, for example to update it. Nothing reports
   /// that. All it was told is forgotten.
   void close() {
-    _isConnected = false;
+    _isOpen = false;
     _phrase = null;
     _speaking?.cancel();
   }
 
-  Future<void> _connect() async {
-    await Future<void>.delayed(connectingTime);
-    _isConnected = true;
-    _language = _defaultLanguage;
+  void _connect([Completer<Object?>? answer]) {
+    isReady = false;
+    Timer(connectingTime, () {
+      start();
+      answer?.complete(1);
+    });
   }
 
-  /// The engine has started, and carries out what waited for it.
+  /// The engine has started. The plugin carries out all that waited for it,
+  /// and only then has it read in the engine's own language.
   void start() {
     isReady = true;
-    unawaited(_work());
+    _isOpen = true;
+    _language = defaultLanguage;
+    final waiting = [..._waiting];
+    _waiting.clear();
+    for (final (call, answer) in waiting) {
+      _carryOut(call, answer);
+    }
+    _language = defaultLanguage;
   }
 
   Future<Object?> _receive(MethodCall call) {
@@ -91,20 +103,22 @@ class NativeSpeechEngine {
   Future<void> _work() async {
     if (_isWorking) return;
     _isWorking = true;
-    while (isReady && _calls.isNotEmpty) {
+    while (_calls.isNotEmpty) {
       await Future<void>.delayed(callTime);
-      final (call, answer) = _calls.removeFirst();
-      await _carryOut(call, answer);
+      final (call, answer) = _calls.removeAt(0);
+      isReady ? _carryOut(call, answer) : _waiting.add((call, answer));
     }
     _isWorking = false;
   }
 
-  Future<void> _carryOut(MethodCall call, Completer<Object?> answer) async {
+  void _carryOut(MethodCall call, Completer<Object?> answer) {
     switch (call.method) {
+      case 'speak' when !_isConnected:
+        // The only call for which the plugin connects by itself. Without any
+        // engine it goes unanswered, and a second one never ends.
+        _waiting.add((call, answer));
+        if (exists) _connect();
       case 'speak':
-        if (!canSpeak) return;
-        // The only call for which the plugin connects by itself.
-        if (!_isConnected) await _connect();
         final arguments = call.arguments;
         _speak(arguments is Map ? arguments['text'] as String : '$arguments');
         answer.complete(1);
@@ -128,10 +142,9 @@ class NativeSpeechEngine {
       case 'setVoice' when !_isConnected:
         answer.completeError(PlatformException(code: 'error'));
       case 'getDefaultEngine':
-        answer.complete('org.example.engine');
+        answer.complete(exists ? 'org.example.engine' : null);
       case 'setEngine':
-        await _connect();
-        answer.complete(1);
+        _connect(answer);
       default:
         answer.complete(1);
     }

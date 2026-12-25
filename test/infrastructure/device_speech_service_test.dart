@@ -165,9 +165,9 @@ void main() {
     expect(result.outcome, SpeechOutcome.finished);
     expect(tts.calls, [
       'stop',
+      'setVolume 0.35',
       'setLanguage en-US',
       'setSpeechRate 0.32',
-      'setVolume 0.35',
       'setIosAudioCategory playback',
       'speak I need help.',
     ]);

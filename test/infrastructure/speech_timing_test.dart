@@ -213,21 +213,32 @@ void main() {
       await wait(tester, const Duration(seconds: 3));
       expect(engine.asked, isEmpty);
     });
+
+    testWidgets('that reads another language by itself, the phrase is still '
+        'read by a voice of its own', (tester) async {
+      start(tester);
+      engine
+        ..isReady = false
+        ..defaultLanguage = 'vi-VN';
+      unawaited(board.activate(yes));
+      await wait(tester, const Duration(seconds: 1));
+      engine.start();
+      await wait(tester, const Duration(seconds: 3));
+      expect(engine.heard, ['Yes.']);
+      expect(engine.heardIn, ['en-US']);
+    });
   });
 
   group('when the system closed the engine', () {
     /// Said by the device in Vietnamese only.
-    final rest = BoardChoice(
-      id: 'rest',
-      words: const {
-        BoardLanguage.vietnamese: ChoiceWords(
-          label: 'Nằm nghỉ',
-          phrase: 'Con muốn nằm nghỉ.',
-        ),
-      },
+    BoardChoice vietnameseChoice(String id, String phrase) => BoardChoice(
+      id: id,
+      words: {BoardLanguage.vietnamese: ChoiceWords(label: id, phrase: phrase)},
       picture: const NoPicture(),
       colorId: 'white',
     );
+    final rest = vietnameseChoice('rest', 'Con muốn nằm nghỉ.');
+    final play = vietnameseChoice('play', 'Con muốn chơi.');
 
     for (final (moment, prepare)
         in <(String, Future<void> Function(WidgetTester))>[
@@ -284,6 +295,45 @@ void main() {
       expect(engine.heardIn, ['en-US']);
     });
 
+    testWidgets('and the same is chosen again because nothing was heard yet, '
+        'it is still read by its own voice', (tester) async {
+      start(tester);
+      unawaited(board.activate(rest));
+      await wait(tester, const Duration(seconds: 3));
+      engine
+        ..connectingTime = const Duration(milliseconds: 1500)
+        ..close()
+        ..heard.clear()
+        ..heardIn.clear();
+      unawaited(board.activate(rest));
+      await wait(tester, const Duration(seconds: 1));
+      expect(engine.asked, hasLength(1), reason: 'it still starts');
+      unawaited(board.activate(rest));
+      await wait(tester, const Duration(seconds: 4));
+      expect(engine.heard, ['Con muốn nằm nghỉ.']);
+      expect(engine.heardIn, ['vi-VN']);
+    });
+
+    testWidgets('and something else is chosen at any moment of that, it is '
+        'read by its own voice', (tester) async {
+      for (var gap = 1; gap <= 50; gap++) {
+        start(tester);
+        // What is said first finds out that there is a voice.
+        unawaited(board.activate(rest));
+        await wait(tester, const Duration(seconds: 2));
+        engine
+          ..close()
+          ..heard.clear()
+          ..heardIn.clear();
+        unawaited(board.activate(rest));
+        await tester.pump(Duration(milliseconds: gap));
+        unawaited(board.activate(play));
+        await wait(tester, const Duration(seconds: 3));
+        expect(engine.heard, ['Con muốn chơi.'], reason: '$gap ms later');
+        expect(engine.heardIn, ['vi-VN'], reason: '$gap ms later');
+      }
+    });
+
     testWidgets('its voices can still be chosen in settings', (tester) async {
       start(tester);
       engine.close();
@@ -314,20 +364,47 @@ void main() {
   });
 
   group('without an engine', () {
-    testWidgets('"speaking" ends', (tester) async {
+    testWidgets('"speaking" ends at once, and no phrase is asked for, which '
+        'the plugin does not get over', (tester) async {
       start(tester);
-      engine.canSpeak = false;
-      unawaited(board.activate(yes));
-      await wait(tester, const Duration(seconds: 12));
-      expect(board.isSpeaking, isFalse);
+      engine.exists = false;
+      for (final choice in [yes, no]) {
+        unawaited(board.activate(choice));
+        await wait(tester, const Duration(seconds: 1));
+        expect(board.message!.choice, choice);
+        expect(board.isSpeaking, isFalse);
+      }
+      expect(engine.calls, isNot(contains('speak')));
     });
 
     testWidgets('a recorded second language is still heard', (tester) async {
       start(tester);
-      engine.canSpeak = false;
+      engine.exists = false;
       unawaited(board.activate(eat));
-      await wait(tester, const Duration(seconds: 12));
+      await wait(tester, const Duration(seconds: 1));
       expect(player.played, [sampleRecording]);
+    });
+
+    testWidgets('for a while, what was chosen then is not said later', (
+      tester,
+    ) async {
+      start(tester);
+      engine.onCall = (method) {
+        // It is gone just as it is asked.
+        if (method == 'speak') {
+          engine
+            ..close()
+            ..exists = false;
+        }
+      };
+      unawaited(board.activate(yes));
+      await wait(tester, const Duration(seconds: 12));
+      expect(board.isSpeaking, isFalse);
+      engine.exists = true;
+      unawaited(FlutterTtsVoice().voicesFor(BoardLanguage.vietnamese));
+      await wait(tester, const Duration(seconds: 4));
+      expect(engine.asked, ['Yes.']);
+      expect(engine.heard, isEmpty);
     });
   });
 }
