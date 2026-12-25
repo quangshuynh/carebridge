@@ -112,7 +112,7 @@ Record the device model, operating system version, CareBridge commit, date, and 
 - [ ] Adding a choice with the on-screen keyboard works in portrait and landscape, in both languages, and the keyboard does not hide the field being typed in.
 - [ ] A changed spoken phrase is what the device speaks; the button's words stay as set.
 - [ ] Pressing Move earlier or Move later repeatedly never lands on a different button.
-- [ ] A fast double tap on **Erase everything**, **Delete choice**, or **Cancel** only asks. It never answers the question that comes up.
+- [ ] A fast double tap on **Erase everything**, **Delete**, or **Cancel** only asks. It never answers the question that comes up.
 - [ ] Hidden choices disappear from the board and come back in the same place.
 - [ ] Changes survive force-closing, a device restart, rotating, and leaving and returning to the app.
 - [ ] Deleting a folder and pressing Undo brings back everything in it.

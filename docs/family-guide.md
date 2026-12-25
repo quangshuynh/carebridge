@@ -25,7 +25,7 @@ Set things up on your own first, without the communicator waiting. Half an hour 
 1. Open CareBridge. It needs no account and no internet.
 2. Tap a few choices. Each one shows its picture and phrase and says it aloud.
 3. Tap the message at the top while it is speaking. The voice stops.
-4. **Hold** the round settings button until the ring around it is full. Settings open.
+4. **Hold** the round settings button until the ring around it is full. Settings open. The board starts in English. To change it to Vietnamese, or to use both, go to **Languages and voices**.
 5. Press **Back to board** to return.
 
 ### Questions only your family can answer
@@ -72,7 +72,7 @@ There is no timetable. A step can take a day or several months. Stay with it, go
 
 **4. Wait.** After you say or show something, leave a long, quiet pause. Many people need more time than feels natural to the person waiting.
 
-**5. Add a little at a time.** When some choices are familiar, add one or two more. New choices go to the end, so the others stay where they are. With **Keep places** on, hiding a choice does not move the rest either. Change one thing at a time, so you can tell what made the difference.
+**5. Add a little at a time.** When some choices are familiar, add one or two more. New choices go to the end. The others keep their place only if a number is picked under **Board layout**. With **Keep places** on, hiding a choice does not move them either. Change one thing at a time, so you can tell what made the difference.
 
 **6. Take it along.** Another meal, another room, a trip, another relative. As far as it works for you, keep it charged and within reach all day, also when it says things you would rather not hear.
 

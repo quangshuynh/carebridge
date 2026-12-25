@@ -28,7 +28,7 @@ Hold the settings button on the board until the ring around it is full, then cho
 | Take it off the board but keep it | **Hide from board** |
 | Remove it | **Delete** |
 
-New choices go at the end, so the others stay where they are.
+New choices go at the end. The others keep their place if a number is set under [Board layout](#layout). Otherwise all choices are laid out again, as large as they fit.
 
 ### Words
 
