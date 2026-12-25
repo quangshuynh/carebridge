@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:carebridge/domain/board/media_ref.dart';
 import 'package:carebridge/infrastructure/file_media_store.dart';
@@ -14,6 +15,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late NativeAudioPlayer native;
   late Directory folder;
+  late FileMediaStore media;
   late AudioplayersRecordingPlayer player;
 
   /// Called whenever the player looks for a file.
@@ -25,7 +27,7 @@ void main() {
     );
     folder = await temporaryFolder();
     onLookUp = null;
-    final media = FileMediaStore(
+    media = FileMediaStore(
       folder: () async {
         onLookUp?.call();
         return folder;
@@ -95,5 +97,81 @@ void main() {
     onLookUp = null;
     expect(await play(), isTrue);
     expect(native.heard, [sampleRecording.name]);
+  });
+
+  test('recordings right after each other are all heard, though a player that '
+      'reports its end still has to put the last one away', () async {
+    final others = [
+      for (var i = 0; i < 3; i++)
+        await media.add(MediaKind.recording, Uint8List.fromList([1, 2, i])),
+    ];
+    for (final milliseconds in [1, 10, 20, 40, 80]) {
+      native
+        ..puttingAwayTime = Duration(milliseconds: milliseconds)
+        ..heard.clear();
+      for (final recording in others) {
+        expect(
+          await play(recording).timeout(const Duration(seconds: 1)),
+          isTrue,
+          reason: '$milliseconds ms',
+        );
+      }
+      expect(native.heard, [for (final other in others) other.name]);
+    }
+  });
+
+  test('no player is kept for a recording that is over', () async {
+    for (var i = 0; i < 3; i++) {
+      await play();
+    }
+    unawaited(play());
+    await Future<void>.delayed(NativeAudioPlayer.recordingTime ~/ 2);
+    await player.stop();
+    await Future<void>.delayed(
+      AudioplayersRecordingPlayer.puttingAwayTime +
+          NativeAudioPlayer.recordingTime,
+    );
+    expect(native.players, 0);
+  });
+
+  group('when nothing is heard,', () {
+    const limit = Duration(milliseconds: 60);
+    setUp(() {
+      expect(limit, lessThan(NativeAudioPlayer.recordingTime));
+      player = AudioplayersRecordingPlayer(media, silenceLimit: limit);
+    });
+
+    test('a recording that never starts, as during a phone call, is given up '
+        'for good', () async {
+      native.silentAfter = Duration.zero;
+      expect(await play().timeout(limit * 3), isFalse);
+      native.silentAfter = null;
+      await waitAndListen();
+      expect(native.heard, isEmpty);
+      expect(native.players, 0);
+    });
+
+    test('a recording that goes silent on the way is over', () async {
+      native.silentAfter = limit ~/ 2;
+      expect(await play().timeout(limit * 4), isTrue);
+    });
+
+    test('a recording that is not even ready to start is given up', () async {
+      native.answers = false;
+      expect(await play().timeout(limit * 3), isFalse);
+    });
+
+    test('a longer recording is still heard to its end', () async {
+      expect(await play(), isTrue);
+      expect(native.heard, [sampleRecording.name]);
+    });
+  });
+
+  test('a player that gives no answer does not hold up a stop', () async {
+    native.answers = false;
+    final playing = play();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await player.stop().timeout(const Duration(seconds: 1));
+    expect(await playing, isTrue, reason: 'it was stopped, not missing');
   });
 }

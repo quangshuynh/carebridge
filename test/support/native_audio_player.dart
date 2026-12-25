@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Stands in for the native half of the audio plugin: every call takes a
-/// moment, and a recording sounds for a moment.
+/// moment, and a recording sounds for a moment. Where iOS and Android differ,
+/// it does what is harder to deal with.
 class NativeAudioPlayer {
   NativeAudioPlayer(this._messenger) {
     _answer('xyz.luan/audioplayers.global', (_) async => null);
@@ -22,8 +23,20 @@ class NativeAudioPlayer {
 
   /// The files that were heard to the end.
   final heard = <String>[];
-  String? _source;
-  Timer? _sounding;
+
+  /// After which time a recording goes silent, as when a phone call comes in.
+  /// Nothing reports that. Zero is never to start.
+  Duration? silentAfter;
+
+  /// How long a player that reported the end of a recording still has it.
+  Duration puttingAwayTime = const Duration(milliseconds: 10);
+
+  /// Whether calls are answered.
+  bool answers = true;
+  final _players = <String, _Player>{};
+
+  /// How many players there are, those not disposed of.
+  int get players => _players.length;
 
   void _answer(String channel, Future<Object?> Function(MethodCall) handler) {
     _messenger.setMockMethodCallHandler(MethodChannel(channel), handler);
@@ -38,20 +51,35 @@ class NativeAudioPlayer {
     calls.add(call.method);
     onCall?.call(call.method);
     await Future<void>.delayed(_callTime);
+    if (!answers) await Completer<void>().future;
+    if (call.method == 'create') {
+      _players[id] = _Player();
+      _answer('xyz.luan/audioplayers/events/$id', (_) async => null);
+      return null;
+    }
+    final player = _players[id];
+    if (player == null) throw PlatformException(code: 'disposed');
     switch (call.method) {
-      case 'create':
-        _answer('xyz.luan/audioplayers/events/$id', (_) async => null);
       case 'setSourceUrl':
-        _source = arguments['url'] as String;
-        Timer(_callTime, () => _report(id, 'audio.onPrepared'));
+        await player.prepare(arguments['url'] as String);
+        _report(id, 'audio.onPrepared');
       case 'resume':
-        _sounding?.cancel();
-        _sounding = Timer(recordingTime, () {
-          heard.add(_source!.split(RegExp(r'[/\\]')).last);
+        final source = player.source;
+        if (source == null) break;
+        player.start(silentAfter, () async {
+          heard.add(source.split(RegExp(r'[/\\]')).last);
           _report(id, 'audio.onComplete');
+          await Future<void>.delayed(puttingAwayTime);
+          // Whatever it has by now.
+          player.release();
         });
-      case 'stop':
-        _sounding?.cancel();
+      case 'getCurrentPosition':
+        return player.position?.inMilliseconds;
+      case 'stop' || 'release':
+        player.release();
+      case 'dispose':
+        player.release();
+        _players.remove(id);
     }
     return null;
   }
@@ -66,4 +94,41 @@ class NativeAudioPlayer {
       (_) {},
     ),
   );
+}
+
+class _Player {
+  static const _preparingTime = Duration(milliseconds: 5);
+  String? source;
+  Timer? _preparing;
+  Timer? _sounding;
+  final _heard = Stopwatch();
+
+  Duration? get position => source == null ? null : _heard.elapsed;
+
+  /// Never completes when the source is put away meanwhile.
+  Future<void> prepare(String url) {
+    release();
+    source = url;
+    final isReady = Completer<void>();
+    _preparing = Timer(_preparingTime, isReady.complete);
+    return isReady.future;
+  }
+
+  void start(Duration? silentAfter, void Function() onEnd) {
+    _sounding?.cancel();
+    if (silentAfter == Duration.zero) return;
+    _heard.start();
+    _sounding = silentAfter == null
+        ? Timer(NativeAudioPlayer.recordingTime, onEnd)
+        : Timer(silentAfter, _heard.stop);
+  }
+
+  void release() {
+    source = null;
+    _preparing?.cancel();
+    _sounding?.cancel();
+    _heard
+      ..stop()
+      ..reset();
+  }
 }

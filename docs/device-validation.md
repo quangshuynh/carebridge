@@ -133,6 +133,8 @@ Record the device model, operating system version, CareBridge commit, date, and 
 - [ ] The system's microphone sign goes away as soon as recording stops, also after the 15 second limit, a phone call, or leaving the page.
 - [ ] After recording on iPhone and iPad, the voices of the device are as loud as before.
 - [ ] A recording plays on the board after a restart and in airplane mode.
+- [ ] A choice with a recording in each of two languages plays both in full, every time.
+- [ ] During a phone call, a recording that cannot be heard leaves the message and all choices usable, and the message stops showing that it is speaking within a few seconds.
 
 ### Backup and restore
 
