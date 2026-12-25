@@ -528,6 +528,15 @@ void main() {
       expect(_phrase(tester), 'Choose what you want to say');
       expect(find.byKey(const Key('selected-check')), findsNothing);
       expect(speech.stopCount, 1);
+
+      await _tap(tester, choiceFinder('food'));
+      await tester.tap(_button('clear'));
+      await tester.pump();
+      expect(
+        _phrase(tester),
+        'Choose what you want to say',
+        reason: 'it does not wait for the page that just opened',
+      );
     });
 
     testWidgets('tell a screen reader that the message was taken back', (

@@ -281,6 +281,13 @@ void main() {
       expect(moved.withMovedTo('inner', folder).choices, board.choices);
     });
 
+    test('never moves into a folder that is gone, which would lose it', () {
+      expect(
+        () => board.withMovedTo('a', const BoardPlace.folder('gone')),
+        throwsProblem(BoardProblem.unknownChoice),
+      );
+    });
+
     test('never puts a folder inside itself', () {
       for (final target in [folder, inner]) {
         expect(
