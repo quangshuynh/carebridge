@@ -32,7 +32,7 @@ Many people who do not use speech still have clear everyday things to say: they 
 The app is built around a few commitments:
 
 - **Communication works offline.** No account, network connection, or setup stands between the person and their words.
-- **Data stays on the device.** CareBridge has no cloud service, analytics, or advertising.
+- **Data stays on the device.** It leaves only in a backup that you save. CareBridge has no cloud service, analytics, or advertising.
 - **Targets are large and stay still.** The message never covers or moves the choices.
 - **A selection means only its phrase.** CareBridge does not guess intent, diagnose, or make medical claims.
 - **Nothing is asked in return.** The board never praises, counts, scores, or waits for an answer. Saying no, stopping, and changing one's mind are as easy as anything else.

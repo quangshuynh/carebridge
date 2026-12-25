@@ -30,11 +30,11 @@ CareBridge is a local-first communication app. It helps nonverbal people say eve
 ## What it does
 
 - **Says a phrase at one tap.** The choice is marked, its picture and phrase are shown, and the phrase is spoken. The voice can be stopped, and another choice replaces the message at once.
-- **Fits one person.** Caregivers set up boards with their own words, photographs, drawings, or emoji, in folders, with quick answers such as yes, no, stop, and help. Choices keep their places.
+- **Fits one person.** Caregivers set up boards with their own words, photographs, drawings, or emoji, in folders, with quick answers such as yes, no, stop, and help. Every choice can keep its place when others are added or hidden.
 - **Speaks English and Vietnamese**, on the board and in settings, alone or together, with a voice of the device or a recording of someone familiar.
 - **Adapts.** Text and picture size, high contrast, dark background, less motion, volume, speed, vibration, holding before a choice counts, and ignoring repeats are all settings.
 - **Forgives mistakes.** Changes can be undone, earlier versions brought back, and everything saved to a backup file. Settings open only after a deliberate hold, with an optional code.
-- **Works offline** with no account. CareBridge has no cloud service, analytics, or advertising. Photographs, recordings, and boards stay on the device.
+- **Works offline** with no account. CareBridge has no cloud service, analytics, or advertising. Photographs, recordings, and boards leave the device only in a backup that you save.
 
 New installations start with six choices: Food, Drink, Drive, Help, Rest, and Finished. They are a starting point, not a recommendation for anyone in particular.
 
