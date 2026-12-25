@@ -77,6 +77,12 @@ void main() {
     refuses('a missing board name', format, (json) {
       at(json, secondBoard).remove('name');
     });
+    refuses('an unknown field beside the boards', format, (json) {
+      json['note'] = 'hello';
+    });
+    refuses('an unknown field beside the languages', format, (json) {
+      at(json, [...secondBoard, 'languages'])['note'] = 'hello';
+    });
     refuses('an unknown field on a board', format, (json) {
       at(json, secondBoard)['note'] = 'hello';
     });

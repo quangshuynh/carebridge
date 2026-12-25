@@ -374,6 +374,8 @@ void main() {
       final more = board.withFavorite('c', favorite: true);
       expect(more.favoriteIds, ['b', 'a', 'c']);
       expect(more.withFavoriteMoved('c', -5).favoriteIds, ['c', 'b', 'a']);
+      expect(more.withFavoriteMoved('b', 5).favoriteIds, ['a', 'c', 'b']);
+      expect(more.withFavoriteMoved('c', 1), more);
       expect(more.withFavorite('b', favorite: false).favoriteIds, ['a', 'c']);
       expect(more.withFavorite('b', favorite: true), more);
     });
@@ -464,7 +466,32 @@ void main() {
       );
     });
 
+    test('takes as many favorites as fit in one place', () {
+      List<BoardChoice> choices(int count) => [
+        for (var i = 1; i <= count; i++) englishChoice('choice$i'),
+      ];
+      Board favoring(int count) => boardOf(
+        [
+          ...choices(BoardLimits.maxChoicesInPlace - 1),
+          englishChoice('more', inside: [englishChoice('one-more')]),
+        ],
+        favoriteIds: [
+          for (final choice in choices(BoardLimits.maxChoicesInPlace - 1))
+            choice.id,
+          'one-more',
+          'yes',
+        ].take(count).toList(),
+        quickAnswers: [englishChoice('yes')],
+      );
+      expect(favoring(BoardLimits.maxChoicesInPlace).validate, returnsNormally);
+      refused(
+        favoring(BoardLimits.maxChoicesInPlace + 1),
+        BoardProblem.invalidOptions,
+      );
+    });
+
     test('checks ids across the whole board', () {
+      refused(boardOf([], id: 'Bad Id'), BoardProblem.invalidId);
       refused(boardOf([englishChoice('Bad Id')]), BoardProblem.invalidId);
       refused(
         boardOf(
