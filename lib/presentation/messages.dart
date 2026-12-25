@@ -3,7 +3,9 @@ import 'dart:ui' show LocaleStringAttribute;
 import 'package:flutter/semantics.dart' show AttributedString;
 import 'package:flutter/widgets.dart';
 
+import '../domain/board/board.dart';
 import '../domain/board/board_language.dart';
+import '../domain/vocabulary/ready_made_boards.dart';
 import '../l10n/app_localizations.dart';
 
 extension Messages on BuildContext {
@@ -14,6 +16,12 @@ extension Messages on BuildContext {
   BoardLanguage get menuLanguage =>
       BoardLanguage.byCode(Localizations.localeOf(this).languageCode) ??
       BoardLanguage.english;
+}
+
+extension BoardNames on AppLocalizations {
+  /// What settings call [board].
+  String nameOf(Board board) =>
+      board.name == ReadyMadeBoards.firstName ? boardFirstName : board.name;
 }
 
 /// The board's own words, in a language the board uses rather than the one

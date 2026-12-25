@@ -41,7 +41,8 @@ class _BoardScreenState extends State<BoardScreen> {
   }
 
   Future<void> _use(Board board) async {
-    final done = context.messages.boardNowInUse(board.name);
+    final messages = context.messages;
+    final done = messages.boardNowInUse(messages.nameOf(board));
     final result = await _library.change(
       (library) => library.withActive(board.id),
     );
@@ -60,7 +61,7 @@ class _BoardScreenState extends State<BoardScreen> {
   Future<void> _copy(Board board) {
     final messages = context.messages;
     final name = _library.library.availableName(
-      board.name,
+      messages.nameOf(board),
       write: messages.boardCopyName,
     );
     return _changeAndClose(
@@ -75,7 +76,10 @@ class _BoardScreenState extends State<BoardScreen> {
       context,
       dialogKey: const Key('board-delete-confirmation'),
       title: messages.boardDeleteTitle,
-      message: messages.boardDeleteBody(board.name, board.everyChoice.length),
+      message: messages.boardDeleteBody(
+        messages.nameOf(board),
+        board.everyChoice.length,
+      ),
       cancelLabel: messages.boardDeleteCancel,
       confirmLabel: messages.boardDeleteConfirm,
       cancelKey: const Key('board-delete-cancel'),
@@ -83,7 +87,7 @@ class _BoardScreenState extends State<BoardScreen> {
     );
     if (!confirmed) return;
     await _changeAndClose(
-      messages.boardDeleted(board.name),
+      messages.boardDeleted(messages.nameOf(board)),
       (library) => library.withRemoved(board.id),
     );
   }

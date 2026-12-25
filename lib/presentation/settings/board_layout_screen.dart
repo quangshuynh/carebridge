@@ -56,7 +56,7 @@ class BoardLayoutScreen extends StatelessWidget {
         children: [
           if (library.boards.length > 1) ...[
             Text(
-              messages.layoutOf(board.name),
+              messages.layoutOf(messages.nameOf(board)),
               key: const Key('layout-board'),
               style: body.copyWith(fontWeight: FontWeight.w800),
             ),

@@ -258,7 +258,7 @@ class ImportQuestion extends StatelessWidget {
     BoardLibrary library,
   ) => [
     for (final board in library.boards)
-      messages.importBoard(board.name, board.everyChoice.length),
+      messages.importBoard(messages.nameOf(board), board.everyChoice.length),
   ].join(', ');
 
   static int _count(Backup backup, MediaKind kind) =>

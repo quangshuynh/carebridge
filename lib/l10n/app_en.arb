@@ -1369,5 +1369,9 @@
   "settingsNotSaved": "A setting could not be saved. It will be lost when CareBridge closes. Try again.",
   "@settingsNotSaved": {
     "description": "At the bottom of a page of settings. Unlike a change to a board, a change to a setting is used at once, whether or not it could be saved."
+  },
+  "boardFirstName": "My choices",
+  "@boardFirstName": {
+    "description": "The name of the board CareBridge starts with, until someone names it. It is stored as \"My choices\" and shown in the language of settings."
   }
 }

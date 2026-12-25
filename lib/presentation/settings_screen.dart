@@ -107,7 +107,7 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.dashboard_rounded,
                 title: messages.boardListTitle,
                 value: messages.boardListValue(
-                  board.name,
+                  messages.nameOf(board),
                   app.library.library.boards.length,
                 ),
                 onPressed: isLoaded

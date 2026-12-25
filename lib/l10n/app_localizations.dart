@@ -3050,6 +3050,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A setting could not be saved. It will be lost when CareBridge closes. Try again.'**
   String get settingsNotSaved;
+
+  /// The name of the board CareBridge starts with, until someone names it. It is stored as "My choices" and shown in the language of settings.
+  ///
+  /// In en, this message translates to:
+  /// **'My choices'**
+  String get boardFirstName;
 }
 
 class _AppLocalizationsDelegate

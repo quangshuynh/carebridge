@@ -44,7 +44,7 @@ class BoardSummary extends StatelessWidget {
     Board board, {
     required bool isInUse,
   }) => [
-    board.name,
+    messages.nameOf(board),
     messages.boardChoiceCount(board.everyChoice.length),
     if (isInUse) messages.boardInUse,
   ].join('. ');
@@ -65,7 +65,7 @@ class BoardSummary extends StatelessWidget {
               const SizedBox(height: 8),
             ],
             FittedText(
-              board.name,
+              messages.nameOf(board),
               style: caregiverTitleStyle(context),
               maxLines: 4,
               minFontSize: 18,
@@ -173,5 +173,5 @@ Future<String?> openBoardPage(
 /// Every board of [library] with how many choices it has, in one line.
 String boardsText(AppLocalizations messages, BoardLibrary library) => [
   for (final board in library.boards)
-    messages.importBoard(board.name, board.everyChoice.length),
+    messages.importBoard(messages.nameOf(board), board.everyChoice.length),
 ].join(', ');

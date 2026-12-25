@@ -5,6 +5,7 @@ import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/board/board_library.dart';
 import 'package:carebridge/domain/board/board_text.dart';
 import 'package:carebridge/domain/board/vietnamese_self.dart';
+import 'package:carebridge/domain/preferences/preferences.dart';
 import 'package:carebridge/domain/vocabulary/ready_made_boards.dart';
 import 'package:carebridge/presentation/choices/choices_editor_screen.dart';
 import 'package:carebridge/presentation/settings/board_layout_screen.dart';
@@ -402,6 +403,38 @@ void main() {
       expect(find.byKey(_board), findsOneWidget);
       expect(store.saveCount, 0);
     });
+  });
+
+  testWidgets('the board CareBridge starts with is called something in the '
+      'language of settings until it gets a name', (tester) async {
+    const name = 'Bảng đầu tiên';
+    final first = ReadyMadeBoards.originalLibrary();
+    store = FakeBoardLibraryStore(first);
+    await pumpCareBridge(
+      tester,
+      boardStore: store,
+      store: FakePreferencesStore(
+        const Preferences(menuLanguage: MenuLanguage.vietnamese),
+      ),
+    );
+    await holdSettingsButton(tester);
+    expect(
+      textIn('settings-boards', 'Đang dùng: $name. Có 1 bảng.'),
+      findsOneWidget,
+    );
+    await tapIn(tester, settingsList, const Key('settings-boards'));
+    expect(textIn('boards-row-board-1', name), findsOneWidget);
+    await tapIn(tester, _boards, const Key('boards-row-board-1'));
+    expect(textIn('board-list', name), findsOneWidget);
+
+    // Saving it as it is does not make that its name.
+    await tapIn(tester, _board, const Key('board-rename'));
+    expect(textIn('board-name-field', name), findsOneWidget);
+    await tapIn(tester, _form, const Key('board-save'));
+    expect(store.saved, first);
+
+    await tapIn(tester, _board, const Key('board-copy'));
+    expect(names(), [first.active.name, '$name (bản sao)']);
   });
 
   testWidgets('a copy goes next to its board under a name of its own, and is '

@@ -48,9 +48,10 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
   bool _isSaving = false;
 
   /// The name in the field until the caregiver types another.
-  String get _givenName =>
-      widget.renaming?.name ??
-      widget.app.library.library.availableName(_starts[_start]!.name);
+  String get _givenName => switch (widget.renaming) {
+    null => widget.app.library.library.availableName(_starts[_start]!.name),
+    final board => context.messages.nameOf(board),
+  };
 
   String get _typedName => BoardText.normalize(_name.text);
 
@@ -97,7 +98,10 @@ class _BoardFormScreenState extends State<BoardFormScreen> {
         messages.boardAdded(name),
       ),
       final board => (
-        await library.edit(board.id, (board) => board.withName(name)),
+        await library.edit(
+          board.id,
+          (board) => name == _givenName ? board : board.withName(name),
+        ),
         messages.boardRenamed(name),
       ),
     };

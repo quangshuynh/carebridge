@@ -222,6 +222,10 @@ void main() {
           preferences: Preferences(menuLanguage: language),
           check: (name) async {
             await expectPageFits(tester, Key(name));
+            if (language == MenuLanguage.vietnamese) {
+              final first = ReadyMadeBoards.originalLibrary().active.name;
+              expect(find.textContaining(first), findsNothing, reason: name);
+            }
             // Lines stay short enough to read, and controls near each other.
             final list = tester.getRect(find.byKey(Key(name)));
             expect(list.center.dx, moreOrLessEquals(size.width / 2));

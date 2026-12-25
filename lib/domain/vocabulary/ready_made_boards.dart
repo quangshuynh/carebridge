@@ -39,13 +39,17 @@ abstract final class ReadyMadeBoards {
     VietnameseSelf self = VietnameseSelf.omitted,
   ]) => _choices(originalIds, self);
 
+  /// The name of the board CareBridge starts with. Settings show another in
+  /// their own language until a caregiver names it.
+  static const firstName = 'My choices';
+
   /// What CareBridge shows until a caregiver saves something: one board with
   /// the original six choices, in English.
   static BoardLibrary originalLibrary() => BoardLibrary(
     boards: [
       build(
         ReadyMadeBoard.original,
-        name: 'My choices',
+        name: firstName,
         languages: BoardLanguages.english,
         self: VietnameseSelf.omitted,
       ),

@@ -1858,4 +1858,7 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsNotSaved =>
       'Có cài đặt không lưu được. Khi đóng CareBridge thì sẽ mất. Hãy thử lại.';
+
+  @override
+  String get boardFirstName => 'Bảng đầu tiên';
 }

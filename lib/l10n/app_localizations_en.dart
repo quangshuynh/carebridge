@@ -1889,4 +1889,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNotSaved =>
       'A setting could not be saved. It will be lost when CareBridge closes. Try again.';
+
+  @override
+  String get boardFirstName => 'My choices';
 }

@@ -490,5 +490,6 @@
   "importBoardsTitle": "Thay các bảng và cài đặt?",
   "importBoardsBody": "Những gì đang có trong CareBridge sẽ được thay bằng bản sao lưu này.",
   "editIdle": "Thay đổi được lưu ngay.",
-  "settingsNotSaved": "Có cài đặt không lưu được. Khi đóng CareBridge thì sẽ mất. Hãy thử lại."
+  "settingsNotSaved": "Có cài đặt không lưu được. Khi đóng CareBridge thì sẽ mất. Hãy thử lại.",
+  "boardFirstName": "Bảng đầu tiên"
 }

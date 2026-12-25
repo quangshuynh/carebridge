@@ -125,7 +125,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
         name: 'shown',
         title: isOnly
             ? messages.languageShown
-            : messages.languageShownOn(board.name),
+            : messages.languageShownOn(messages.nameOf(board)),
         help: messages.languageShownHelp,
         languages: board.languages.shown,
         onSelect: edit == null
@@ -141,7 +141,7 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
         name: 'said',
         title: isOnly
             ? messages.languageSaid
-            : messages.languageSaidOn(board.name),
+            : messages.languageSaidOn(messages.nameOf(board)),
         help: messages.languageSaidHelp,
         languages: board.languages.spoken,
         onSelect: edit == null

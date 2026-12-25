@@ -223,7 +223,7 @@ class _Introduction extends StatelessWidget {
         if (library.library.boards.length > 1)
           Text(
             [
-              messages.choicesBoard(board.name),
+              messages.choicesBoard(messages.nameOf(board)),
               if (board.id != library.library.activeId)
                 messages.choicesNotInUse,
             ].join('\n'),
