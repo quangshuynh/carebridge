@@ -374,8 +374,12 @@ void main() {
         await choose('drinks');
         wait(150);
         expect(await choose('water'), isFalse);
-        controller.goBack();
+        controller
+          ..goBack()
+          ..openPage(BoardPage.favorites)
+          ..turnTo(1);
         expect(controller.page, const BoardPage.folder('drinks'));
+        expect(controller.turnedTo, 0);
         expect(chosen(), 'drinks');
         // The quick answers did not move, so they always answer.
         expect(await choose('stop'), isTrue);
@@ -412,6 +416,8 @@ void main() {
       wait(400);
       controller.turnTo(-1);
       expect(controller.turnedTo, 1);
+      controller.turnTo(0);
+      expect(controller.turnedTo, 0);
     });
 
     test('close when their folder is hidden or removed', () async {
