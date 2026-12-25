@@ -277,6 +277,33 @@ void main() {
       }
     });
 
+    testWidgets('is left by one page at a time, even by a second touch that '
+        'is lifted late', (tester) async {
+      await _pump(tester, _board());
+      await _tap(tester, choiceFinder('food'));
+      await _tap(tester, choiceFinder('fruit'));
+      expect(_place(tester), 'Fruit');
+      await _tap(tester, _button('back'));
+      Future<void> wait(int milliseconds) async {
+        _time = _time.add(Duration(milliseconds: milliseconds));
+        await tester.pump(Duration(milliseconds: milliseconds));
+      }
+
+      await wait(200);
+      final finger = await tester.startGesture(
+        tester.getCenter(_button('back')),
+      );
+      await wait(320);
+      await finger.up();
+      await tester.pump();
+      expect(_place(tester), 'Food');
+
+      await wait(100);
+      await tester.tap(_button('back'));
+      await tester.pump();
+      expect(_place(tester), 'Main page');
+    });
+
     testWidgets('opens again right after Back, however long a repeat waits', (
       tester,
     ) async {
