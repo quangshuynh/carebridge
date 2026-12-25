@@ -14,6 +14,28 @@ double contrastBetween(Color a, Color b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+/// Everything on screen, row by row, and how many pixels are in a row.
+Future<(List<int>, int)> pixelsOnScreen(WidgetTester tester) async {
+  final view = tester.binding.renderViews.single;
+  final pixels = await tester.runAsync(() async {
+    final image = await (view.debugLayer! as OffsetLayer).toImage(
+      view.paintBounds,
+    );
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!.buffer.asUint32List();
+  });
+  return (pixels!, view.paintBounds.width.ceil());
+}
+
+/// The color of a [pixel] on screen, which has red in its lowest bits.
+Color colorOfPixel(int pixel) => Color.fromARGB(
+  pixel >> 24 & 0xFF,
+  pixel & 0xFF,
+  pixel >> 8 & 0xFF,
+  pixel >> 16 & 0xFF,
+);
+
 /// Checks that every text and icon on screen has at least the contrast [text]
 /// or [icon] with what it is on, whether or not a screen reader says it.
 ///
@@ -27,15 +49,7 @@ Future<void> expectContrast(
   required String where,
 }) async {
   final view = tester.binding.renderViews.single;
-  final width = view.paintBounds.width.ceil();
-  final pixels = await tester.runAsync(() async {
-    final image = await (view.debugLayer! as OffsetLayer).toImage(
-      view.paintBounds,
-    );
-    final bytes = await image.toByteData();
-    image.dispose();
-    return bytes!.buffer.asUint32List();
-  });
+  final (pixels, width) = await pixelsOnScreen(tester);
   final drawn = find.byElementPredicate((element) {
     final widget = element.widget;
     if (widget is! RichText || widget.text.toPlainText().isEmpty) return false;
@@ -62,7 +76,7 @@ Future<void> expectContrast(
       place,
       box.paintBounds.inflate(2),
     ).intersect(view.paintBounds);
-    final background = _behind(ink, pixels!, width, area);
+    final background = _behind(ink, pixels, width, area);
     expect(
       background == null ? 1 : contrastBetween(ink, background),
       greaterThanOrEqualTo(isIcon ? icon : text),
@@ -87,13 +101,7 @@ Color? _behind(Color ink, List<int> pixels, int width, Rect area) {
   final inkCount = counts.remove(_pixel(ink)) ?? 0;
   if (counts.isEmpty || inkCount > total * 0.8) return null;
   final most = counts.values.reduce(math.max);
-  final pixel = counts.keys.firstWhere((pixel) => counts[pixel] == most);
-  return Color.fromARGB(
-    pixel >> 24 & 0xFF,
-    pixel & 0xFF,
-    pixel >> 8 & 0xFF,
-    pixel >> 16 & 0xFF,
-  );
+  return colorOfPixel(counts.keys.firstWhere((it) => counts[it] == most));
 }
 
 /// [color] the way it is in a picture: red in the lowest bits.

@@ -1,4 +1,6 @@
 // How the caregiver's display preferences change cards and the message.
+import 'dart:math' as math;
+
 import 'package:carebridge/domain/board/board_choice.dart';
 import 'package:carebridge/domain/board/board_language.dart';
 import 'package:carebridge/domain/board/board_library.dart';
@@ -263,6 +265,65 @@ void main() {
         }
       }
       expect(marks, greaterThanOrEqualTo(before.length));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the check mark stands apart from a picture that reaches under '
+      'it', (tester) async {
+    // On the small cards of a phone the picture and the mark, both dark,
+    // would run into each other.
+    final board = ReadyMadeBoards.build(
+      ReadyMadeBoard.everyday,
+      name: 'Home',
+      languages: BoardLanguages.english,
+      self: VietnameseSelf.omitted,
+    );
+    for (final display in const [
+      DisplayPreferences(),
+      DisplayPreferences(darkBackground: true),
+      DisplayPreferences(highContrast: true),
+      DisplayPreferences(darkBackground: true, highContrast: true),
+    ]) {
+      await _pumpBoard(
+        tester,
+        display,
+        boards: FakeBoardLibraryStore(
+          BoardLibrary(boards: [board], activeId: board.id),
+        ),
+      );
+      for (final choice in board.quickAnswers) {
+        boardController(tester).activate(choice);
+        await tester.pumpAndSettle();
+        final mark = find
+            .ancestor(
+              of: find.byKey(const Key('selected-check')),
+              matching: find.byType(Container),
+            )
+            .first;
+        final area = tester.getRect(mark);
+        final color =
+            (tester.widget<Container>(mark).decoration! as BoxDecoration)
+                .color!;
+        final (pixels, width) = await pixelsOnScreen(tester);
+        double contrastAt(Offset place) => contrastBetween(
+          color,
+          colorOfPixel(pixels[place.dy.floor() * width + place.dx.floor()]),
+        );
+        // The picture is somewhere between straight down and straight left.
+        for (var turn = 0; turn <= 90; turn += 15) {
+          final direction = Offset.fromDirection((90 + turn) * math.pi / 180);
+          final edge = [
+            for (var step = -2.0; step <= 2; step += 0.5)
+              contrastAt(area.center + direction * (area.width / 2 + step)),
+          ];
+          expect(
+            edge.reduce(math.max),
+            greaterThanOrEqualTo(3),
+            reason: '${choice.id} at $turn degrees with $display',
+          );
+        }
+      }
       await tester.pumpWidget(const SizedBox());
     }
   });

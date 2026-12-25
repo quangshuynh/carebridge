@@ -323,11 +323,16 @@ class _CardMark extends StatelessWidget {
       borderRadius: shape == BoxShape.rectangle
           ? BorderRadius.circular(size * 0.28)
           : null,
-      // In high contrast a ring keeps the mark distinct from the selected
-      // border, which has the same color.
+      // A ring keeps the mark distinct from what has the same color: in high
+      // contrast the selected border, otherwise a picture that reaches under
+      // it. That one is around the mark, where there are never any words.
       border: CareBridgePalette.of(context).isHighContrast
           ? Border.all(color: colors.onPicture, width: 2)
-          : null,
+          : Border.all(
+              color: colors.background,
+              width: 2,
+              strokeAlign: BorderSide.strokeAlignOutside,
+            ),
     ),
     child: Icon(icon, key: iconKey, color: colors.onPicture, size: size * 0.72),
   );
