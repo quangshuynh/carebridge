@@ -21,7 +21,7 @@ When a second language is turned on for a board that has only one, **Languages a
 
 ## The word for “I”
 
-Vietnamese has no neutral word for “I”. The right one depends on age and on who is listening: con, em, cháu, anh, chị, mình, tôi. CareBridge does not guess. Until a caregiver picks one, ready-made phrases leave it out, which is also natural: “Muốn uống nước.” rather than “Con muốn uống nước.”
+Vietnamese has no neutral word for “I”. The right one depends on age and on who is listening: con, em, cháu, anh, chị, mình, tôi. CareBridge does not guess. Until a caregiver picks one, ready-made phrases leave it out: “Muốn uống nước.” rather than “Con muốn uống nước.” That is natural between people who are close, but can sound blunt to someone older.
 
 Picking a word changes only phrases that are still as CareBridge suggested them. A phrase that a caregiver wrote or recorded stays as it is.
 
@@ -31,6 +31,15 @@ The ready-made words follow Southern usage, for example *chén*, *trái cây*, *
 
 !!! note "Not yet reviewed"
     The Vietnamese in CareBridge, both on the boards and in settings, has not yet been reviewed by a fluent speaker. [Corrections](https://github.com/quangshuynh/carebridge/issues) are very welcome.
+
+These are the words CareBridge is least sure about. What would your family say?
+
+- Is it right to leave out “I” until someone picks a word? With con, em, or cháu, the answers become “Dạ có.” and “Dạ không.” Which words are missing: *tui*, *ba*, *má*, *ông*, *bà*?
+- *Ngưng lại* for Stop, or *Thôi*, or *Ngưng đi*? *Để sau* for Not now?
+- “Muốn nằm nghỉ.” for resting, “Muốn được dễ chịu hơn.” for comfort, “Muốn nói mình thấy ra sao.” for feelings, and *Thoải mái* for calm?
+- *Người thân* or *người nhà*? *Mẹ* or *má*?
+- Do “Ôm con đi.” and requests with *giùm*, such as “Chậm lại một chút giùm.”, sound right from an adult?
+- *Hoàn tác* for undoing a change in settings?
 
 ## Voices
 

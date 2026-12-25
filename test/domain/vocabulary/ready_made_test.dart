@@ -78,11 +78,13 @@ void main() {
       expect(phraseOf('drink'), 'Muốn uống gì đó.');
       // Dropping the word alone would leave "Chở đi chơi", "Ôm đi", or
       // "Để tự chọn", which nobody says.
-      expect(phraseOf('drive'), 'Muốn đi chơi bằng xe.');
+      expect(phraseOf('drive'), 'Muốn được chở đi chơi.');
       expect(phraseOf('hug'), 'Ôm một cái đi.');
       expect(phraseOf('stay-with-me'), 'Ở lại đây đi.');
       expect(phraseOf('let-me-choose'), 'Muốn tự chọn.');
       expect(phraseOf('by-myself'), 'Muốn tự làm.');
+      expect(phraseOf('slower'), 'Chậm lại một chút giùm.');
+      expect(phraseOf('not-here'), 'Cái muốn nói không có ở đây.');
     });
 
     test('is used in every suggested phrase, politely to someone older', () {
@@ -135,7 +137,7 @@ void main() {
         VietnameseSelf.em,
       );
       expect(vietnamese(changed, 'food'), 'Đói bụng quá.');
-      expect(vietnamese(changed, 'rest'), 'Cần nghỉ ngơi.');
+      expect(vietnamese(changed, 'rest'), 'Muốn nằm nghỉ.');
       expect(vietnamese(changed, 'drive'), 'Chở em đi chơi.');
     });
   });

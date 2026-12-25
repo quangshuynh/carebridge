@@ -154,7 +154,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('clock'),
         'gray',
         english: ('Not now', 'Not now. Maybe later.'),
-        vietnamese: ('Để sau', 'Để chút nữa.'),
+        vietnamese: ('Để sau', 'Bây giờ chưa, để sau đi.'),
       ),
       ReadyMadeChoice(
         'wait',
@@ -182,7 +182,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('search'),
         'white',
         english: ('It’s not here', 'What I want to say is not here.'),
-        vietnamese: ('Không có ở đây', 'Điều {self} muốn nói không có ở đây.'),
+        vietnamese: ('Không có ở đây', 'Cái {self} muốn nói không có ở đây.'),
       ),
     ],
     VocabularyTopic.needs: [
@@ -198,7 +198,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('bed'),
         'purple',
         english: ('Rest', 'I need to rest.'),
-        vietnamese: ('Nghỉ ngơi', '{self} cần nghỉ ngơi.'),
+        vietnamese: ('Nghỉ ngơi', '{self} muốn nằm nghỉ.'),
       ),
       ReadyMadeChoice(
         'sleep',
@@ -359,7 +359,7 @@ abstract final class ReadyMadeChoices {
         'green',
         english: ('Drive', 'I want to go for a drive.'),
         vietnamese: ('Đi xe', 'Chở {self} đi chơi.'),
-        vietnameseWithoutSelf: 'Muốn đi chơi bằng xe.',
+        vietnameseWithoutSelf: 'Muốn được chở đi chơi.',
       ),
       ReadyMadeChoice(
         'walk',
@@ -446,7 +446,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('heart'),
         'pink',
         english: ('Comfort', 'I want to be more comfortable.'),
-        vietnamese: ('Dễ chịu', '{self} muốn thấy dễ chịu hơn.'),
+        vietnamese: ('Dễ chịu', '{self} muốn được dễ chịu hơn.'),
       ),
       ReadyMadeChoice(
         'quiet',
@@ -527,7 +527,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('neutral'),
         'yellow',
         english: ('Feelings', 'I want to say how I feel.'),
-        vietnamese: ('Cảm xúc', '{self} muốn nói về cảm xúc của mình.'),
+        vietnamese: ('Cảm xúc', '{self} muốn nói mình thấy ra sao.'),
       ),
       ReadyMadeChoice(
         'happy',
@@ -600,7 +600,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('star'),
         'purple',
         english: ('What I like', 'I want to say what I like.'),
-        vietnamese: ('Sở thích', '{self} muốn nói về sở thích của mình.'),
+        vietnamese: ('Sở thích', '{self} muốn nói mình thích gì.'),
       ),
       ReadyMadeChoice(
         'like',
@@ -644,7 +644,7 @@ abstract final class ReadyMadeChoices {
         IconPicture('repeat'),
         'orange',
         english: ('Again', 'I want to do it again.'),
-        vietnamese: ('Làm lại', '{self} muốn làm lại lần nữa.'),
+        vietnamese: ('Lần nữa', '{self} muốn làm thêm lần nữa.'),
       ),
       ReadyMadeChoice(
         'the-usual',
@@ -658,14 +658,16 @@ abstract final class ReadyMadeChoices {
         SymbolPicture('🐢'),
         'gray',
         english: ('Slower', 'Please go slower.'),
-        vietnamese: ('Chậm lại', 'Chậm lại một chút.'),
+        vietnamese: ('Chậm lại', 'Chậm lại một chút giùm {self}.'),
+        vietnameseWithoutSelf: 'Chậm lại một chút giùm.',
       ),
       ReadyMadeChoice(
         'quieter',
         IconPicture('low-volume'),
         'blue',
         english: ('Quieter', 'Please be quieter.'),
-        vietnamese: ('Nhỏ tiếng lại', 'Nhỏ tiếng lại một chút.'),
+        vietnamese: ('Nhỏ tiếng lại', 'Nhỏ tiếng lại một chút giùm {self}.'),
+        vietnameseWithoutSelf: 'Nhỏ tiếng lại một chút giùm.',
       ),
     ],
     VocabularyTopic.people: [

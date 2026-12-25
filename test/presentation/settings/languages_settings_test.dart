@@ -528,9 +528,9 @@ void main() {
       await start(tester);
       await open(tester);
       for (final (id, label, phrase) in const [
-        ('none', 'Leave it out', 'Cần nghỉ ngơi.'),
-        ('con', 'Con', 'Con cần nghỉ ngơi.'),
-        ('toi', 'Tôi', 'Tôi cần nghỉ ngơi.'),
+        ('none', 'Leave it out', 'Muốn nằm nghỉ.'),
+        ('con', 'Con', 'Con muốn nằm nghỉ.'),
+        ('toi', 'Tôi', 'Tôi muốn nằm nghỉ.'),
       ]) {
         final key = 'vietnamese-self-$id';
         await reveal(tester, _list, find.byKey(Key(key)));
