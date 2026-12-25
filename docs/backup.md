@@ -152,6 +152,8 @@ Only what comes after the end of the ZIP is not looked at. Some devices leave th
 
 Import replaces the boards and settings; it never merges. The new photographs and recordings are stored first, then the present boards are kept as an earlier version. The new boards are written beside the present ones and take their place only once the settings are saved too. Nothing on screen changes before that. If a step fails, the boards and settings stay as they were. Import is refused while saved boards are still loading at startup.
 
+Boards and settings are saved in two places. If the device turns off in the instant between the two, the new settings are there with the present boards. Nothing is lost, and importing the backup again completes it.
+
 Export hands the complete file to the platform in one call. Whether an interrupted write can leave a partial file depends on the destination app; CareBridge never writes the file in pieces.
 
 ## Platform notes
