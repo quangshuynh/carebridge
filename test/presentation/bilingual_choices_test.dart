@@ -80,6 +80,40 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('words that are the same in both languages are shown and read '
+      'once', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await start(
+      tester,
+      _libraryIn(
+        _both,
+        (board) => board.withEvery(
+          (choice) => choice.id != 'food'
+              ? choice
+              : choice.copyWith(
+                  words: const {
+                    BoardLanguage.english: ChoiceWords(
+                      label: 'Pizza',
+                      phrase: 'I want pizza.',
+                    ),
+                    BoardLanguage.vietnamese: ChoiceWords(
+                      label: 'Pizza',
+                      phrase: 'Con muốn ăn pizza.',
+                    ),
+                  },
+                ),
+        ),
+      ),
+    );
+    expect(find.text('Pizza'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pizza'), findsOneWidget);
+    await tester.tap(choiceFinder('food'));
+    await tester.pump();
+    expect(find.text('Con muốn ăn pizza.'), findsOneWidget);
+    expect(find.text('I want pizza.'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('each language has its own fields, and the preview shows '
       'both', (tester) async {
     await start(tester, _libraryIn(_both));
