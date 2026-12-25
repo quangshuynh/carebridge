@@ -24,6 +24,7 @@ These are open, and nobody should assume that they work:
 - An import replaces all boards. It cannot add one board to those that are there.
 - There is no message made of several choices.
 - There is no published app and no signing key. On Android, an update has to be built on the same computer as the app it replaces. See [Put it on someone's device](getting-started.md#put-it-on-someones-device).
+- Android builds warn that a later version of Flutter will refuse the way [`flutter_tts`](https://pub.dev/packages/flutter_tts) 4.2.5, the newest version, is built. Look for a newer one before moving to a new Flutter version.
 
 ## Next: real devices and real words
 
