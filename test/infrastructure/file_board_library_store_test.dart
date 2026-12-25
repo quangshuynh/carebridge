@@ -115,7 +115,9 @@ void main() {
     await store().save(small);
     final broken = BoardLibrary(boards: [boardOf([])], activeId: 'board-1');
     await expectLater(store().save(broken), throwsA(isA<BoardException>()));
+    await expectLater(keep(broken, 1), throwsA(isA<BoardException>()));
     expect((await store().load()).library, small);
+    expect(await store().versions(), isEmpty);
   });
 
   test('a failed save leaves the saved boards alone', () async {
@@ -198,10 +200,12 @@ void main() {
       await store().save(small);
       final json =
           jsonDecode(await saved.readAsString()) as Map<String, Object?>;
-      await saved.writeAsString(jsonEncode({...json, 'schemaVersion': 2}));
-      final result = await store().load();
-      expect(result.library, isNull);
-      expect(result.condition, LibraryCondition.unreadable);
+      for (final (what, value) in [('schemaVersion', 2), ('unknown', true)]) {
+        await saved.writeAsString(jsonEncode({...json, what: value}));
+        final result = await store().load();
+        expect(result.library, isNull, reason: what);
+        expect(result.condition, LibraryCondition.unreadable, reason: what);
+      }
     });
   });
 
@@ -254,6 +258,9 @@ void main() {
       await keep(small, 1);
       await File('${folder.path}/versions/notes.txt').writeAsString('hello');
       expect(await store().versions(), hasLength(1));
+      // It comes last in the order of names.
+      await keep(other, 2);
+      expect((await store().versions()).first.library, other);
     });
   });
 

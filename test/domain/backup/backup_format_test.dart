@@ -620,6 +620,23 @@ void main() {
       );
     });
 
+    test('is not looked into when it is nested deeper than any backup', () {
+      Matcher refusedAs(String why) => throwsA(
+        isA<BackupException>().having((e) => e.detail, 'detail', contains(why)),
+      );
+      final deep = '${'[0, ' * 40}0${']' * 40}';
+      final wide = '[${'[0], ' * 40}0]';
+      expect(
+        () => BackupFormat.decode(earlier(1, settings: '{"x": $deep}')),
+        refusedAs('nested deeper'),
+      );
+      expect(
+        () => BackupFormat.decode(earlier(1, settings: '{"x": $wide}')),
+        refusedAs('settings'),
+        reason: 'lists beside each other are not deep',
+      );
+    });
+
     group('is refused with', () {
       refuses(BackupProblem.invalidContent, {
         'no version': utf8.encode(
