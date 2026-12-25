@@ -32,7 +32,7 @@ New choices go at the end. The others keep their place if a number is set under 
 
 ### Words
 
-The label is what the choice shows, and the phrase is what CareBridge says. They are independent: a choice can show "Banh" and say "Con muốn chơi banh." With two languages on the board, each has its own label and phrase.
+The label is what the choice shows, and the phrase is what CareBridge says. They are independent: a choice can show <span lang="vi">"Banh"</span> and say <span lang="vi">"Con muốn chơi banh."</span> With two languages on the board, each has its own label and phrase.
 
 ![The page for changing a choice: the choice as it will look, then for each language the words on the button, what CareBridge says, and buttons to hear it or to record a familiar voice](images/screenshots/settings-choice.png){ width="260" }
 

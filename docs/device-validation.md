@@ -67,7 +67,7 @@ Record the device model, operating system version, CareBridge commit, date, and 
 - [ ] A Vietnamese voice that is installed while CareBridge stays open is used without a restart, also on iPhone and iPad.
 - [ ] A Vietnamese phrase is said with the chosen voice, also after a restart. A person who speaks Vietnamese at home finds it understandable. Note the voice's name, and leave the accent to that person's ears.
 - [ ] With both languages, a phrase is said in the first and then the second, without cutting off the end of either.
-- [ ] Letters with stacked accents, such as in "Muốn nghỉ" and "Cần giúp đỡ", are whole at every text size.
+- [ ] Letters with stacked accents, such as in <span lang="vi">"Muốn nghỉ"</span> and <span lang="vi">"Cần giúp đỡ"</span>, are whole at every text size.
 - [ ] A fluent speaker has read every ready-made choice and settings page. Note each word that sounds wrong or not Southern.
 - [ ] TalkBack and VoiceOver read Vietnamese labels with a Vietnamese voice where there is one.
 
